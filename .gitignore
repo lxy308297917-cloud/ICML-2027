@@ -1,0 +1,23 @@
+# Large binary checkpoints, raw eval traces, and cached datasets (NEVER commit!)
+checkpoints/
+data_cache/
+eval_runs/
+eval_runs_ar/
+eval_runs_bn/
+eval_runs_q25/
+eval_runs_q3_8b/
+eval_runs_mistral7b/
+eval_runs_seq/
+daily/
+reports/
+runs/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.parquet
+*.jsonl
+*.log
+__pycache__/
+*.pyc
+.DS_Store

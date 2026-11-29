@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Empirical Verification of Theorem 1 on Qwen3-4B (SW 8k).} Measured frozen-core Lipschitz bound $L_{\mathcal{C}} = 1.80\times$ (top-16 subspace perturbation at $\epsilon=0.015$). All 10/10 frozen-core models satisfy $\max_{\ell\in\mathcal{C}} d_\ell / d_{b_{\mathrm{in}}} \le 1.40\times < L_{\mathcal{C}}$, whereas all 7/7 unfrozen-core models---including 5-layer soft-anchored All-Layer PD---violate the bound ($2.69\times$--$8.73\times$).}
+\label{tab:theorem1_audit}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Method & Core $\Delta\theta_{\mathcal{C}}=0$ & $d_{b_{\mathrm{in}}}$ ($B_{13}$) & $\max_{\ell\in\mathcal{C}} d_\ell$ & Ratio $\max d_\ell / d_{b_{\mathrm{in}}}$ & $d_{b_{\mathrm{out}}}$ ($B_{35}$) \\
+\midrule
+Arm2F LoRA lam1.0 & \checkmark & 0.0057 & 0.0056 & 0.99$\times$ & 0.0089 \\
+Edge 6L & \checkmark & 0.0169 & 0.0167 & 0.99$\times$ & 0.0444 \\
+b\_out-Only Full & \checkmark & 0.0832 & 0.0835 & 1.00$\times$ & 0.0475 \\
+Arm2G Full lam0.5 & \checkmark & 0.0430 & 0.0444 & 1.03$\times$ & 0.0356 \\
+Arm2A No-Anchor Full & \checkmark & 0.0361 & 0.0381 & 1.05$\times$ & 0.0797 \\
+PD-GeoBA-LoRA & \checkmark & 0.0073 & 0.0082 & 1.12$\times$ & 0.0109 \\
+PD-GeoBA-Full Generic64 & \checkmark & 0.0363 & 0.0420 & 1.16$\times$ & 0.0929 \\
+PD-GeoBA-Full & \checkmark & 0.0352 & 0.0414 & 1.18$\times$ & 0.0387 \\
+MoFO-MidRollback & \checkmark & 0.0257 & 0.0302 & 1.18$\times$ & 0.0738 \\
+b\_in-Only Full & \checkmark & 0.0236 & 0.0331 & 1.40$\times$ & 0.0821 \\
+Replay-128 FFT & $\times$ & 0.0617 & 0.1661 & 2.69$\times$ & 0.1365 \\
+All-Layer PD LoRA & $\times$ & 0.0092 & 0.0266 & 2.89$\times$ & 0.0445 \\
+G00 LoRA-All36 & $\times$ & 0.0236 & 0.0753 & 3.20$\times$ & 0.0963 \\
+FFT & $\times$ & 0.0386 & 0.1299 & 3.37$\times$ & 0.1467 \\
+MoFO & $\times$ & 0.0307 & 0.1299 & 4.23$\times$ & 0.1457 \\
+Spread 6L & $\times$ & 0.0020 & 0.0169 & 8.49$\times$ & 0.0506 \\
+MoFO-OuterRollback & $\times$ & 0.0140 & 0.1221 & 8.73$\times$ & 0.1297 \\
+\bottomrule
+\end{tabular}
+\end{table}

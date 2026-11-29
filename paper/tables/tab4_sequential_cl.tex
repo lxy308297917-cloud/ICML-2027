@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\caption{\textbf{3-Stage Sequential Multilingual Continual Learning (24,000 Sequential Non-English Instructions, Qwen3-4B).} Using a constant $O(1)$ 128-row boundary anchor buffer across all stages, Seq-PD-GeoBA sweeps 11/11 benchmarks over Seq-LoRA-All36 and Seq-FFT in both forward ($\mathrm{SW}\to\mathrm{AR}\to\mathrm{BN}$) and reverse ($\mathrm{BN}\to\mathrm{AR}\to\mathrm{SW}$) language orders.}
+\label{tab:seq_cl}
+\small
+\begin{tabular}{lcccccccccccc}
+\toprule
+ & \multicolumn{3}{c}{Swahili (SW)} & \multicolumn{3}{c}{Arabic (AR)} & \multicolumn{2}{c}{Bengali (BN)} & \multicolumn{3}{c}{English (EN)} & \textbf{All-11} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}\cmidrule(lr){10-12}
+Sequential Method & Bel & SIB & XNLI & Bel & SIB & XNLI & Bel & SIB & GSM & IFE & HE+ & \textbf{Mean} \\
+\midrule
+Seq-FFT ($\mathrm{SW}\to\mathrm{AR}\to\mathrm{BN}$) & 47.2 & 28.9 & 48.6 & 74.7 & 32.4 & 60.6 & 56.4 & 39.2 & 76.3 & 60.1 & 58.5 & \textbf{53.00} \\
+Seq-LoRA-All36 ($\mathrm{SW}\to\mathrm{AR}\to\mathrm{BN}$) & 44.8 & 47.5 & 46.7 & 80.0 & 55.9 & 63.5 & 59.7 & 64.2 & 76.0 & 70.6 & 60.4 & \textbf{60.84} \\
+Seq-PD-GeoBA (EN-only anchor) & 46.0 & 59.3 & 47.3 & 80.9 & 74.0 & 66.7 & 61.9 & 70.6 & 83.2 & 80.4 & 73.2 & \textbf{67.59} \\
+\textbf{Seq-PD-GeoBA (Fwd: $\mathrm{SW}\to\mathrm{AR}\to\mathrm{BN}$)} & 47.9 & 61.3 & 48.7 & 80.9 & 71.6 & 67.3 & 61.8 & 73.0 & 82.9 & 81.0 & 72.6 & \textbf{68.08} \\
+\textbf{Seq-PD-GeoBA (Rev: $\mathrm{BN}\to\mathrm{AR}\to\mathrm{SW}$)} & 49.7 & 59.3 & 54.5 & 81.3 & 74.5 & 69.1 & 63.1 & 73.5 & 83.8 & 78.9 & 76.8 & \textbf{69.51} \\
+\bottomrule
+\end{tabular}
+\end{table*}

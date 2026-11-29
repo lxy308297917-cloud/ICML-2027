@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{\textbf{Cross-Family (3 Families: Qwen2.5, Qwen3, Mistral) and Multi-Scale (1.5B--8B) Generalization on SW 8k.} Auto-core detection ($\tau=0.85$) adapts automatically across 28L, 32L, and 36L architectures. On post-trained Qwen models, positive cross-lingual transfer grows monotonically with scale ($+1.04 \to +2.75$~pp above untouched Base). On unaligned base Mistral-7B-v0.1 (using only 64 generic EN rows), PD-GeoBA ($\epsilon=0.05$) surpasses LoRA-All32 on both SW Belebele ($+1.66$~pp) and EN GSM8K ($+2.58$~pp).}
+\label{tab:multifamily}
+\small
+\begin{tabular}{llccccc}
+\toprule
+Backbone (Depth, Auto-Core) & Method & SW Bel & SW SIB & SW XNLI & EN Retention & $\Delta$EN vs Base \\
+\midrule
+Qwen2.5-1.5B-Inst (28L, $B_{10\text{--}21}$) & Base / Late4 & 28.00 / 26.89 & 22.06 / 23.04 & 33.49 / 33.49 & 52.46 / 50.82 & 0.00 / $-1.64$ \\
+ & FFT / LoRA-All28 & 36.22 / 35.11 & 30.88 / 27.45 & 32.26 / 32.38 & 46.33 / 48.61 & $-6.13$ / $-3.85$ \\
+ & \textbf{PD-GeoBA-LoRA / Full} & \textbf{38.00} / 35.56 & \textbf{34.80} / 33.82 & \textbf{33.59} / 31.48 & \textbf{53.50 / 54.17} & \textbf{$+1.04$ / $+1.71$} \\
+\midrule
+Qwen3-4B (36L, $B_{14\text{--}23}$) & Base / LoRA-All36 & 37.22 / 52.78 & 28.43 / 55.39 & 33.24 / 48.00 & 79.80 / 71.14 & 0.00 / $-8.66$ \\
+ & \textbf{PD-GeoBA-LoRA (3s) / Full (2s)} & 50.67 / \textbf{54.17} & 58.17 / \textbf{65.20} & 48.10 / \textbf{55.34} & \textbf{80.00} / 78.45 & \textbf{$+0.20$} / $-1.35$ \\
+\midrule
+Mistral-7B-v0.1 (32L, $B_{12\text{--}21}$) & Base / Late4 & 29.44 / 31.56 & 25.98 / 28.43 & 33.65 / 33.37 & 40.18 / 39.27$^*$ & 0.00 / -0.91 \\
+ & LoRA-All32 & 37.56 & 50.98 & 33.35 & 36.01$^*$ & -4.17 \\
+ & \textbf{PD-GeoBA ($\epsilon=0.015$ / $0.05$)} & 36.67 / \textbf{39.22} & 28.43 / 36.27 & \textbf{34.73} / 33.65 & \textbf{38.82 / 38.59}$^*$ & \textbf{-1.36 / -1.59} \\
+\midrule
+Qwen3-8B (36L, $B_{14\text{--}23}$) & Base / Late4 & 25.33 / 29.56 & 31.37 / 25.00 & 33.27 / 33.63 & 81.40 / 84.38 & 0.00 / $+2.98$ \\
+ & LoRA-All36 & 60.89 & 42.65 & 50.72 & 77.44 & $-3.96$ \\
+ & \textbf{PD-GeoBA-LoRA (1.54\%)} & 58.44 & \textbf{71.57} & 49.82 & \textbf{84.15} & \textbf{$+2.75$ ($>$Base!)} \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^*$For unaligned base Mistral-7B-v0.1, EN Retention reports 5-shot GSM8K EM (Base EN Belebele $=72.89$, PD-GeoBA $=71.89$).}
+\end{tabular}
+\end{table*}

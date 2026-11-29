@@ -1,0 +1,49 @@
+\appendix
+\section{Algorithm Pseudocode}
+\begin{algorithm}[H]
+\caption{PD-GeoBA: Primal--Dual Geometry-Diagnosed Boundary-Anchored Adaptation}
+\label{alg:pd_geoba}
+\begin{algorithmic}[1]
+\REQUIRE Pre-trained/post-trained backbone $M_{\theta_0}$ ($L$ layers), target SFT dataset $\mathcal{D}_{\mathrm{tgt}}$, 128 parallel probe sentences $\mathcal{P}_{\mathrm{probe}}$, anchor set $\mathcal{D}_{\mathrm{anc}}$ ($N \in \{64, 128\}$), universal $(\tau=0.85, \epsilon=0.015)$, dual step $\eta_\lambda=0.05$, EMA $\beta=0.15$.
+\STATE \textbf{Module 1 (Zero-Training Core Partition, $<20$s):}
+\STATE Compute centered Top-32 principal subspace overlap $O_{32}(\ell)$ for $\ell \in \{0,\dots,L-1\}$ on $\mathcal{P}_{\mathrm{probe}}$.
+\STATE $\mathcal{C} = [c_{\mathrm{start}}, c_{\mathrm{end}}] \leftarrow \operatorname{LongestContiguous}\{\ell \in [2, L-3] \mid O_{32}(\ell) \ge \tau \max_j O_{32}(j)\}$.
+\STATE Freeze $\Delta\theta_{\mathcal{C}} = 0$; set trainable interface $\mathcal{I} = \{0,\dots,L-1\} \setminus \mathcal{C}$ and boundaries $\mathcal{B} = \{b_{\mathrm{in}}=c_{\mathrm{start}}-1,\; b_{\mathrm{out}}=L-1\}$.
+\STATE \textbf{Pre-cache Reference States (Zero Teacher VRAM):}
+\STATE Store $\{h_b(x;\theta_0)_{S(x)}\}_{b \in \mathcal{B}}$ on CPU for $x \in \mathcal{D}_{\mathrm{anc}}$.
+\STATE Initialize $\lambda_b \leftarrow 0.5$, $\bar{d}_b \leftarrow \text{None}$ for $b \in \mathcal{B}$.
+\STATE \textbf{Module 2 (Primal--Dual Constrained Adaptation):}
+\FOR{$t = 1, \dots, T$}
+    \STATE Sample target batch $B_{\mathrm{tgt}} \subset \mathcal{D}_{\mathrm{tgt}}$ and stratified 4-row anchor micro-batch $B_{\mathrm{anc}} \subset \mathcal{D}_{\mathrm{anc}}$.
+    \STATE Compute primal gradient $\nabla_{\theta_{\mathcal{I}}} \big[ \mathcal{L}_{\mathrm{SFT}}(B_{\mathrm{tgt}}) + \frac{1}{|\mathcal{B}|}\sum_{b\in\mathcal{B}} \lambda_b \, d_b(B_{\mathrm{anc}};\theta_{\mathcal{I}}) \big]$.
+    \STATE Update interface parameters $\theta_{\mathcal{I}}$ via AdamW with cosine LR schedule.
+    \FOR{$b \in \mathcal{B}$}
+        \STATE $\bar{d}_b \leftarrow (1-\beta)\bar{d}_b + \beta d_b(B_{\mathrm{anc}};\theta_{\mathcal{I}})$.
+        \STATE $\lambda_b \leftarrow \operatorname{clip}\!\big(\lambda_b + \eta_\lambda (\bar{d}_b - \epsilon)/\epsilon,\; 0.05,\; 3.0\big)$.
+    \ENDFOR
+\ENDFOR
+\RETURN Adapted model $\theta$ with guaranteed bitwise invariance $\theta_{\mathcal{C}} \equiv \theta_{0,\mathcal{C}}$.
+\end{algorithmic}
+\end{algorithm}
+
+\section{Extended Proof and Empirical Tightness of Theorem 1}
+Let $h_\ell(x;\theta) \in \mathbb{R}^{|S(x)| \times d}$ denote the hidden states at answer-prediction token positions $S(x)$ after Transformer block $\ell$, and define the normalized perturbation vector $u_\ell = (h_\ell(\theta) - h_\ell(\theta_0)) / \|h_\ell(\theta_0)\|_F$ so that $d_\ell(x;\theta) = \|u_\ell\|_F^2$.
+When $\Delta\theta_{\mathcal{C}} = 0$, every block $j \in \{c_{\mathrm{start}}, \dots, c_{\mathrm{end}}\}$ applies the exact untouched residual-attention-MLP mapping $f_j^0$ with local normalized Lipschitz constant $L_j$ in an $\epsilon$-neighborhood of $h_{j-1}^0$. By composition,
+\begin{equation}
+\|u_\ell\|_F \le \left(\prod_{j=c_{\mathrm{start}}}^{\ell} L_j\right) \|u_{b_{\mathrm{in}}}\|_F = L_{\mathcal{C}}^{(\ell)} \|u_{b_{\mathrm{in}}}\|_F.
+\end{equation}
+Crucially, because pre-norm residual connections with LayerNorm/RMSNorm act as local contractions along radial directions and smoothly bound tangential amplification, the empirical product $L_{\mathcal{C}} = \max_{\ell \in \mathcal{C}} L_{\mathcal{C}}^{(\ell)}$ does \emph{not} explode exponentially across the 10-layer core: direct perturbation injection on Qwen3-4B ($N=48$ stratified math/instruction prompts) measures $L_{\mathcal{C}} = 1.65\times$--$1.69\times$ for isotropic perturbations and $L_{\mathcal{C}} = 1.73\times$--$1.80\times$ for structured top-16 semantic-subspace perturbations across $\epsilon \in \{0.005, 0.015, 0.05, 0.15\}$.
+
+\section{Tiny-Data Recovery Probe: Refuting Spurious Forgetting}
+To test whether catastrophic English forgetting in multilingual adaptation is ``spurious forgetting'' (recoverable via brief alignment) or genuine core erasure, we fine-tune 5 Suite-A checkpoints on 64 strictly disjoint English instructions for 25 steps ($\mathrm{lr}=5\times 10^{-5}$). FFT, MoFO, and LoRA-All36 recover only $+0.67$, $+0.90$, and $+0.33$~pp on EN3 (remaining $-7.8$ to $-8.4$~pp below Base $79.80\%$), while degrading Swahili Belebele by $-1.9$ to $-3.5$~pp. By contrast, PD-GeoBA maintains EN3 $\approx 80.0\%$ without any post-hoc recovery.
+
+\section{Hyperparameter Sensitivity Plateau and Compute Bill}
+Across all 5 tested $(\tau, \epsilon)$ configurations on Qwen3-4B SW 8k LoRA:
+\begin{itemize}
+    \item $\tau=0.80, \epsilon=0.015$: $\mathrm{SW4}=148.63$, $\mathrm{EN3}=79.75$.
+    \item $\tau=0.85, \epsilon=0.015$ (default, 3 seeds): $\mathrm{SW4}=149.69 \pm 0.37$, $\mathrm{EN3}=80.00 \pm 0.29$.
+    \item $\tau=0.90, \epsilon=0.015$: $\mathrm{SW4}=151.31$, $\mathrm{EN3}=80.10$.
+    \item $\tau=0.85, \epsilon=0.010$: $\mathrm{SW4}=149.35$, $\mathrm{EN3}=79.72$.
+    \item $\tau=0.85, \epsilon=0.025$: $\mathrm{SW4}=149.42$, $\mathrm{EN3}=79.29$.
+\end{itemize}
+Compute overhead on a single RTX 3090 (24 GB): PD-GeoBA-LoRA runs in $44$--$52$ minutes ($11.4$~GB peak VRAM); PD-GeoBA-Full runs in $2.3$ hours ($3\times$ faster than MoFO's $7.0$ hours).
