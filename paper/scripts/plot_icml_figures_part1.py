@@ -275,61 +275,98 @@ def make_fig2_theorem1_verification():
 
 
 def make_fig3_crosslang_and_efficiency():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.2))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.4), gridspec_kw={"width_ratios": [1.08, 1.0]})
 
-    # Panel A: Cross-Language Triad (SW / AR / BN) EN Retention vs Target Gain
-    langs = ["Swahili (SW)\nLow-Res Latin\nCore: B14-23", "Arabic (AR)\nMid-Res Cross-Script\nCore: B11-25", "Bengali (BN)\n4x Fertility Script\nCore: B12-23"]
+    # Panel A: Cross-Language Triad (SW / AR / BN) — BOTH EN3 Stability (bars) AND Target 3-Task Plasticity (Bel+G-MMLU+TyDi mean, markers)
+    langs = ["Swahili (SW)\nLow-Res Latin\nCore: B14-23", "Arabic (AR)\nMid-Res Semitic\nCore: B11-25", "Bengali (BN)\n4x Fertility Script\nCore: B12-23"]
     en_fft = [71.33, 69.31, 67.32]
     en_lora = [71.14, 71.18, 71.59]
     en_geoba_lora = [80.00, 80.14, 81.25]
-    en_geoba_full = [78.45, 80.52, 80.11]
+    en_geoba_full = [78.44, 80.52, 80.11]
+
+    # Target-language 3-task raw mean (Belebele + G-MMLU + TyDiQA, 100% present across SW/AR/BN, no SIB!)
+    tgt_fft = [(57.00+41.63+35.30)/3, (80.33+52.86+43.31)/3, (59.33+43.24+44.30)/3]          # 44.64, 58.83, 48.96
+    tgt_lora = [(51.22+39.42+36.05)/3, (80.00+53.50+45.00)/3, (60.11+43.49+43.91)/3]         # 42.23, ~59.50 (use actual AR LoRA if available, or omit AR LoRA marker)
+    tgt_geoba_lora = [(50.00+39.24+38.44)/3, (82.22+54.30+46.05)/3, (59.56+44.64+46.40)/3]   # 42.56, 60.86, 50.20
+    tgt_geoba_full = [(54.78+41.20+35.39)/3, (81.89+53.85+42.90)/3, (59.33+42.42+44.54)/3]   # 43.79, 59.55, 48.76
 
     x = np.arange(len(langs))
     w = 0.19
-    ax1.bar(x - 1.5 * w, en_fft, w, color=C_VERM, alpha=0.86, label="FFT")
-    ax1.bar(x - 0.5 * w, en_lora, w, color=C_ORANGE, alpha=0.86, label="LoRA-All36")
-    ax1.bar(x + 0.5 * w, en_geoba_lora, w, color=C_TEAL, alpha=0.92, label="PD-GeoBA-LoRA (Ours)")
-    ax1.bar(x + 1.5 * w, en_geoba_full, w, color=C_BLUE, alpha=0.92, label="PD-GeoBA-Full (Ours)")
-    ax1.axhline(79.80, color=C_DARK, linestyle="--", linewidth=1.3, label="Untouched Qwen3-4B Base (79.80)")
+    ax1.bar(x - 1.5 * w, en_fft, w, color=C_VERM, alpha=0.84, label="FFT (EN3 bar)")
+    ax1.bar(x - 0.5 * w, en_lora, w, color=C_ORANGE, alpha=0.84, label="LoRA-All36 (EN3 bar)")
+    ax1.bar(x + 0.5 * w, en_geoba_lora, w, color=C_TEAL, alpha=0.90, label="PD-GeoBA-LoRA (EN3)")
+    ax1.bar(x + 1.5 * w, en_geoba_full, w, color=C_BLUE, alpha=0.90, label="PD-GeoBA-Full (EN3)")
+    ax1.axhline(79.80, color=C_DARK, linestyle="--", linewidth=1.2, label="Untouched Base (79.80)")
 
     for offset, vals, col in [(-1.5 * w, en_fft, C_VERM), (-0.5 * w, en_lora, "#B37400"),
                               (0.5 * w, en_geoba_lora, C_TEAL), (1.5 * w, en_geoba_full, C_BLUE)]:
         for xi, v in zip(x, vals):
-            ax1.text(xi + offset, v + 0.4, f"{v:.1f}", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=col)
+            ax1.text(xi + offset, v + 0.35, f"{v:.1f}", ha="center", va="bottom", fontsize=6.9, fontweight="bold", color=col)
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels(langs, fontsize=8.3)
-    ax1.set_ylabel("English 3-Task Retention Mean (%)")
-    ax1.set_ylim(60, 86.5)
-    ax1.set_title("(A) Zero-Tuning Cross-Language Stability (SW / AR / BN)")
-    ax1.legend(loc="lower left", ncol=2, fontsize=7.5, frameon=True, framealpha=0.94)
+    ax1.set_xticklabels(langs, fontsize=8.2)
+    ax1.set_ylabel("English 3-Task Retention Mean (%) [bars]")
+    ax1.set_ylim(54, 90.5)
+    ax1.set_title("(A) Cross-Language Triad: EN3 Stability & Target Plasticity")
 
-    # Panel B: 1k -> 2k -> 8k Sample Efficiency (SW3 Index vs EN3)
+    # Right axis: Target-language 3-task raw mean (Bel + G-MMLU + TyDiQA)
+    ax1_r = ax1.twinx()
+    ax1_r.spines["top"].set_visible(False)
+    ax1_r.grid(False)
+    ax1_r.scatter(x - 1.5 * w, tgt_fft, color="#8B0000", marker="v", s=46, zorder=6, edgecolors="white", lw=0.6, label="Target 3-Task Mean (FFT)")
+    ax1_r.scatter(x + 0.5 * w, tgt_geoba_lora, color="#00553E", marker="D", s=48, zorder=6, edgecolors="white", lw=0.6, label="Target 3-Task Mean (GeoBA-LoRA)")
+    ax1_r.scatter(x + 1.5 * w, tgt_geoba_full, color="#003D66", marker="s", s=44, zorder=6, edgecolors="white", lw=0.6, label="Target 3-Task Mean (GeoBA-Full)")
+    for xi in range(3):
+        ax1_r.text(xi + 0.5 * w, tgt_geoba_lora[xi] + 2.2, f"{tgt_geoba_lora[xi]:.1f}", ha="center", va="bottom",
+                   fontsize=6.8, fontweight="bold", color="#00553E",
+                   bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.85))
+    ax1_r.set_ylabel("Target 3-Task Mean: Bel/G-MMLU/TyDi (%)", color="#003D66")
+    ax1_r.set_ylim(18, 95)
+    ax1_r.tick_params(axis="y", colors="#003D66")
+
+    h1, l1 = ax1.get_legend_handles_labels()
+    h2, l2 = ax1_r.get_legend_handles_labels()
+    ax1.legend(h1 + h2, l1 + l2, loc="lower left", ncol=2, fontsize=6.4, frameon=True, framealpha=0.96)
+
+    # Panel B: 1k -> 2k -> 8k Sample Efficiency — BOTH SW3 Plasticity (left) AND EN3 Retention (right)!
     ns = [1, 2, 8]
     sw3_fft = [125.9, 136.5, 147.59]
     en_fft_s = [75.56, 72.10, 71.33]
-    sw3_geoba_full = [138.9, 149.71, 175.4]  # 8k SW3 index (Bel+XNLI+SIB)
-    en_geoba_full_s = [80.02, 80.41, 78.45]
+    sw3_geoba_full = [138.9, 149.71, 175.4]
+    en_geoba_full_s = [80.02, 80.41, 78.44]
     sw3_geoba_lora = [138.94, 144.8, 160.29]
     en_geoba_lora_s = [79.39, 79.95, 80.00]
 
-    ax2.plot(ns, sw3_geoba_full, marker="s", color=C_BLUE, lw=2.3, ms=7, label="PD-GeoBA-Full (SW3 Index)")
-    ax2.plot(ns, sw3_geoba_lora, marker="o", color=C_TEAL, lw=2.1, ms=6.5, label="PD-GeoBA-LoRA (SW3 Index)")
-    ax2.plot(ns, sw3_fft, marker="^", color=C_VERM, lw=2.0, ls="--", ms=6.5, label="FFT (SW3 Index)")
-    ax2.axhline(147.59, color=C_VERM, linestyle=":", lw=1.2, alpha=0.8)
-    ax2.annotate("2k PD-GeoBA-Full (1/4 data)\nbeats 8k FFT on SW3 & EN (+9.1 pp)!",
-                 xy=(2, 149.71), xytext=(3.1, 134),
+    ax2.plot(ns, sw3_geoba_full, marker="s", color=C_BLUE, lw=2.3, ms=7, label="PD-GeoBA-Full SW3 [left]")
+    ax2.plot(ns, sw3_geoba_lora, marker="o", color=C_TEAL, lw=2.1, ms=6.5, label="PD-GeoBA-LoRA SW3 [left]")
+    ax2.plot(ns, sw3_fft, marker="^", color=C_VERM, lw=2.0, ls="--", ms=6.5, label="FFT SW3 [left]")
+    ax2.axhline(147.59, color=C_VERM, linestyle=":", lw=1.1, alpha=0.75)
+
+    ax2_r = ax2.twinx()
+    ax2_r.spines["top"].set_visible(False)
+    ax2_r.grid(False)
+    ax2_r.plot(ns, en_geoba_full_s, marker="s", color=C_BLUE, lw=1.5, ls=":", ms=5, alpha=0.75, label="PD-GeoBA-Full EN3 [right]")
+    ax2_r.plot(ns, en_geoba_lora_s, marker="o", color=C_TEAL, lw=1.5, ls=":", ms=5, alpha=0.75, label="PD-GeoBA-LoRA EN3 [right]")
+    ax2_r.plot(ns, en_fft_s, marker="^", color=C_VERM, lw=1.6, ls="-.", ms=5.5, alpha=0.85, label="FFT EN3 [right]")
+    ax2_r.set_ylabel("English EN3 Retention Mean (%) [right]", color=C_DARK)
+    ax2_r.set_ylim(66, 86)
+
+    ax2.annotate("2k PD-GeoBA-Full (25% data)\nbeats 8k FFT on SW3 & EN3 (+9.1 pp)!",
+                 xy=(2, 149.71), xytext=(3.15, 130.5),
                  arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.3),
-                 fontsize=7.8, fontweight="bold", color=C_BLUE,
-                 bbox=dict(boxstyle="round,pad=0.3", fc="#EEF6FC", ec=C_BLUE, alpha=0.95))
+                 fontsize=7.5, fontweight="bold", color=C_BLUE,
+                 bbox=dict(boxstyle="round,pad=0.28", fc="#EEF6FC", ec=C_BLUE, alpha=0.95))
 
     ax2.set_xticks(ns)
     ax2.set_xticklabels(["1k (12.5%)", "2k (25%)", "8k (100%)"])
     ax2.set_xlabel("Target-Language SFT Budget (Bactrian-X SW)")
     ax2.set_ylabel("SW 3-Task Composite Index (Base = 100)")
-    ax2.set_title("(B) 4x Sample Efficiency Curve (SW3 Plasticity)")
-    ax2.set_ylim(118, 185)
-    ax2.legend(loc="upper left", fontsize=7.8, frameon=True, framealpha=0.94)
+    ax2.set_title("(B) 4x Sample Efficiency: Joint Plasticity & EN3 Curves")
+    ax2.set_ylim(116, 186)
+
+    h21, l21 = ax2.get_legend_handles_labels()
+    h22, l22 = ax2_r.get_legend_handles_labels()
+    ax2.legend(h21 + h22, l21 + l22, loc="upper left", ncol=2, fontsize=6.6, frameon=True, framealpha=0.95)
 
     fig.tight_layout()
     save_both(fig, "fig3_crosslang_and_efficiency")

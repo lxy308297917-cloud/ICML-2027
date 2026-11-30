@@ -271,7 +271,9 @@ $$
    $$
    其中默认 $\lambda_b^{(0)} = 0.25$、$\eta_\lambda = 0.05$、$[\lambda_{\min}, \lambda_{\max}] = [0.05, 3.0]$。
 
-**直观动力学**：当目标语言在训练早期触发剧烈入口或出口偏移（$\bar{d}_b^{(t)} > \epsilon$）时，对应边界的乘子 $\lambda_b$ 自动平滑拉升以锁住几何坐标；当漂移稳定回到安全预算内（$\bar{d}_b^{(t)} < \epsilon$）时，$\lambda_b$ 自动松弛，把全部剩余容量交还给目标语言适配。由于入口与出口配备**独立乘子** $(\lambda_{b_{\text{in}}}, \lambda_{b_{\text{out}}})$，模型能够自动平衡前端输入重构与后端输出校准的异质梯度压力。
+**直观动力学（实测 500 步原对偶轨线，见 Figure 2B）**：图 2B 直接绘制了 `SW / AR / BN / Qwen3-8B` 与 `LoRA / Full-Rank` 全部真实训练日志中的对偶乘子与漂移轨线，直观揭示了原对偶控制不可替代的三项自适应行为：（1）**形态自适应**：在低秩 `LoRA` 中，入口漂移始终低于预算，因此 $\lambda_{b_{\text{in}}}$ 自动松弛至 `0.05`，而出口乘子 $\lambda_{b_{\text{out}}}$ 独立飙升至 `2.3–3.0`（呈现 `60×` 入口/出口非对称）；但在高自由度 `Full-Rank`（2.62B）中，入口与出口在早期同时剧烈冲击，控制器自动将 $\lambda_{b_{\text{in}}}$ 与 $\lambda_{b_{\text{out}}}$ 双双拉满至 `3.0`；（2）**尺度/语种自适应松弛**：当漂移稳定回到 $\epsilon = 0.015$ 安全区后，各实验臂按自身收敛节奏（`Qwen3-8B` ~165 步、`LoRA` ~270 步、`Full-Rank` ~390 步）平滑回落至 `0.05`，将后半程全部优化容量归还给目标语言学习。这直接解释了为何单一固定权重 $\lambda$ 无法同时兼顾不同语种与微调形态。
+
+![Figure 2B: Self-Adaptive Primal-Dual Boundary Dynamics Across Parameterizations, Languages, and Scales](figures/fig_primal_dual_dynamics.png)
 
 ---
 

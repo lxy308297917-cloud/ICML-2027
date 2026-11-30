@@ -58,75 +58,73 @@ def save_both(fig, stem: str):
 
 
 def make_fig5_classic_cl_and_mistral():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.4), gridspec_kw={"width_ratios": [1.22, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.5), gridspec_kw={"width_ratios": [1.26, 1.0]})
 
-    # Panel A: Classic CL Head-to-Head Pareto (Qwen3-4B SW 8k, unified acc_norm SW4)
+    # Panel A: Complete Locked SW 8k Pareto Frontier (Classic CL + 16.67% Budget-Matched Sparse + Param-Matched LoRA!)
     methods = [
         # (name, EN3, SW4, color, marker, size, (dx, dy))
-        ("LinguaMap-Late4", 78.60, 95.49, C_GRAY, "v", 65, (-6.2, 2.2)),
-        ("Edge-6L", 79.46, 128.4, C_GRAY, "s", 60, (-5.5, -2.5)),
-        ("Replay-128 FFT", 62.90, 144.1, C_VERM, "X", 75, (0.6, -6.2)),
-        ("FFT", 71.33, 141.86, C_VERM, "o", 70, (-3.6, -4.8)),
-        ("MoFO (7h)", 70.54, 153.44, C_VERM, "P", 80, (-5.5, 3.2)),
-        ("LoRA-All36", 71.14, 149.22, C_ORANGE, "o", 70, (-5.6, -0.5)),
-        ("Replay-800 LoRA\n(6.25x EN data)", 72.58, 134.91, C_ORANGE, "^", 75, (-6.4, -7.8)),
-        ("L2-SP LoRA", 73.58, 153.53, C_PURPLE, "D", 68, (-3.8, 5.2)),
-        ("LwF-KL LoRA", 75.11, 146.12, C_SKY, "s", 70, (-1.6, -8.5)),
-        ("PD-GeoBA-LoRA\n(Ours, 3 seeds)", 80.00, 149.69, C_TEAL, "*", 180, (-5.2, 4.5)),
-        ("PD-GeoBA-Full\n(Ours, 2 seeds)", 78.45, 162.42, C_BLUE, "*", 195, (-7.8, -0.3)),
+        ("LinguaMap-Late4", 78.99, 95.49, C_GRAY, "v", 65, (-6.2, 1.5)),
+        ("Edge-6L (16.7%)", 79.46, 133.65, C_GRAY, "s", 58, (-5.6, -15.0)),
+        ("SSU (16.7%)", 78.77, 135.64, C_GRAY, "d", 62, (-7.8, -23.5)),
+        ("Spread-6L (16.7%)", 76.42, 141.91, C_GRAY, "p", 64, (-0.3, -13.5)),
+        ("HFT (16.7%)", 74.44, 144.32, C_GRAY, "h", 66, (-6.8, -12.0)),
+        ("Replay-128 FFT", 62.90, 145.78, C_VERM, "X", 72, (0.5, -6.5)),
+        ("FFT (36L)", 71.33, 141.86, C_VERM, "o", 68, (-4.2, -4.5)),
+        ("MoFO (16.7% dyn, 7h)", 70.54, 153.44, C_VERM, "P", 76, (-8.0, 6.2)),
+        ("LoRA-All36 (r=64)", 71.14, 149.22, C_ORANGE, "o", 66, (-7.2, -0.5)),
+        ("LoRA-All36 (r=46, 95M)", 73.02, 149.07, C_ORANGE, "s", 66, (-9.8, 15.0)),
+        ("Replay-800 LoRA", 72.58, 137.87, C_ORANGE, "^", 68, (-6.5, -8.5)),
+        ("L2-SP LoRA", 73.58, 150.26, C_PURPLE, "D", 66, (-3.6, 8.8)),
+        ("LwF-KL LoRA", 75.11, 142.39, C_SKY, "s", 68, (-3.6, -16.8)),
+        ("PD-GeoBA-LoRA\n(Ours, 95M, 3s)", 80.00, 149.69, C_TEAL, "*", 185, (-5.1, 6.5)),
+        ("PD-GeoBA-Full\n(Ours, 2.62B, 2s)", 78.44, 162.41, C_BLUE, "*", 195, (-7.8, -0.5)),
     ]
     ax1.axvline(79.80, color=C_DARK, linestyle="--", lw=1.2, alpha=0.75)
-    ax1.text(80.18, 97, "Untouched Base (79.80)", rotation=90, va="bottom", ha="left", fontsize=7.5, color=C_DARK)
+    ax1.text(80.18, 96, "Untouched Base (79.80)", rotation=90, va="bottom", ha="left", fontsize=7.3, color=C_DARK)
     ax1.axvspan(78.0, 81.2, color=C_TEAL, alpha=0.07)
-
-    # Pareto frontier line connecting PD-GeoBA-Full -> PD-GeoBA-LoRA
-    ax1.plot([78.45, 80.00], [162.42, 149.69], color=C_BLUE, lw=1.5, ls=":", alpha=0.7, zorder=3)
+    ax1.plot([78.44, 80.00], [162.41, 149.69], color=C_BLUE, lw=1.5, ls=":", alpha=0.7, zorder=3)
 
     for lbl, ex, sy, col, mk, sz, (dx, dy) in methods:
         ec = "black" if mk == "*" else "white"
         ax1.scatter([ex], [sy], color=col, marker=mk, s=sz, zorder=5, edgecolors=ec, linewidths=0.7)
         ax1.annotate(lbl, xy=(ex, sy), xytext=(ex + dx, sy + dy),
-                     fontsize=7.3, fontweight="bold" if "Ours" in lbl else "normal", color=col if "Ours" in lbl else C_DARK,
-                     arrowprops=dict(arrowstyle="-", color=col, lw=0.75, alpha=0.75))
+                     fontsize=6.9, fontweight="bold" if "Ours" in lbl else "normal", color=col if "Ours" in lbl else C_DARK,
+                     arrowprops=dict(arrowstyle="-", color=col, lw=0.7, alpha=0.7))
 
     ax1.errorbar([80.00], [149.69], xerr=[0.29], yerr=[0.37], fmt="none", ecolor=C_TEAL, elinewidth=1.5, capsize=3, zorder=4)
-    ax1.errorbar([78.45], [162.42], xerr=[0.07], yerr=[0.89], fmt="none", ecolor=C_BLUE, elinewidth=1.5, capsize=3, zorder=4)
+    ax1.errorbar([78.44], [162.41], xerr=[0.07], yerr=[0.89], fmt="none", ecolor=C_BLUE, elinewidth=1.5, capsize=3, zorder=4)
     ax1.set_xlabel("English 3-Task Mean: GSM8K / IFEval / HumanEval+ (%)")
-    ax1.set_ylabel("Swahili 4-Task Composite Index (Base = 100)")
-    ax1.set_title("(A) Classic CL Head-to-Head Pareto Frontier (Qwen3-4B SW 8k)")
+    ax1.set_ylabel("Swahili 4-Task Composite Index (Canonical Suite-A)")
+    ax1.set_title("(A) Complete SW 8k Pareto: CL + 16.7% Sparse + Matched LoRA")
     ax1.set_xlim(61.5, 82.0)
-    ax1.set_ylim(90, 169)
+    ax1.set_ylim(90, 170)
 
-    # Panel B: Non-Qwen 3rd Family (Mistral-7B-v0.1, 32L)
-    arms = ["Base\n(Untouched)", "LinguaMap\nLate4", "LoRA-All32\n(32L)", "PD-GeoBA\n(eps=0.015)", "PD-GeoBA\n(eps=0.05)"]
+    # Panel B: Honest Full-Suite Mistral-7B-v0.1 (ALL 4 key benchmarks: SW Bel, SW XNLI, SW SIB, EN GSM8K!)
+    arms = ["Base\n(Untouched)", "Late4\n(B28-31)", "LoRA-All32\n(32L)", "PD-GeoBA\n(eps=0.015)", "PD-GeoBA\n(eps=0.05)"]
     sw_bel = [29.44, 31.56, 37.56, 36.67, 39.22]
+    sw_xnli = [33.65, 33.37, 33.35, 34.73, 33.65]
+    sw_sib = [25.98, 28.43, 50.98, 28.43, 36.27]
     en_gsm = [40.18, 39.27, 36.01, 38.82, 38.59]
 
     x = np.arange(len(arms))
-    w = 0.35
-    b1 = ax2.bar(x - w / 2, sw_bel, width=w, color=C_BLUE, alpha=0.88, label="SW Belebele Acc (%) [Plasticity]")
-    b2 = ax2.bar(x + w / 2, en_gsm, width=w, color=C_TEAL, alpha=0.88, label="EN GSM8K 5-shot (%) [Stability]")
+    w = 0.19
+    b1 = ax2.bar(x - 1.5 * w, sw_bel, width=w, color=C_BLUE, alpha=0.90, label="SW Belebele")
+    b2 = ax2.bar(x - 0.5 * w, sw_xnli, width=w, color=C_SKY, alpha=0.88, label="SW XNLI")
+    b3 = ax2.bar(x + 0.5 * w, sw_sib, width=w, color=C_ORANGE, alpha=0.85, label="SW SIB (honest trade-off)")
+    b4 = ax2.bar(x + 1.5 * w, en_gsm, width=w, color=C_TEAL, alpha=0.90, label="EN GSM8K (Stability)")
     ax2.axhline(40.18, color=C_TEAL, linestyle="--", lw=1.0, alpha=0.6)
-    ax2.axhline(37.56, color=C_BLUE, linestyle=":", lw=1.0, alpha=0.6)
 
-    for bar in b1:
-        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.5, f"{bar.get_height():.1f}",
-                 ha="center", va="bottom", fontsize=7.6, color=C_BLUE, fontweight="bold")
-    for bar in b2:
-        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.5, f"{bar.get_height():.1f}",
-                 ha="center", va="bottom", fontsize=7.6, color=C_TEAL, fontweight="bold")
-
-    ax2.annotate("#1 SW (+1.7)\n& +2.6 GSM8K\nvs LoRA-All32!", xy=(3.82, 41.2), xytext=(2.65, 44.5),
-                 arrowprops=dict(arrowstyle="->", color=C_VERM, lw=1.3),
-                 fontsize=7.5, fontweight="bold", color=C_VERM,
-                 bbox=dict(boxstyle="round,pad=0.25", fc="#FFF4EE", ec=C_VERM, alpha=0.95))
+    for bars, col in [(b1, C_BLUE), (b3, "#B37400"), (b4, C_TEAL)]:
+        for bar in bars:
+            ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.45, f"{bar.get_height():.1f}",
+                     ha="center", va="bottom", fontsize=6.5, color=col, fontweight="bold")
 
     ax2.set_xticks(x)
-    ax2.set_xticklabels(arms, fontsize=8.0)
+    ax2.set_xticklabels(arms, fontsize=7.8)
     ax2.set_ylabel("Accuracy / Exact Match (%)")
-    ax2.set_ylim(24, 50.5)
-    ax2.set_title("(B) Non-Qwen 3rd Family: Mistral-7B-v0.1 (32L, 64 Gen-EN)")
-    ax2.legend(loc="upper left", fontsize=7.6, frameon=True, framealpha=0.95)
+    ax2.set_ylim(20, 58)
+    ax2.set_title("(B) Honest Full-Suite Mistral-7B-v0.1 (Unaligned Base)")
+    ax2.legend(loc="upper left", ncol=2, fontsize=6.9, frameon=True, framealpha=0.95)
 
     fig.tight_layout()
     save_both(fig, "fig5_classic_cl_and_mistral")

@@ -151,7 +151,14 @@ Before training, we pre-cache base hidden states at $(b_{\mathrm{in}}, b_{\mathr
 \begin{equation}
 \lambda_b^{(t+1)} = \operatorname{clip}\!\left(\lambda_b^{(t)} + \eta_\lambda \frac{\bar{d}_b^{(t)} - \epsilon}{\epsilon},\; \lambda_{\min},\; \lambda_{\max}\right),
 \end{equation}
-with $\eta_\lambda=0.05, \lambda_{\min}=0.05, \lambda_{\max}=3.0$.
+with $\eta_\lambda=0.05, \lambda_{\min}=0.05, \lambda_{\max}=3.0$. As directly verified by logged 500-step training traces (Figure~\ref{fig:pd_dynamics}), independent multipliers exhibit a $60\times$ entry/exit asymmetry in LoRA ($\lambda_{b_{\mathrm{in}}}\!\approx\!0.05$ vs.\ $\lambda_{b_{\mathrm{out}}}\!\to\!3.0$) while clamping \emph{both} boundaries to $3.0$ under high-DOF Full-Rank updates before gracefully relaxing back to $0.05$ once drifts converge inside $\epsilon=0.015$---explaining why no single fixed $\lambda$ generalizes across parameterizations and scripts.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_primal_dual_dynamics.pdf}
+    \caption{\textbf{Self-Adaptive Primal--Dual Boundary Dynamics Across Parameterizations, Languages, and Scales.} (A) Entry multiplier $\lambda_{b_{\mathrm{in}}}$ automatically surges to $3.0$ under Full-Rank (2.62B) while staying relaxed at $0.05$ under LoRA (95M). (B) Exit multiplier $\lambda_{b_{\mathrm{out}}}$ independently clamps early spikes and relaxes gracefully at task-dependent steps ($165\to 390$). (C) EMA drifts converge strictly inside the universal $\epsilon=0.015$ budget.}
+    \label{fig:pd_dynamics}
+\end{figure*}
 
 \section{Experiments}
 \label{sec:experiments}

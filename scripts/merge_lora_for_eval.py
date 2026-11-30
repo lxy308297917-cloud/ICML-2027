@@ -24,7 +24,7 @@ def main():
     m = PeftModel.from_pretrained(m, args.adapter)
     m = m.merge_and_unload()
     m.save_pretrained(str(out), safe_serialization=True)
-    for fname in ("tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt", "generation_config.json"):
+    for fname in ("tokenizer.json", "tokenizer_config.json", "tokenizer.model", "vocab.json", "merges.txt", "generation_config.json", "special_tokens_map.json"):
         src = base_dir / fname
         if src.exists():
             shutil.copy2(src, out / fname)

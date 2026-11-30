@@ -644,9 +644,14 @@ def run_training(args) -> None:
     lwf_refs_m: List[Tuple[torch.Tensor, torch.Tensor]] = []
     lwf_refs_i: List[Tuple[torch.Tensor, torch.Tensor]] = []
     if args.lwf_kl_weight > 0.0:
-        all_lwf = _load_en_space_v3(128)
-        lwf_rows_m = [r for r in all_lwf if r.get("capability") == "math"]
-        lwf_rows_i = [r for r in all_lwf if r.get("capability") != "math"]
+        if args.retokenize_raw or args.anchor_source == "generic_en":
+            all_lwf = _load_raw_anchor(EN_RAW_JSONL, 128, "en")
+            lwf_rows_m = all_lwf[: len(all_lwf) // 2]
+            lwf_rows_i = all_lwf[len(all_lwf) // 2 :]
+        else:
+            all_lwf = _load_en_space_v3(128)
+            lwf_rows_m = [r for r in all_lwf if r.get("capability") == "math"]
+            lwf_rows_i = [r for r in all_lwf if r.get("capability") != "math"]
         print(f"[Step5] Precomputing LwF teacher top-64 logits (T={args.lwf_temp}) on 128 EN rows...", flush=True)
         lwf_refs_m = precompute_lwf_teacher_topk(model, lwf_rows_m, topk=64, temp=args.lwf_temp)
         lwf_refs_i = precompute_lwf_teacher_topk(model, lwf_rows_i, topk=64, temp=args.lwf_temp)
