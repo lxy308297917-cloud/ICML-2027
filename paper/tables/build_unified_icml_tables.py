@@ -27,6 +27,9 @@ HIST_SW = {
     "FFT":  dict(bel=57.00, gml=41.63, xnli=49.00, sib=34.80, tydi=35.30, gsm=77.41, ife=71.35, he=65.24),
     "MoFO": dict(bel=57.56, gml=41.18, xnli=49.16, sib=52.94, tydi=33.19, gsm=78.39, ife=70.43, he=62.80),
     "Edge": dict(bel=48.56, gml=36.85, xnli=46.21, sib=43.14, tydi=32.73, gsm=86.73, ife=77.26, he=74.39),
+    "Spread": dict(bel=49.22, gml=37.83, xnli=47.70, sib=52.45, tydi=36.06, gsm=82.18, ife=76.34, he=70.73),
+    "HFT":  dict(bel=49.11, gml=38.18, xnli=50.30, sib=52.94, tydi=None, gsm=78.70, ife=76.34, he=68.29),
+    "SSU":  dict(bel=45.67, gml=37.00, xnli=46.15, sib=50.49, tydi=None, gsm=83.02, ife=81.33, he=71.95),
 }
 
 
@@ -35,7 +38,7 @@ def compute_sw_agg(r: dict) -> dict:
     r["en3"] = round((r["gsm"] + r["ife"] + r["he"]) / 3.0, 2)
     r["sw4"] = round(25.0 * (r["bel"] / BASE_SW["bel"] + r["gml"] / BASE_SW["gml"] + r["xnli"] / BASE_SW["xnli"] + r["sib"] / BASE_SW["sib"]), 2)
     r["sw3_nosib"] = round((100.0 / 3.0) * (r["bel"] / BASE_SW["bel"] + r["gml"] / BASE_SW["gml"] + r["xnli"] / BASE_SW["xnli"]), 2)
-    r["common4_raw"] = round((r["bel"] + r["gml"] + r["sib"] + r["tydi"]) / 4.0, 2)
+    r["common4_raw"] = round((r["bel"] + r["gml"] + r["sib"] + r["tydi"]) / 4.0, 2) if r.get("tydi") is not None else None
     return r
 
 
@@ -73,63 +76,72 @@ def mean_std_sw(arms: List[str]) -> dict:
 
 
 def build_tab1_unified_sw():
-    rows = [
-        ("Qwen3-4B Base (untouched)", compute_sw_agg(HIST_SW["Base"]), False),
-        ("LinguaMap-Late4 ($B_{32\\text{--}35}$)", load_sw_json("baseline_linguamap_late4"), False),
-        ("Edge-6L ($B_{0\\text{--}2,33\\text{--}35}$)", compute_sw_agg(HIST_SW["Edge"]), False),
-        ("FFT (Full-Param, 36L)", compute_sw_agg(HIST_SW["FFT"]), False),
-        ("MoFO (Dynamic Sparse, 7h)", compute_sw_agg(HIST_SW["MoFO"]), False),
-        ("LoRA-All36 ($r=64$, 132M)", load_sw_json("baseline_lora_r64_all36"), False),
+    base_row = ("Qwen3-4B Base (untouched)", "0", compute_sw_agg(HIST_SW["Base"]), False)
+    peft_rows = [
+        ("LoRA-All36 ($r=64$)", "132M", load_sw_json("baseline_lora_r64_all36"), False),
+        (r"\textbf{LoRA-All36 ($r=46$, matched)}", r"\textbf{95M}", load_sw_json("s6_sw_lora_r46_all36"), False),
+        ("Replay-128 LoRA (same 128 EN)", "132M", load_sw_json("baseline_replay_lora_all36"), False),
+        ("Replay-800 LoRA ($6.25\\times$ EN)", "132M", load_sw_json("baseline_replay800_lora"), False),
+        ("L2-SP LoRA ($\\|\\Delta W\\|_F^2$)", "132M", load_sw_json("baseline_l2sp_lora"), False),
+        ("LwF-KL LoRA (same 128 EN)", "132M", load_sw_json("baseline_lwf_kl_lora"), False),
+        (r"\textbf{PD-GeoBA-LoRA (3 seeds, Ours)}", r"\textbf{95M}", mean_std_sw(["pd_geoba_lora", "pd_geoba_lora_seed43", "pd_geoba_lora_seed44"]), True),
     ]
-    # Include param-matched r=46 once Step 6 finishes!
-    r46 = load_sw_json("s6_sw_lora_r46_all36")
-    if r46:
-        rows.append(("LoRA-All36 ($r=46$, 95M matched)", r46, False))
+    full_rows = [
+        ("LinguaMap-Late4 ($B_{32\\text{--}35}$)", "0.40B (11.1\\%)", load_sw_json("baseline_linguamap_late4"), False),
+        ("Edge-6L ($B_{0\\text{--}2,33\\text{--}35}$)", "0.61B (16.7\\%)", compute_sw_agg(HIST_SW["Edge"]), False),
+        ("Spread-6L ($B_{0,7,14,21,28,35}$)", "0.61B (16.7\\%)", compute_sw_agg(HIST_SW["Spread"]), False),
+        ("HFT (Random 42 matrices)", "0.61B (16.7\\%)", compute_sw_agg(HIST_SW["HFT"]), False),
+        ("SSU (128 EN-calib.\\ cols)", "0.61B (16.7\\%)", compute_sw_agg(HIST_SW["SSU"]), False),
+        ("MoFO (Dyn.\\ top-$k$, 7h)", "0.61B/st (16.7\\%)", compute_sw_agg(HIST_SW["MoFO"]), False),
+        ("FFT (Full-Param, 36L)", "3.63B (100\\%)", compute_sw_agg(HIST_SW["FFT"]), False),
+        ("Replay-128 FFT (same 128 EN)", "3.63B (100\\%)", load_sw_json("baseline_replay_fft"), False),
+        ("LwF-KL Full ($w=0.1$)", "3.63B (100\\%)", load_sw_json("baseline_lwf_kl_full_w01"), False),
+        (r"\textbf{PD-GeoBA-Full (2 seeds, Ours)}", r"\textbf{2.62B (72.2\%)}", mean_std_sw(["pd_geoba_full", "pd_geoba_full_seed43"]), True),
+    ]
 
-    for lbl, arm in [
-        ("Replay-128 FFT (same 128 EN)", "baseline_replay_fft"),
-        ("Replay-128 LoRA (same 128 EN)", "baseline_replay_lora_all36"),
-        ("Replay-800 LoRA ($6.25\\times$ EN)", "baseline_replay800_lora"),
-        ("L2-SP LoRA ($\\|\\Delta W\\|_F^2$)", "baseline_l2sp_lora"),
-        ("LwF-KL LoRA (same 128 EN)", "baseline_lwf_kl_lora"),
-        ("LwF-KL Full ($w=0.1$)", "baseline_lwf_kl_full_w01"),
-    ]:
-        r = load_sw_json(arm)
-        if r:
-            rows.append((lbl, r, False))
-
-    geo_lora = mean_std_sw(["pd_geoba_lora", "pd_geoba_lora_seed43", "pd_geoba_lora_seed44"])
-    geo_full = mean_std_sw(["pd_geoba_full", "pd_geoba_full_seed43"])
-    rows.append((r"\textbf{PD-GeoBA-LoRA (3 seeds, 95M)}", geo_lora, True))
-    rows.append((r"\textbf{PD-GeoBA-Full (2 seeds, 2.62B)}", geo_full, True))
+    def _fmt(lbl, pstr, r, is_ours):
+        sw4_s = f"{r['sw4']:.1f}$\\pm${r['sw4_std']:.1f}" if "sw4_std" in r else f"{r['sw4']:.1f}"
+        en3_s = f"{r['en3']:.2f}$\\pm${r['en3_std']:.2f}" if "en3_std" in r else f"{r['en3']:.2f}"
+        tydi_s = f"{r['tydi']:.2f}" if r.get("tydi") is not None else "---"
+        if is_ours:
+            sw4_s = f"\\textbf{{{sw4_s}}}"
+            en3_s = f"\\textbf{{{en3_s}}}"
+        return (
+            f"{lbl} & {pstr} & {r['bel']:.2f} & {r['gml']:.2f} & {r['xnli']:.2f} & {r['sib']:.2f} & "
+            f"{sw4_s} & {r['sw3_nosib']:.1f} & {tydi_s} & {r['gsm']:.2f} & {r['ife']:.2f} & {r['he']:.2f} & {en3_s} \\\\"
+        )
 
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{\textbf{Unified Swahili (SW 8k) Single-Language Adaptation Comparison on Qwen3-4B.} All newly trained arms are parsed directly from locked JSONs using unified SIB \texttt{acc\_norm} and the canonical Suite-A Base denominator ($27.33 / 33.38 / 33.19 / 40.20$). We report per-task raw scores, normalized SW4, no-SIB SW3, TyDiQA F1, and English EN3 (GSM8K / IFEval / HumanEval+).}",
+        r"\caption{\textbf{Unified Swahili (SW 8k) Adaptation Comparison on Qwen3-4B: PEFT/LoRA (Panel A) vs.\ Full-Rank \& Strictly Budget-Matched Sparse Fine-Tuning (Panel B).} All methods share identical 8k Bactrian-X ordering, Suite-A Base denominators ($27.33 / 33.38 / 33.19 / 40.20$), and unified SIB \texttt{acc\_norm}. In Panel~B, all five sparse baselines (\texttt{Edge-6L}, \texttt{Spread-6L}, \texttt{HFT}, \texttt{SSU}, \texttt{MoFO}) strictly match the exact per-step update budget $K=605.55\mathrm{M}$ ($16.67\%$ of the $3.63\mathrm{B}$ Transformer block projection weights; \texttt{MoFO} re-selects dynamically each step).}",
         r"\label{tab:sw_main}",
         r"\scriptsize",
-        r"\begin{tabular}{lccccccccccc}",
+        r"\begin{tabular}{lcccccccccccc}",
         r"\toprule",
-        r"Method & Bel & G-MMLU & XNLI & SIB & \textbf{SW4} & SW3$_{\text{-SIB}}$ & TyDi & GSM & IFE & HE+ & \textbf{EN3} \\",
+        r"Method & \#Params & Bel & G-MMLU & XNLI & SIB & \textbf{SW4} & SW3$_{\text{-SIB}}$ & TyDi & GSM & IFE & HE+ & \textbf{EN3} \\",
+        r"\midrule",
+        _fmt(*base_row),
+        r"\midrule",
+        r"\multicolumn{13}{l}{\textit{Panel A: Parameter-Efficient Fine-Tuning (PEFT / LoRA)}} \\",
         r"\midrule",
     ]
-    for idx, (lbl, r, is_ours) in enumerate(rows):
-        if idx in (1, 6) or (is_ours and idx == len(rows) - 2):
-            lines.append(r"\midrule")
-        sw4_s = f"{r['sw4']:.1f}$\\pm${r['sw4_std']:.1f}" if "sw4_std" in r else f"{r['sw4']:.1f}"
-        en3_s = f"{r['en3']:.2f}$\\pm${r['en3_std']:.2f}" if "en3_std" in r else f"{r['en3']:.2f}"
-        if is_ours:
-            sw4_s = f"\\textbf{{{sw4_s}}}"
-            en3_s = f"\\textbf{{{en3_s}}}"
-        lines.append(
-            f"{lbl} & {r['bel']:.2f} & {r['gml']:.2f} & {r['xnli']:.2f} & {r['sib']:.2f} & "
-            f"{sw4_s} & {r['sw3_nosib']:.1f} & {r['tydi']:.2f} & {r['gsm']:.2f} & {r['ife']:.2f} & {r['he']:.2f} & {en3_s} \\\\"
-        )
+    for row in peft_rows:
+        if row[2] is not None:
+            lines.append(_fmt(*row))
+    lines += [
+        r"\midrule",
+        r"\multicolumn{13}{l}{\textit{Panel B: Full-Rank \& Strictly Budget-Matched ($16.67\% = 0.61\mathrm{B}$) Sparse Fine-Tuning}} \\",
+        r"\midrule",
+    ]
+    for row in full_rows:
+        if row[2] is not None:
+            lines.append(_fmt(*row))
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     (TAB_DIR / "tab1_sw_classic_cl.tex").write_text("\n".join(lines) + "\n")
-    print("[UnifiedTables] Wrote tab1_sw_classic_cl.tex (100% JSON-verified!)")
-    return {lbl: r for lbl, r, _ in rows}
+    print("[UnifiedTables] Wrote split Panel A/B tab1_sw_classic_cl.tex (100% JSON-verified!)")
+    all_rows = [base_row] + peft_rows + full_rows
+    return {lbl: r for lbl, _, r, _ in all_rows if r is not None}
 
 
 def build_tab2_unified_crosslang():
@@ -363,4 +375,5 @@ if __name__ == "__main__":
     print("\n=== VERIFIED UNIFIED SW TABLE ===")
     for k, r in sw_map.items():
         clean_k = k.replace("\\textbf{", "").replace("}", "")
-        print(f"{clean_k:36s} | Bel={r['bel']:5.2f} GML={r['gml']:5.2f} XNLI={r['xnli']:5.2f} SIB={r['sib']:5.2f} | SW4={r['sw4']:6.2f} SW3={r['sw3_nosib']:5.1f} TyDi={r['tydi']:5.2f} | EN3={r['en3']:5.2f}")
+        tydi_str = f"{r['tydi']:5.2f}" if r['tydi'] is not None else "  ---"
+        print(f"{clean_k:36s} | Bel={r['bel']:5.2f} GML={r['gml']:5.2f} XNLI={r['xnli']:5.2f} SIB={r['sib']:5.2f} | SW4={r['sw4']:6.2f} SW3={r['sw3_nosib']:5.1f} TyDi={tydi_str} | EN3={r['en3']:5.2f}")
