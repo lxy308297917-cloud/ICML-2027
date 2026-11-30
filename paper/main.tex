@@ -212,6 +212,23 @@ We test true multi-stage continual learning across three consecutive languages (
     \label{fig:seq_cl}
 \end{figure*}
 
+\subsection{Controlled Budget-Matched Decomposition \& Prefix Audit}
+To isolate frozen-core placement, boundary anchoring, and primal--dual control without parameter-count confounds, Table~\ref{tab:step6_controlled} and Figure~\ref{fig:step6_controlled} report 12 budget-matched controlled runs on \texttt{Qwen3-4B} (SW: 26 open layers / 95M params; AR: 15L vs.\ 10L) together with the held-out Full-Prefix vs.\ Answer-Slot audit (Table~\ref{tab:prefix_audit}):
+\begin{itemize}
+    \item \textbf{Parameter-Matched Confound Refuted:} Matching total trainable parameters via \texttt{LoRA-All36} ($r=46$, 95M) still suffers severe forgetting ($\mathrm{EN3}=73.02$, $\mathrm{HE+}=67.07$), trailing \texttt{PD-GeoBA-LoRA} by $-6.98$~pp EN3 and $-8.95$~pp HE+.
+    \item \textbf{Freezing Alone Is Insufficient:} Removing boundary anchoring from the identical frozen core collapses EN3 by $-5.45$~pp on SW ($80.00 \to 74.55$) and $-7.19$~pp on AR ($80.14 \to 72.95$), while degrading target T4 by $-2.12$ to $-6.24$~pp.
+    \item \textbf{Inverted-U Core Placement \& Same-Core CL Dominance:} Shifting the 10L frozen window too early ($B_{6\text{--}15}$) or too late ($B_{20\text{--}29}$) drops HumanEval+ by $-5.90$ and $-4.07$~pp respectively. On the exact same frozen core $B_{14\text{--}23}$, zero-tuning \texttt{PD-GeoBA} dominates fixed-$\lambda \in \{0.5, 1.0\}$, same-core \texttt{Replay-128} ($+5.33$~pp EN3, $+7.65$ SW4), and same-core \texttt{LwF-KL} ($+0.52$~pp EN3, $+3.30$ SW4, with zero teacher VRAM). On AR, geometric 15L freezing beats fixed-10L on both AR T4 ($68.61 > 68.51$) and EN3 ($80.14 > 79.17$) with 20\% fewer trainable parameters.
+    \item \textbf{Full-Prefix vs.\ Answer-Slot Audit:} Across 64 held-out Belebele-EN items, full-prefix entry drift ($\mathrm{pfx}_{\mathrm{in}} \in [0.0068, 0.0466]$) is $20\times$--$80\times$ smaller than answer-slot drift ($\mathrm{slot}_{\mathrm{in}} \in [0.16, 0.73]$), explaining why answer-slot boundary anchoring controls causal propagation through the frozen core ($1.11\times$ vs.\ $2.02\times$ unfrozen).
+\end{itemize}
+\input{tables/tab5_step6_controlled}
+\input{tables/tab6_prefix_vs_slot}
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_step6_controlled_and_prefix.pdf}
+    \caption{\textbf{Step 6 Budget-Matched Controlled Decomposition, Core Placement Inverted-U, and Full-Prefix Audit.} (A) All 95M-param SW controls: \texttt{PD-GeoBA-LoRA} strictly dominates parameter-matched All36 ($r=46$), no-anchor, fixed-$\lambda$, same-core Replay-128, and same-core LwF-KL. (B) Shifting the 10L core too early or too late severely degrades code reasoning (HE+); on AR, auto-widened 15L beats fixed-10L with 20\% fewer parameters. (C) Full-prefix entry drift is $20\times$--$80\times$ smaller than answer-slot drift, while freezing suppresses core amplification from $2.02\times$ to $1.11\times$.}
+    \label{fig:step6_controlled}
+\end{figure*}
+
 \input{tables/tab_theorem1_audit}
 
 \section{Conclusion}
