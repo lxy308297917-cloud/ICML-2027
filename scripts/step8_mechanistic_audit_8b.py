@@ -31,13 +31,22 @@ BELEBELE_EN = Path("/data0/users/lixiaoyang/reproductions/s3_functional_space_20
 EN_RAW_JSONL = Path("/data0/users/lixiaoyang/reproductions/en_sw_paired_lora8k/inputs/en_train.jsonl")
 
 
+def _top_k_right_sv(xc: np.ndarray, k_eff: int) -> np.ndarray:
+    n, d = xc.shape
+    if n <= d:
+        evals, evecs = np.linalg.eigh(xc @ xc.T)
+        order = np.argsort(evals)[::-1][:k_eff]
+        return (evecs[:, order].T @ xc) / np.sqrt(np.maximum(evals[order], 1e-24))[:, None]
+    return np.linalg.svd(xc, full_matrices=False)[2][:k_eff]
+
+
 def compute_subspace_overlap(x: np.ndarray, y: np.ndarray, k: int = 32) -> float:
     xc = x.astype(np.float64) - x.mean(axis=0, keepdims=True)
     yc = y.astype(np.float64) - y.mean(axis=0, keepdims=True)
     k_eff = min(k, xc.shape[0] - 1, yc.shape[0] - 1, xc.shape[1])
-    _, _, vt_x = np.linalg.svd(xc, full_matrices=False)
-    _, _, vt_y = np.linalg.svd(yc, full_matrices=False)
-    proj = vt_x[:k_eff] @ vt_y[:k_eff].T
+    vt_x = _top_k_right_sv(xc, k_eff)
+    vt_y = _top_k_right_sv(yc, k_eff)
+    proj = vt_x @ vt_y.T
     return float(np.sum(proj * proj) / k_eff)
 
 

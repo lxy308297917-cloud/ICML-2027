@@ -91,13 +91,27 @@ SIB_LABELS = [
 # ---------------------------------------------------------------------------
 # Geometry Metrics
 # ---------------------------------------------------------------------------
+def _top_k_right_sv(xc: np.ndarray, k_eff: int) -> np.ndarray:
+    """Exact top-k right singular vectors of centered xc (N x d) via Gram eigh (100x faster when N <= d)."""
+    n, d = xc.shape
+    if n <= d:
+        gram = xc @ xc.T
+        evals, evecs = np.linalg.eigh(gram)
+        order = np.argsort(evals)[::-1][:k_eff]
+        evals_k = np.maximum(evals[order], 1e-24)
+        u_k = evecs[:, order]
+        return (u_k.T @ xc) / np.sqrt(evals_k)[:, None]
+    _, _, vt = np.linalg.svd(xc, full_matrices=False)
+    return vt[:k_eff]
+
+
 def compute_subspace_overlap(x: np.ndarray, y: np.ndarray, k: int = 32) -> float:
     xc = x.astype(np.float64) - x.mean(axis=0, keepdims=True)
     yc = y.astype(np.float64) - y.mean(axis=0, keepdims=True)
     k_eff = min(k, xc.shape[0] - 1, yc.shape[0] - 1, xc.shape[1])
-    _, _, vt_x = np.linalg.svd(xc, full_matrices=False)
-    _, _, vt_y = np.linalg.svd(yc, full_matrices=False)
-    proj = vt_x[:k_eff] @ vt_y[:k_eff].T
+    vt_x = _top_k_right_sv(xc, k_eff)
+    vt_y = _top_k_right_sv(yc, k_eff)
+    proj = vt_x @ vt_y.T
     return float(np.sum(proj * proj) / k_eff)
 
 
@@ -499,6 +513,8 @@ def main():
     parser.add_argument("--out-dir", type=str, default=str(OUT_DIR))
     parser.add_argument("--flores-n", type=int, default=256)
     parser.add_argument("--belebele-n", type=int, default=300)
+    parser.add_argument("--belebele-max-len", type=int, default=1536)
+    parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--xnli-n", type=int, default=500)
     parser.add_argument("--gmmlu-n", type=int, default=500)
     args = parser.parse_args()
@@ -584,25 +600,29 @@ def main():
     # ------------------------------------------------------------------
     scores: Dict[str, Dict[str, float]] = {"belebele": {}, "xnli": {}, "gmmlu": {}, "sib200": {}}
 
-    print(f"\n[Step6B] Part B1: Belebele ({args.belebele_n} matched items, 20 languages)...", flush=True)
+    print(f"\n[Step6B] Part B1: Belebele ({args.belebele_n} matched items, max_len={args.belebele_max_len}, 20 languages)...", flush=True)
     bel_data = load_belebele_matched(args.belebele_n)
     for short, *_ in LANG_META:
         prompts, golds = bel_data[short]
-        acc = eval_single_token_mc(model, tokenizer, prompts, golds, ["A", "B", "C", "D"], batch_size=8, max_length=512)
+        acc = eval_single_token_mc(
+            model, tokenizer, prompts, golds, ["A", "B", "C", "D"],
+            batch_size=max(2, args.batch_size // 2) if args.belebele_max_len > 768 else args.batch_size,
+            max_length=args.belebele_max_len,
+        )
         scores["belebele"][short] = acc
         print(f"  Belebele {short.upper():2s}: {acc:.2f}%", flush=True)
 
     print(f"\n[Step6B] Part B2: XNLI ({args.xnli_n} matched items, 15 languages)...", flush=True)
     xnli_data = load_xnli_matched(args.xnli_n)
     for short, (prompts, golds) in xnli_data.items():
-        acc = eval_single_token_mc(model, tokenizer, prompts, golds, ["A", "B", "C"], batch_size=16, max_length=320)
+        acc = eval_single_token_mc(model, tokenizer, prompts, golds, ["A", "B", "C"], batch_size=args.batch_size * 2, max_length=384)
         scores["xnli"][short] = acc
         print(f"  XNLI     {short.upper():2s}: {acc:.2f}%", flush=True)
 
     print(f"\n[Step6B] Part B3: Global-MMLU ({args.gmmlu_n} matched items, 9 languages)...", flush=True)
     gmmlu_data = load_gmmlu_matched(args.gmmlu_n)
     for short, (prompts, golds) in gmmlu_data.items():
-        acc = eval_single_token_mc(model, tokenizer, prompts, golds, ["A", "B", "C", "D"], batch_size=8, max_length=512)
+        acc = eval_single_token_mc(model, tokenizer, prompts, golds, ["A", "B", "C", "D"], batch_size=args.batch_size, max_length=768)
         scores["gmmlu"][short] = acc
         print(f"  G-MMLU   {short.upper():2s}: {acc:.2f}%", flush=True)
 

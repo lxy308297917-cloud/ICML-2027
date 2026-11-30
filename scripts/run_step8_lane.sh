@@ -3,6 +3,9 @@
 # All new checkpoints & temp merges go strictly to /data1/lixiaoyang/checkpoints/icml27_step8/ (2.8 TiB free).
 # Usage: bash scripts/run_step8_lane.sh <TASK_ID> <GPU_IDX> <GPU_UUID>
 set -euo pipefail
+export OMP_NUM_THREADS=4
+export OPENBLAS_NUM_THREADS=4
+export MKL_NUM_THREADS=4
 
 TASK=${1:?Pass TASK_ID}
 GPU_IDX=${2:?Pass GPU_IDX}
@@ -68,16 +71,24 @@ run_llama_lora() {
 case "$TASK" in
   # ===== Wave 1 Fast Audits (~3-12 min each) =====
   q4b_grad_and_step7a)
-    CUDA_VISIBLE_DEVICES=$GPU_IDX $PY "$ROOT/scripts/step7a_nonbos_prefix_and_rmsnorm_audit.py" \
-      > "$LOGDIR/step7a_nonbos.log" 2>&1
-    CUDA_VISIBLE_DEVICES=$GPU_IDX $PY "$ROOT/scripts/step7b_post_sft_ar_bn_o32.py" \
-      > "$LOGDIR/step7b_ar_bn_o32.log" 2>&1
-    CUDA_VISIBLE_DEVICES=$GPU_IDX $PY "$ROOT/scripts/step7c_unclipped_belebele_qwen3_4b.py" \
-      > "$LOGDIR/step7c_belebele_1536.log" 2>&1
-    CUDA_VISIBLE_DEVICES=$GPU_IDX $PY "$ROOT/scripts/step8_gradient_interference_probe.py" \
-      --model-name Qwen3-4B --base-model /data0/users/lixiaoyang/models/Qwen3-4B \
-      --out-json "$ROOT/results/step8/grad_interference_qwen3_4b.json" \
-      > "$LOGDIR/grad_interf_q4b.log" 2>&1
+    if [ ! -f "$ROOT/results/step7a_nonbos_prefix_and_rmsnorm_audit.json" ]; then
+      CUDA_VISIBLE_DEVICES=$GPU_IDX $PY "$ROOT/scripts/step7a_nonbos_prefix_and_rmsnorm_audit.py" \
+        > "$LOGDIR/step7a_nonbos.log" 2>&1
+    fi
+    if [ ! -f "$ROOT/results/step7b_post_sft_ar_bn_o32.json" ]; then
+      CUDA_VISIBLE_DEVICES=$GPU_IDX $PY "$ROOT/scripts/step7b_post_sft_ar_bn_o32.py" \
+        > "$LOGDIR/step7b_ar_bn_o32.log" 2>&1
+    fi
+    if [ ! -f "$ROOT/results/step7c_unclipped_belebele_qwen3_4b.json" ]; then
+      CUDA_VISIBLE_DEVICES=$GPU_IDX $PY "$ROOT/scripts/step7c_unclipped_belebele_qwen3_4b.py" \
+        > "$LOGDIR/step7c_belebele_1536.log" 2>&1
+    fi
+    if [ ! -f "$ROOT/results/step8/grad_interference_qwen3_4b.json" ]; then
+      CUDA_VISIBLE_DEVICES=$GPU_IDX $PY "$ROOT/scripts/step8_gradient_interference_probe.py" \
+        --model-name Qwen3-4B --base-model /data0/users/lixiaoyang/models/Qwen3-4B \
+        --out-json "$ROOT/results/step8/grad_interference_qwen3_4b.json" \
+        > "$LOGDIR/grad_interf_q4b.log" 2>&1
+    fi
     ;;
 
   q8b_analysis)
