@@ -20,8 +20,9 @@
    - `results/step6_prefix_and_margin_audit.json`
    - `results/step6b_multibench_correlation.json`
    - `results/theorem1_empirical_verification.json`
-5. **最新阶段可视化交付报告**：
+5. **最新阶段可视化交付报告与持续维护问题追踪清单**：
    - `docs/step6_controlled_ablations_final_report.md`
+   - `docs/REVISION_TRACKER.md`（多对话共享的 P0/P1/P2 问题追踪与闭环清单）
 
 > **历史归档目录**：`docs/archive/` 仅存放过时的 Step 1–5 阶段报告与旧版提纲（含 `icml27_complete_paper_draft.md`），仅供查阅历史，**请勿再编辑**。
 

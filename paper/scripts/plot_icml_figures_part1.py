@@ -133,7 +133,9 @@ def make_fig2_theorem1_verification():
     audit = t1["checkpoint_audit"]
     emp_L = t1["frozen_core_lipschitz_probe"]["perturbation_modes"]["top16_subspace"]["eps_0.015"]["empirical_lipschitz_L"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.3), gridspec_kw={"width_ratios": [1.22, 1.0]})
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        1, 3, figsize=(15.4, 4.4), gridspec_kw={"width_ratios": [1.28, 1.0, 0.96]}
+    )
 
     # Panel A: 17-Model Core Amplification Ratio (100% Perfect Frozen vs Unfrozen Separation!)
     short_names = {
@@ -156,7 +158,6 @@ def make_fig2_theorem1_verification():
         "MoFO-OuterRollback (UNFROZEN Core)": "MoFO-OuterRollback",
     }
     ordered = sorted(audit, key=lambda r: (not r["core_frozen"], r["core_to_entry_ratio_max"]))
-    # Select representative 13 models for ultra-clean legibility
     keep_stems = {
         "Arm2F-BA-FCIA-LoRA-lam1", "Edge", "sw_ablation_bout_only_full", "Arm2A-GeoFull",
         "pd_geoba_lora", "pd_geoba_full", "MoFO-MidRollback", "sw_ablation_bin_only_full",
@@ -167,65 +168,107 @@ def make_fig2_theorem1_verification():
     # UNIT-CONSISTENT NORM AMPLIFICATION RATIO: sqrt(d_core / d_in), directly comparable to norm L_C = 1.80x!
     vals = [math.sqrt(r["core_to_entry_ratio_max"]) for r in sub]
     cols = [C_TEAL if r["core_frozen"] else C_VERM for r in sub]
-    bars = ax1.barh(y, vals, color=cols, alpha=0.88, height=0.68, edgecolor="white")
+    ax1.barh(y, vals, color=cols, alpha=0.88, height=0.68, edgecolor="white")
     ax1.axvline(emp_L, color=C_BLUE, linestyle="--", linewidth=1.8)
     ax1.axvspan(0, emp_L, color=C_TEAL, alpha=0.07)
     for yi, v in zip(y, vals):
-        ax1.text(v + 0.04, yi, f"{v:.2f}x", va="center", ha="left", fontsize=7.8, fontweight="bold", color=C_DARK)
+        ax1.text(v + 0.04, yi, f"{v:.2f}x", va="center", ha="left", fontsize=7.6, fontweight="bold", color=C_DARK)
 
     ax1.set_yticks(y)
-    ax1.set_yticklabels([short_names.get(r["label"], r["label"]) for r in sub], fontsize=8.0)
+    ax1.set_yticklabels([short_names.get(r["label"], r["label"]) for r in sub], fontsize=7.8)
     ax1.invert_yaxis()
     ax1.set_xlabel(r"Norm-Scale Core Amplification $\sqrt{\max_{\ell \in \mathcal{C}} d_\ell / d_{b_{\mathrm{in}}}}$")
-    ax1.set_title("(A) Norm-Scale Core Amplification (Frozen vs Unfrozen)")
+    ax1.set_title("(A) Norm-Scale Core Amplification (Prop. 1)")
     ax1.set_xlim(0, 3.45)
-    # Custom legend patches in wide-open upper-right space!
     from matplotlib.patches import Patch
     handles = [
         Patch(facecolor=C_TEAL, label=r"Frozen Core ($\Delta\theta_{\mathcal{C}}=0$): $0.99\times$--$1.18\times$"),
         Patch(facecolor=C_VERM, label=r"Unfrozen Core ($\Delta\theta_{\mathcal{C}}\neq 0$): $1.64\times$--$2.95\times$"),
-        plt.Line2D([0], [0], color=C_BLUE, linestyle="--", lw=1.8, label=f"Emp. Perturbation Mean Gain $L_{{\\mathcal{{C}}}}^{{\\mathrm{{emp}}}}={emp_L:.2f}\\times$"),
+        plt.Line2D([0], [0], color=C_BLUE, linestyle="--", lw=1.8, label=f"Emp. Perturbation Gain $L_{{\\mathcal{{C}}}}^{{\\mathrm{{emp}}}}={emp_L:.2f}\\times$"),
     ]
-    ax1.legend(handles=handles, loc="upper right", fontsize=7.3, frameon=True, framealpha=0.96)
+    ax1.legend(handles=handles, loc="upper right", fontsize=7.1, frameon=True, framealpha=0.96)
 
-    # Panel B: Full-Rank Dual-Boundary Causal Dissociation (b_in vs b_out)
-    cats = ["Arm2A\n(No Anchor)", "b_in Only\n(B13, no B35)", "b_out Only\n(B35, no B13)", "PD-GeoBA-Full\n(Dual, 2-seed)"]
-    sib = [39.22, 42.16, 63.73, 65.20]
-    he = [71.95, 74.39, 70.73, 73.48]
-    mid_drift = [3.61, 2.36, 8.32, 3.52]  # Belebele B13-23 drift x10^-2 (or B13 entry drift x10^-2)
-    # Use exact Mid EN_drift (x10^-3) from locked probe:
-    mid_en_e3 = [2.2, 2.4, 6.0, 3.3]
+    # Panel B: Full-Rank Dual-Boundary Aggregate Downstream Trade-Off (NO cherry-picking: SW4, EN3, HE+)
+    cats_b = ["No Anchor\n(Arm2A)", "b_in Only\n(B13 only)", "b_out Only\n(B35 only)", "PD-GeoBA\n(Dual, 2s)"]
+    sw4_vals = [144.31, 148.99, 162.09, 162.41]
+    en3_vals = [77.20, 79.13, 78.12, 78.44]
+    he_vals = [71.95, 74.39, 70.73, 73.48]
 
-    x = np.arange(len(cats))
-    w = 0.34
-    b1 = ax2.bar(x - w / 2, sib, width=w, color=C_BLUE, alpha=0.88, label="SW SIB-200 (%)")
-    b2 = ax2.bar(x + w / 2, he, width=w, color=C_TEAL, alpha=0.88, label="EN HumanEval+ (%)")
-    for bar in b1:
-        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.0, f"{bar.get_height():.1f}", ha="center", va="bottom", fontsize=7.8, color=C_BLUE, fontweight="bold")
-    for bar in b2:
-        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.0, f"{bar.get_height():.1f}", ha="center", va="bottom", fontsize=7.8, color=C_TEAL, fontweight="bold")
+    xb = np.arange(len(cats_b))
+    wb = 0.34
+    b_en = ax2.bar(xb - wb / 2, en3_vals, width=wb, color=C_TEAL, alpha=0.90, label="EN3 Mean (%) [left]")
+    b_he = ax2.bar(xb + wb / 2, he_vals, width=wb, color=C_SKY, alpha=0.90, label="EN HumanEval+ (%) [left]")
+    for bar in b_en:
+        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.35, f"{bar.get_height():.1f}",
+                 ha="center", va="bottom", fontsize=7.4, color="#006B4E", fontweight="bold")
+    for bar in b_he:
+        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.35, f"{bar.get_height():.1f}",
+                 ha="center", va="bottom", fontsize=7.4, color=C_BLUE, fontweight="bold")
 
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(cats, fontsize=8.0)
-    ax2.set_ylabel("Downstream Accuracy / Pass@1 (%)")
-    ax2.set_ylim(28, 86)
-    ax2.set_title("(B) Full-Rank Dual-Boundary Causal Dissociation (2.62B)")
+    ax2.set_xticks(xb)
+    ax2.set_xticklabels(cats_b, fontsize=7.8)
+    ax2.set_ylabel("English Retention & Code Pass@1 (%)")
+    ax2.set_ylim(64, 84.5)
+    ax2.set_title("(B) Full-Rank Downstream Aggregates (2.62B)")
 
     ax2_r = ax2.twinx()
     ax2_r.spines["top"].set_visible(False)
     ax2_r.grid(False)
-    ax2_r.plot(x, mid_en_e3, color=C_VERM, marker="D", linewidth=2.1, markersize=6.5, label=r"Core EN Drift ($\times 10^{-3}$, lower=better)")
-    for xi, mv in zip(x, mid_en_e3):
-        dx_m = -0.22 if xi == 2 else (0.16 if xi == 1 else 0.0)
-        dy_m = 0.42 if xi != 2 else 0.38
-        ax2_r.text(xi + dx_m, mv + dy_m, f"{mv:.1f}", ha="center", va="bottom", fontsize=8.0, color=C_VERM, fontweight="bold")
-    ax2_r.set_ylabel(r"Mid-Core EN Task Drift ($\times 10^{-3}$)", color=C_VERM)
-    ax2_r.set_ylim(0, 8.8)
-    ax2_r.tick_params(axis="y", colors=C_VERM)
+    ax2_r.plot(xb, sw4_vals, color=C_BLUE, marker="s", lw=2.3, ms=6.8, label="SW4 Aggregate Index [right]")
+    for xi, sv in zip(xb, sw4_vals):
+        dy = 1.6 if xi < 2 else 1.8
+        ax2_r.text(xi, sv + dy, f"{sv:.1f}", ha="center", va="bottom",
+                   fontsize=7.8, color=C_BLUE, fontweight="bold",
+                   bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85))
+    ax2_r.set_ylabel("Swahili SW4 Composite Index (Base=100)", color=C_BLUE)
+    ax2_r.set_ylim(134, 174)
+    ax2_r.tick_params(axis="y", colors=C_BLUE)
 
     h1, l1 = ax2.get_legend_handles_labels()
     h2, l2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(h1 + h2, l1 + l2, loc="lower right", fontsize=7.5, frameon=True, framealpha=0.95)
+    ax2.legend(h1 + h2, l1 + l2, loc="lower left", fontsize=7.1, frameon=True, framealpha=0.95)
+
+    # Panel C: Mechanistic Double Dissociation (Held-Out 64 Belebele-EN Chat-Template Audit)
+    cats_c = ["b_in Only\n(No Exit)", "b_out Only\n(No Entry)", "PD-GeoBA-Full\n(Dual Closed)"]
+    core_drift = [0.3847, 0.5335, 0.2709]
+    exit_drift = [2.1543, 0.4630, 0.4520]
+    margin_vals = [4.59, 15.13, 15.26]
+
+    xc = np.arange(len(cats_c))
+    wc = 0.34
+    bc1 = ax3.bar(xc - wc / 2, core_drift, width=wc, color=C_ORANGE, alpha=0.90, label=r"Core Max Drift $\mathrm{core}_{\max}$ ($\downarrow$)")
+    bc2 = ax3.bar(xc + wc / 2, exit_drift, width=wc, color=C_VERM, alpha=0.88, label=r"Exit Drift $\mathrm{Exit}_{35}$ ($\downarrow$)")
+    for bar in bc1:
+        ax3.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.05, f"{bar.get_height():.2f}",
+                 ha="center", va="bottom", fontsize=7.6, color="#9A6700", fontweight="bold")
+    for bar in bc2:
+        ax3.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.05, f"{bar.get_height():.2f}",
+                 ha="center", va="bottom", fontsize=7.6, color=C_VERM, fontweight="bold")
+
+    ax3.set_xticks(xc)
+    ax3.set_xticklabels(cats_c, fontsize=7.8)
+    ax3.set_ylabel(r"Norm-Scale Task-State Drift ($\downarrow$ better)")
+    ax3.set_ylim(0, 2.95)
+    ax3.set_title("(C) Mechanistic Double Dissociation (Held-Out EN)")
+
+    ax3_r = ax3.twinx()
+    ax3_r.spines["top"].set_visible(False)
+    ax3_r.grid(False)
+    ax3_r.plot(xc, margin_vals, color=C_PURPLE, marker="D", lw=2.3, ms=6.8, label=r"Logit Choice Margin ($\uparrow$)")
+    for xi, mv in zip(xc, margin_vals):
+        if xi == 0:
+            ax3_r.text(xi, mv + 1.0, f"{mv:.2f}", ha="center", va="bottom", fontsize=7.8, color="#8E3B6E", fontweight="bold",
+                       bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85))
+        else:
+            ax3_r.text(xi, mv - 1.3, f"{mv:.2f}", ha="center", va="top", fontsize=7.8, color="#8E3B6E", fontweight="bold",
+                       bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85))
+    ax3_r.set_ylabel(r"Answer Logit Choice Margin ($\uparrow$ better)", color="#8E3B6E")
+    ax3_r.set_ylim(0, 23.0)
+    ax3_r.tick_params(axis="y", colors="#8E3B6E")
+
+    h31, l31 = ax3.get_legend_handles_labels()
+    h32, l32 = ax3_r.get_legend_handles_labels()
+    ax3.legend(h31 + h32, l31 + l32, loc="upper right", fontsize=7.0, frameon=True, framealpha=0.96)
 
     fig.tight_layout()
     save_both(fig, "fig2_theorem1_verification")
@@ -358,7 +401,7 @@ def make_fig4_plateau_and_scaling():
     ax2.set_xticklabels(scales, fontsize=8.3)
     ax2.set_ylabel(r"English Retention Delta vs Untouched Base ($\Delta$ pp)")
     ax2.set_ylim(-11.8, 5.2)
-    ax2.set_title("(B) Scaling Law: Positive Cross-Lingual Transfer Grows with Scale")
+    ax2.set_title("(B) Multi-Scale Plasticity & Zero-Degradation Stability (1.5B–8B)")
 
     ax2_r = ax2.twinx()
     ax2_r.spines["top"].set_visible(False)

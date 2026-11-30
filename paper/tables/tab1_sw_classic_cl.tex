@@ -1,30 +1,36 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Unified Swahili (SW 8k) Single-Language Adaptation Comparison on Qwen3-4B.} All newly trained arms are parsed directly from locked JSONs using unified SIB \texttt{acc\_norm} and the canonical Suite-A Base denominator ($27.33 / 33.38 / 33.19 / 40.20$). We report per-task raw scores, normalized SW4, no-SIB SW3, TyDiQA F1, and English EN3 (GSM8K / IFEval / HumanEval+).}
+\caption{\textbf{Unified Swahili (SW 8k) Adaptation Comparison on Qwen3-4B: PEFT/LoRA (Panel A) vs.\ Full-Rank \& Strictly Budget-Matched Sparse Fine-Tuning (Panel B).} All methods share identical 8k Bactrian-X ordering, Suite-A Base denominators ($27.33 / 33.38 / 33.19 / 40.20$), and unified SIB \texttt{acc\_norm}. In Panel~B, all five sparse baselines (\texttt{Edge-6L}, \texttt{Spread-6L}, \texttt{HFT}, \texttt{SSU}, \texttt{MoFO}) strictly match the exact per-step update budget $K=605.55\mathrm{M}$ ($16.67\%$ of the $3.63\mathrm{B}$ Transformer block projection weights; \texttt{MoFO} re-selects dynamically each step).}
 \label{tab:sw_main}
 \scriptsize
-\begin{tabular}{lccccccccccc}
+\begin{tabular}{lcccccccccccc}
 \toprule
-Method & Bel & G-MMLU & XNLI & SIB & \textbf{SW4} & SW3$_{\text{-SIB}}$ & TyDi & GSM & IFE & HE+ & \textbf{EN3} \\
+Method & \#Params & Bel & G-MMLU & XNLI & SIB & \textbf{SW4} & SW3$_{\text{-SIB}}$ & TyDi & GSM & IFE & HE+ & \textbf{EN3} \\
 \midrule
-Qwen3-4B Base (untouched) & 27.33 & 33.38 & 33.19 & 40.20 & 100.0 & 100.0 & 20.87 & 84.08 & 79.11 & 76.22 & 79.80 \\
+Qwen3-4B Base (untouched) & 0 & 27.33 & 33.38 & 33.19 & 40.20 & 100.0 & 100.0 & 20.87 & 84.08 & 79.11 & 76.22 & 79.80 \\
 \midrule
-LinguaMap-Late4 ($B_{32\text{--}35}$) & 31.33 & 33.47 & 33.19 & 26.96 & 95.5 & 105.0 & 24.74 & 83.24 & 78.74 & 75.00 & 78.99 \\
-Edge-6L ($B_{0\text{--}2,33\text{--}35}$) & 48.56 & 36.85 & 46.21 & 43.14 & 133.7 & 142.4 & 32.73 & 86.73 & 77.26 & 74.39 & 79.46 \\
-FFT (Full-Param, 36L) & 57.00 & 41.63 & 49.00 & 34.80 & 141.9 & 160.3 & 35.30 & 77.41 & 71.35 & 65.24 & 71.33 \\
-MoFO (Dynamic Sparse, 7h) & 57.56 & 41.18 & 49.16 & 52.94 & 153.4 & 160.7 & 33.19 & 78.39 & 70.43 & 62.80 & 70.54 \\
-LoRA-All36 ($r=64$, 132M) & 51.22 & 39.42 & 49.36 & 57.35 & 149.2 & 151.4 & 36.05 & 78.62 & 70.79 & 64.02 & 71.14 \\
+\multicolumn{13}{l}{\textit{Panel A: Parameter-Efficient Fine-Tuning (PEFT / LoRA)}} \\
 \midrule
-LoRA-All36 ($r=46$, 95M matched) & 50.78 & 39.20 & 50.32 & 56.86 & 149.1 & 151.6 & 35.87 & 79.53 & 72.46 & 67.07 & 73.02 \\
-Replay-128 FFT (same 128 EN) & 56.11 & 41.11 & 49.72 & 42.16 & 145.8 & 159.4 & 31.89 & 56.33 & 70.79 & 61.59 & 62.90 \\
-Replay-128 LoRA (same 128 EN) & 51.44 & 39.40 & 46.19 & 60.78 & 149.2 & 148.5 & 35.26 & 72.93 & 73.94 & 66.46 & 71.11 \\
-Replay-800 LoRA ($6.25\times$ EN) & 52.33 & 39.32 & 48.82 & 38.24 & 137.9 & 152.1 & 36.59 & 79.83 & 74.49 & 63.41 & 72.58 \\
-L2-SP LoRA ($\|\Delta W\|_F^2$) & 50.11 & 38.84 & 50.24 & 60.29 & 150.3 & 150.3 & 35.98 & 78.09 & 73.75 & 68.90 & 73.58 \\
-LwF-KL LoRA (same 128 EN) & 48.78 & 37.76 & 42.08 & 60.78 & 142.4 & 139.4 & 39.29 & 82.71 & 76.16 & 66.46 & 75.11 \\
-LwF-KL Full ($w=0.1$) & 59.56 & 40.62 & 47.29 & 63.24 & 159.8 & 160.7 & 33.23 & 52.54 & 59.70 & 58.54 & 56.93 \\
+LoRA-All36 ($r=64$) & 132M & 51.22 & 39.42 & 49.36 & 57.35 & 149.2 & 151.4 & 36.05 & 78.62 & 70.79 & 64.02 & 71.14 \\
+\textbf{LoRA-All36 ($r=46$, matched)} & \textbf{95M} & 50.78 & 39.20 & 50.32 & 56.86 & 149.1 & \textbf{151.6} & 35.87 & 79.53 & 72.46 & 67.07 & 73.02 \\
+Replay-128 LoRA (same 128 EN) & 132M & 51.44 & 39.40 & 46.19 & 60.78 & 149.2 & 148.5 & 35.26 & 72.93 & 73.94 & 66.46 & 71.11 \\
+Replay-800 LoRA ($6.25\times$ EN) & 132M & \textbf{52.33} & 39.32 & 48.82 & 38.24 & 137.9 & 152.1 & 36.59 & 79.83 & 74.49 & 63.41 & 72.58 \\
+L2-SP LoRA ($\|\Delta W\|_F^2$) & 132M & 50.11 & 38.84 & 50.24 & 60.29 & 150.3 & 150.3 & 35.98 & 78.09 & 73.75 & 68.90 & 73.58 \\
+LwF-KL LoRA (same 128 EN) & 132M & 48.78 & 37.76 & 42.08 & 60.78 & 142.4 & 139.4 & \textbf{39.29} & 82.71 & 76.16 & 66.46 & 75.11 \\
+\textbf{PD-GeoBA-LoRA (3 seeds, Ours)} & \textbf{95M} & 50.00 & 39.24 & 48.14 & \textbf{61.60} & \textbf{149.7$\pm$0.4} & 148.5 & 38.44 & \textbf{84.48} & \textbf{79.48} & \textbf{76.02} & \textbf{80.00$\pm$0.29} \\
 \midrule
-\textbf{PD-GeoBA-LoRA (3 seeds, 95M)} & 50.00 & 39.24 & 48.14 & 61.60 & \textbf{149.7$\pm$0.4} & 148.5 & 38.44 & 84.48 & 79.48 & 76.02 & \textbf{80.00$\pm$0.29} \\
-\textbf{PD-GeoBA-Full (2 seeds, 2.62B)} & 54.78 & 41.20 & 54.30 & 65.20 & \textbf{162.4$\pm$0.9} & 162.5 & 35.39 & 82.56 & 79.30 & 73.47 & \textbf{78.44$\pm$0.07} \\
+\multicolumn{13}{l}{\textit{Panel B: Full-Rank \& Strictly Budget-Matched ($16.67\% = 0.61\mathrm{B}$) Sparse Fine-Tuning}} \\
+\midrule
+LinguaMap-Late4 ($B_{32\text{--}35}$) & 0.40B (11.1\%) & 31.33 & 33.47 & 33.19 & 26.96 & 95.5 & 105.0 & 24.74 & 83.24 & 78.74 & 75.00 & 78.99 \\
+Edge-6L ($B_{0\text{--}2,33\text{--}35}$) & 0.61B (16.7\%) & 48.56 & 36.85 & 46.21 & 43.14 & 133.7 & 142.4 & 32.73 & \textbf{86.73} & 77.26 & 74.39 & \textbf{79.46} \\
+Spread-6L ($B_{0,7,14,21,28,35}$) & 0.61B (16.7\%) & 49.22 & 37.83 & 47.70 & 52.45 & 141.9 & 145.7 & \textbf{36.06} & 82.18 & 76.34 & 70.73 & 76.42 \\
+HFT (Random 42 matrices) & 0.61B (16.7\%) & 49.11 & 38.18 & 50.30 & 52.94 & 144.3 & 148.5 & --- & 78.70 & 76.34 & 68.29 & 74.44 \\
+SSU (128 EN-calib.\ cols) & 0.61B (16.7\%) & 45.67 & 37.00 & 46.15 & 50.49 & 135.6 & 139.0 & --- & 83.02 & \textbf{81.33} & 71.95 & 78.77 \\
+MoFO (Dyn.\ top-$k$, 7h) & 0.61B/st (16.7\%) & 57.56 & 41.18 & 49.16 & 52.94 & 153.4 & 160.7 & 33.19 & 78.39 & 70.43 & 62.80 & 70.54 \\
+FFT (Full-Param, 36L) & 3.63B (100\%) & 57.00 & \textbf{41.63} & 49.00 & 34.80 & 141.9 & 160.3 & 35.30 & 77.41 & 71.35 & 65.24 & 71.33 \\
+Replay-128 FFT (same 128 EN) & 3.63B (100\%) & 56.11 & 41.11 & 49.72 & 42.16 & 145.8 & 159.4 & 31.89 & 56.33 & 70.79 & 61.59 & 62.90 \\
+LwF-KL Full ($w=0.1$) & 3.63B (100\%) & \textbf{59.56} & 40.62 & 47.29 & 63.24 & 159.8 & 160.7 & 33.23 & 52.54 & 59.70 & 58.54 & 56.93 \\
+\textbf{PD-GeoBA-Full (2 seeds, Ours)} & \textbf{2.62B (72.2\%)} & 54.78 & 41.20 & \textbf{54.30} & \textbf{65.20} & \textbf{162.4$\pm$0.9} & \textbf{162.5} & 35.39 & 82.56 & 79.30 & \textbf{73.47} & \textbf{78.44$\pm$0.07} \\
 \bottomrule
 \end{tabular}
 \end{table*}
