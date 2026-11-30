@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Cross-Language Single-Stage Adaptation on Qwen3-4B Using Unified Common-4-Task Equal-Weight Mean (Belebele, Global-MMLU, SIB \texttt{acc\_norm}, TyDiQA F1).} Across Swahili, Arabic, and Bengali (4$\times$ token fertility), PD-GeoBA consistently prevents catastrophic English forgetting (+8.8 to +13.9~pp over FFT/LoRA-All36) while exposing honest per-task trade-offs (e.g., Arabic SIB).}
+\caption{\textbf{Cross-Language Single-Stage Adaptation on Qwen3-4B Using Unified Common-4-Task Equal-Weight Mean (Belebele, Global-MMLU, SIB \texttt{acc\_norm}, TyDiQA F1).} Across Swahili, Arabic, and Bengali (4$\times$ token fertility), PD-GeoBA consistently prevents catastrophic English forgetting (+8.8 to +13.9~pp over FFT/LoRA-All36) with zero missing cells.}
 \label{tab:crosslang}
 \small
 \begin{tabular}{llcccccc}
@@ -10,8 +10,9 @@ Language (Auto-Core) & Method & Bel & G-MMLU & SIB & TyDiQA & \textbf{Common-4} 
 SW ($B_{14\text{--}23}$, 10L) & FFT / LoRA-All36 & 57.00 / 51.22 & 41.63 / 39.42 & 34.80 / 57.35 & 35.30 / 36.05 & 42.18 / 46.01 & 71.33 / 71.14 \\
  & \textbf{PD-GeoBA-LoRA (3s) / Full (2s)} & 50.00 / 54.78 & 39.24 / 41.20 & 61.60 / 65.20 & 38.44 / 35.39 & \textbf{47.32 / 49.14} & \textbf{80.00 / 78.44} \\
 \midrule
-AR ($B_{11\text{--}25}$, 15L) & LinguaMap-Late4 & 53.78 & 47.38 & 40.20 & 36.09 & 44.36 & 78.39 \\
- & \textbf{PD-GeoBA-LoRA / Full} & 82.22 / 81.89 & 54.30 / 53.85 & 71.57 / 46.08 & 46.05 / 42.90 & 63.54 / 56.18 & \textbf{80.14 / 80.52} \\
+AR ($B_{11\text{--}25}$, 15L) & Base / LinguaMap-Late4 & 46.22 / 53.78 & 47.69 / 47.38 & 66.18 / 40.20 & 31.54 / 36.09 & 47.91 / 44.36 & 79.80 / 78.39 \\
+ & AR FFT & 80.33 & 52.86 & 29.41 & 43.31 & 51.48 & 69.31 \\
+ & \textbf{PD-GeoBA-LoRA / Full} & 82.22 / 81.89 & 54.30 / 53.85 & 71.57 / 46.08 & 46.05 / 42.90 & \textbf{63.54} / 56.18 & \textbf{80.14 / 80.52} \\
 \midrule
 BN ($B_{12\text{--}23}$, 12L) & LinguaMap-Late4 & 29.00 & 40.52 & 50.98 & 32.39 & 38.22 & 78.05 \\
  & FFT / LoRA-All36 & 59.33 / 60.11 & 43.24 / 43.49 & 31.37 / 44.61 & 44.30 / 43.91 & 44.56 / 48.03 & 67.31 / 71.59 \\

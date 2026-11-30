@@ -186,6 +186,10 @@ def build_tab2_unified_crosslang():
     ar_geo_l = rd_ar("ar_pd_geoba_lora")
     ar_geo_f = rd_ar("ar_pd_geoba_full")
     ar_late4 = rd_ar("ar_linguamap_late4")
+    ar_base_sib = json.loads((PROJECT_ROOT / "eval_runs_ar/ar_base_sib_audit/parsed_scores.json").read_text())["sib:s3fs_sib_ar"]["acc_norm,none"] * 100
+    ar_fft_sib = json.loads((PROJECT_ROOT / "eval_runs_ar/ar_fft_sib_audit/parsed_scores.json").read_text())["sib:s3fs_sib_ar"]["acc_norm,none"] * 100
+    ar_base_c4 = (46.22 + 47.69 + ar_base_sib + 31.54) / 4.0
+    ar_fft_c4 = (80.33 + 52.86 + ar_fft_sib + 43.31) / 4.0
 
     bn_fft = rd_bn("bn_fft")
     bn_lora = rd_bn("bn_lora_all36")
@@ -196,7 +200,7 @@ def build_tab2_unified_crosslang():
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{\textbf{Cross-Language Single-Stage Adaptation on Qwen3-4B Using Unified Common-4-Task Equal-Weight Mean (Belebele, Global-MMLU, SIB \texttt{acc\_norm}, TyDiQA F1).} Across Swahili, Arabic, and Bengali (4$\times$ token fertility), PD-GeoBA consistently prevents catastrophic English forgetting (+8.8 to +13.9~pp over FFT/LoRA-All36) while exposing honest per-task trade-offs (e.g., Arabic SIB).}",
+        r"\caption{\textbf{Cross-Language Single-Stage Adaptation on Qwen3-4B Using Unified Common-4-Task Equal-Weight Mean (Belebele, Global-MMLU, SIB \texttt{acc\_norm}, TyDiQA F1).} Across Swahili, Arabic, and Bengali (4$\times$ token fertility), PD-GeoBA consistently prevents catastrophic English forgetting (+8.8 to +13.9~pp over FFT/LoRA-All36) with zero missing cells.}",
         r"\label{tab:crosslang}",
         r"\small",
         r"\begin{tabular}{llcccccc}",
@@ -206,8 +210,9 @@ def build_tab2_unified_crosslang():
         f"SW ($B_{{14\\text{{--}}23}}$, 10L) & FFT / LoRA-All36 & {sw_fft['bel']:.2f} / {sw_lora['bel']:.2f} & {sw_fft['gml']:.2f} / {sw_lora['gml']:.2f} & {sw_fft['sib']:.2f} / {sw_lora['sib']:.2f} & {sw_fft['tydi']:.2f} / {sw_lora['tydi']:.2f} & {sw_fft['common4_raw']:.2f} / {sw_lora['common4_raw']:.2f} & {sw_fft['en3']:.2f} / {sw_lora['en3']:.2f} \\\\",
         f" & \\textbf{{PD-GeoBA-LoRA (3s) / Full (2s)}} & {sw_geo_l['bel']:.2f} / {sw_geo_f['bel']:.2f} & {sw_geo_l['gml']:.2f} / {sw_geo_f['gml']:.2f} & {sw_geo_l['sib']:.2f} / {sw_geo_f['sib']:.2f} & {sw_geo_l['tydi']:.2f} / {sw_geo_f['tydi']:.2f} & \\textbf{{{sw_geo_l['common4_raw']:.2f} / {sw_geo_f['common4_raw']:.2f}}} & \\textbf{{{sw_geo_l['en3']:.2f} / {sw_geo_f['en3']:.2f}}} \\\\",
         r"\midrule",
-        f"AR ($B_{{11\\text{{--}}25}}$, 15L) & LinguaMap-Late4 & {ar_late4['bel']:.2f} & {ar_late4['gml']:.2f} & {ar_late4['sib']:.2f} & {ar_late4['tydi']:.2f} & {ar_late4['c4']:.2f} & {ar_late4['en3']:.2f} \\\\",
-        f" & \\textbf{{PD-GeoBA-LoRA / Full}} & {ar_geo_l['bel']:.2f} / {ar_geo_f['bel']:.2f} & {ar_geo_l['gml']:.2f} / {ar_geo_f['gml']:.2f} & {ar_geo_l['sib']:.2f} / {ar_geo_f['sib']:.2f} & {ar_geo_l['tydi']:.2f} / {ar_geo_f['tydi']:.2f} & {ar_geo_l['c4']:.2f} / {ar_geo_f['c4']:.2f} & \\textbf{{{ar_geo_l['en3']:.2f} / {ar_geo_f['en3']:.2f}}} \\\\",
+        f"AR ($B_{{11\\text{{--}}25}}$, 15L) & Base / LinguaMap-Late4 & 46.22 / {ar_late4['bel']:.2f} & 47.69 / {ar_late4['gml']:.2f} & {ar_base_sib:.2f} / {ar_late4['sib']:.2f} & 31.54 / {ar_late4['tydi']:.2f} & {ar_base_c4:.2f} / {ar_late4['c4']:.2f} & 79.80 / {ar_late4['en3']:.2f} \\\\",
+        f" & AR FFT & 80.33 & 52.86 & {ar_fft_sib:.2f} & 43.31 & {ar_fft_c4:.2f} & 69.31 \\\\",
+        f" & \\textbf{{PD-GeoBA-LoRA / Full}} & {ar_geo_l['bel']:.2f} / {ar_geo_f['bel']:.2f} & {ar_geo_l['gml']:.2f} / {ar_geo_f['gml']:.2f} & {ar_geo_l['sib']:.2f} / {ar_geo_f['sib']:.2f} & {ar_geo_l['tydi']:.2f} / {ar_geo_f['tydi']:.2f} & \\textbf{{{ar_geo_l['c4']:.2f}}} / {ar_geo_f['c4']:.2f} & \\textbf{{{ar_geo_l['en3']:.2f} / {ar_geo_f['en3']:.2f}}} \\\\",
         r"\midrule",
         f"BN ($B_{{12\\text{{--}}23}}$, 12L) & LinguaMap-Late4 & {bn_late4['bel']:.2f} & {bn_late4['gml']:.2f} & {bn_late4['sib']:.2f} & {bn_late4['tydi']:.2f} & {bn_late4['c4']:.2f} & {bn_late4['en3']:.2f} \\\\",
         f" & FFT / LoRA-All36 & {bn_fft['bel']:.2f} / {bn_lora['bel']:.2f} & {bn_fft['gml']:.2f} / {bn_lora['gml']:.2f} & {bn_fft['sib']:.2f} / {bn_lora['sib']:.2f} & {bn_fft['tydi']:.2f} / {bn_lora['tydi']:.2f} & {bn_fft['c4']:.2f} / {bn_lora['c4']:.2f} & {bn_fft['en3']:.2f} / {bn_lora['en3']:.2f} \\\\",

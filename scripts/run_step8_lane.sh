@@ -174,6 +174,10 @@ print(','.join(str(x) for x in tb), r_m)
     run_llama_lora "llama31_8b_lwf_kl_lora" --trainable-blocks "0-31" --lwf-kl-weight 1.0 --lwf-temp 2.0 --anchor-batch 4
     ;;
 
+  llama_lwf_kl_only)
+    run_llama_lora "llama31_8b_lwf_kl_lora" --trainable-blocks "0-31" --lwf-kl-weight 1.0 --lwf-temp 2.0 --anchor-batch 4
+    ;;
+
   llama_mechanistic_audit)
     SPEC="$ROOT/results/step8/llama_audit_specs.json"
     cat > "$SPEC" <<JSON
