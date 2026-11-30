@@ -23,6 +23,7 @@
 | **P0-2** | 高危必改 | `Figure 2B` 只画 `SIB` 和 `HE+` 两单项，易被质疑 cherry-picking | 重绘为 3 联板高清图 `fig2_theorem1_verification.{png,pdf}`：`(A)` 范数放大率 + `(B)` Full-Rank 综合指标 `SW4 / EN3 / HE+` + `(C)` 留出集机制双分离（`Core_max` vs. `Exit_35` & `Choice Margin`），同步双端图目录 | ✅ 已闭环 |
 | **P0-3** | 高危必改 | 清理 `Qwen3-8B` 未经验证的“正向迁移 / 格式红利”推测措辞 | 彻底删去 `.md`、`.tex` 与 `Figure 4B` 标题中的“正向迁移 / positive transfer”宣称，统一改为客观零退化表述（`EN3 = 84.15`，领先 `LoRA-All36` `+6.71 pp`） | ✅ 已闭环 |
 | **P0-4** | 高危必改 | 精排 HTML 阅读版落后于 `9f74415` 与本轮修复 | 重生 `docs/icml27_full_manuscript_draft.html`，同步 Step 6 `12/12`、`Figure 5`、新版 3 联 `Figure 2`、新版 `Figure 4` 与含 `HFT/SSU/Spread` 的表 2B，`.md / .html / .tex` 三端 100% 一致 | ✅ 已闭环 |
+| **D-11** | 精读批注 #9–13 | 引言批评三共识过尖锐且缺定位、CL 分类不全、缺 Token Fertility 解释、表 1A 过于拥挤 | 引言改为三项客观实践张力并补全章节/表指引、弱化 Spurious Forgetting 喧宾夺主；2.2 节对齐 CL 综述四大范式（回放/正则/架构与参数隔离/优化与表征）；3.1 节补入 Token Fertility 定义与 OLS 残差偏相关说明；表 1A 精简为 5 行无斜杠清晰汇总表，分基准详表移至附录 C | ✅ 已闭环 |
 
 ---
 
