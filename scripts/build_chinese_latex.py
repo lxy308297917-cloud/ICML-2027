@@ -15,7 +15,7 @@ OUT_TEX = ROOT / "paper" / "main_zh.tex"
 FIG_DIR = ROOT / "paper" / "figures"
 
 PREAMBLE = r"""\documentclass[10.5pt, a4paper]{article}
-\usepackage[UTF8, fontset=fandol]{ctex}
+\usepackage[UTF8]{ctex}
 \usepackage[top=2.2cm, bottom=2.2cm, left=2.0cm, right=2.0cm]{geometry}
 \usepackage{amsmath, amssymb, amsthm}
 \usepackage{booktabs}
@@ -174,7 +174,7 @@ def convert_inline(text: str) -> str:
         if kind == "code":
             rep = r"\texttt{" + escape_code(val) + "}"
         elif kind == "math":
-            rep = "$" + val + "$"
+            rep = "$" + val.replace("–", "--").replace("—", "---") + "$"
         elif kind == "url":
             lbl, url = val
             rep = r"\href{" + url.replace("#", r"\#").replace("%", r"\%") + "}{" + escape_tex_text(lbl) + "}"

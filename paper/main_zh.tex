@@ -1,5 +1,5 @@
 \documentclass[10.5pt, a4paper]{article}
-\usepackage[UTF8, fontset=fandol]{ctex}
+\usepackage[UTF8]{ctex}
 \usepackage[top=2.2cm, bottom=2.2cm, left=2.0cm, right=2.0cm]{geometry}
 \usepackage{amsmath, amssymb, amsthm}
 \usepackage{booktabs}
@@ -283,7 +283,7 @@ d_\ell(x;\theta) \;=\; \frac{\left\| h_\ell(x;\theta)_{S(x)} - h_\ell(x;\theta_0
 \text{（范数尺度）}\;\; \delta_\ell^{\text{seq}}(x;\theta) \;\le\; L_{\mathcal{C}}^{(\ell)}\,\Delta_{b_{\text{in}}}^{\text{seq}}(x;\theta) \;\le\; L_{\mathcal{C}}\sqrt{\epsilon}, \qquad \text{（平方尺度）}\;\; d_\ell^{\text{seq}}(x;\theta) \;\le\; L_{\mathcal{C}}^2\,\epsilon.
 \]
 
-此外，在因果自注意力中，当非答案前缀漂移 $\delta_{b_{\text{in}}}^{\text{pfx}}$ 远小于答案位漂移 $\delta_{b_{\text{in}}}^{\text{slot}}$（下文 4.3 节实测 $\delta_{b_{\text{in}}}^{\text{pfx}} / \delta_{b_{\text{in}}}^{\text{slot}} \approx \frac{1}{80}\text{–}\frac{1}{20}$）时，答案位进入漂移构成主导扰动源，使单点答案位入口约束即可有效控制核心内部答案位漂移。
+此外，在因果自注意力中，当非答案前缀漂移 $\delta_{b_{\text{in}}}^{\text{pfx}}$ 远小于答案位漂移 $\delta_{b_{\text{in}}}^{\text{slot}}$（下文 4.3 节实测 $\delta_{b_{\text{in}}}^{\text{pfx}} / \delta_{b_{\text{in}}}^{\text{slot}} \approx \frac{1}{80}\text{--}\frac{1}{20}$）时，答案位进入漂移构成主导扰动源，使单点答案位入口约束即可有效控制核心内部答案位漂移。
 
 2. \textbf{端到端输出闭合}：再在出口边界 $b_{\text{out}} = L-1$ 对答案位施加 $d_{b_{\text{out}}}(x;\theta) \le \epsilon$（即 $\delta_{b_{\text{out}}} \le \sqrt{\epsilon}$），由于冻结的末层归一化（\texttt{RMSNorm}，在非零隐状态邻域内局部 Lipschitz 常数为 $L_{\text{norm}}$）与线性输出头 $W_{\text{lm}}$ 复合映射局部平滑，最终 Logit 偏移立刻被端到端封顶：
 
@@ -350,7 +350,7 @@ d_\ell(x;\theta) \;=\; \frac{\left\| h_\ell(x;\theta)_{S(x)} - h_\ell(x;\theta_0
 }
 \end{table}
 
-\textit{*口径说明（澄清 4.2 节与表 1D 的模板差异）}：4.2 节采用无聊天模板的纯文本 \texttt{Answer:} 探针，入口偏移尚处小扰动邻域（\texttt{FFT} 放大比 \texttt{1.84$\times$}）；而表 1D 采用与 SFT 完全一致的聊天模板，无约束 \texttt{FFT / LoRA-All36 / Replay-800} 的对话末尾槽位在刚进 \texttt{B13} 时便已发生剧烈饱和崩塌（$\mathrm{slot}_{\text{in}} = 0.67\text{–}0.73$，为 \texttt{PD-GeoBA-LoRA} 的 \texttt{4$\times$}），已完全脱离局部线性邻域，因此比值趋近 \texttt{1.0$\times$} 并非“核心稳定”，而是“入口已先炸穿”。真正处于同一小入口扰动邻域的苹果对苹果对照是 \texttt{PD-GeoBA-LoRA}（\texttt{0.1767 $\rightarrow$ 0.1956}, \texttt{1.11$\times$}）vs. \texttt{All-Layer-PD-LoRA}（\texttt{0.1603 $\rightarrow$ 0.3232}, \texttt{2.02$\times$}）！
+\textit{*口径说明（澄清 4.2 节与表 1D 的模板差异）}：4.2 节采用无聊天模板的纯文本 \texttt{Answer:} 探针，入口偏移尚处小扰动邻域（\texttt{FFT} 放大比 \texttt{1.84$\times$}）；而表 1D 采用与 SFT 完全一致的聊天模板，无约束 \texttt{FFT / LoRA-All36 / Replay-800} 的对话末尾槽位在刚进 \texttt{B13} 时便已发生剧烈饱和崩塌（$\mathrm{slot}_{\text{in}} = 0.67\text{--}0.73$，为 \texttt{PD-GeoBA-LoRA} 的 \texttt{4$\times$}），已完全脱离局部线性邻域，因此比值趋近 \texttt{1.0$\times$} 并非“核心稳定”，而是“入口已先炸穿”。真正处于同一小入口扰动邻域的苹果对苹果对照是 \texttt{PD-GeoBA-LoRA}（\texttt{0.1767 $\rightarrow$ 0.1956}, \texttt{1.11$\times$}）vs. \texttt{All-Layer-PD-LoRA}（\texttt{0.1603 $\rightarrow$ 0.3232}, \texttt{2.02$\times$}）！
 
 表 1D 揭示了三项极其锐利的机制证据：
 
