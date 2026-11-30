@@ -1,0 +1,45 @@
+name: Build ICML 2027 Paper PDF
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'paper/**'
+      - '.github/workflows/build_paper_pdf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_latex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile paper/main.tex with LaTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: paper
+          latexmk_use_xelatex: false
+          args: -pdf -interaction=nonstopmode -file-line-error
+
+      - name: Copy compiled PDF with clean filename
+        run: cp paper/main.pdf paper/ICML2027_PD_GeoBA.pdf
+
+      - name: Upload PDF as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ICML2027_PD_GeoBA_PDF
+          path: paper/ICML2027_PD_GeoBA.pdf
+
+      - name: Publish rolling Latest PDF Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-pdf
+          name: Latest Compiled ICML 2027 Paper PDF
+          body: Automatically compiled from `paper/main.tex` on commit `${{ github.sha }}`.
+          files: paper/ICML2027_PD_GeoBA.pdf
+          make_latest: true
