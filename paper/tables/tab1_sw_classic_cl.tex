@@ -1,28 +1,30 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Main Swahili (SW 8k) Plasticity--Stability Comparison on Qwen3-4B (Locked Suite A).} All newly trained arms use exact identical 8k sample order, 500 steps, and unified SIB \texttt{acc\_norm}. PD-GeoBA uses a single zero-tuning setting $(\tau=0.85,\epsilon=0.015)$ and strictly Pareto-dominates FFT, MoFO, LoRA-All36, LinguaMap-Late4, Experience Replay (128 \& 800 rows), L2-SP, and LwF-KL.}
+\caption{\textbf{Unified Swahili (SW 8k) Single-Language Adaptation Comparison on Qwen3-4B.} All newly trained arms are parsed directly from locked JSONs using unified SIB \texttt{acc\_norm} and the canonical Suite-A Base denominator ($27.33 / 33.38 / 33.19 / 40.20$). We report per-task raw scores, normalized SW4, no-SIB SW3, TyDiQA F1, and English EN3 (GSM8K / IFEval / HumanEval+).}
 \label{tab:sw_main}
-\small
-\begin{tabular}{lcccccccccc}
+\scriptsize
+\begin{tabular}{lccccccccccc}
 \toprule
-Method & Bel & G-MMLU & XNLI & SIB & \textbf{SW4} & TyDiQA & GSM8K & IFEval & HE+ & \textbf{EN3} \\
+Method & Bel & G-MMLU & XNLI & SIB & \textbf{SW4} & SW3$_{\text{-SIB}}$ & TyDi & GSM & IFE & HE+ & \textbf{EN3} \\
 \midrule
-Qwen3-4B Base (untouched) & 37.22 & 33.41 & 33.24 & 28.43 & 100.00 & 31.80 & 84.15 & 78.93 & 76.22 & 79.80 \\
+Qwen3-4B Base (untouched) & 27.33 & 33.38 & 33.19 & 40.20 & 100.0 & 100.0 & 20.87 & 84.08 & 79.11 & 76.22 & 79.80 \\
 \midrule
-LinguaMap-Late4 (B32--35) & 37.89 & 33.47 & 33.19 & 22.55 & 95.49 & 30.82 & 84.08 & 76.71 & 75.00 & 78.60 \\
-FFT (Full-Param, 36L) & 54.56 & 40.38 & 50.64 & 41.67 & 141.86 & 35.30 & 76.80 & 70.61 & 66.46 & 71.33 \\
-MoFO (Dynamic Sparse, 7h) & 53.78 & 40.53 & 51.72 & 54.90 & 153.44 & 33.19 & 77.79 & 71.90 & 61.95 & 70.54 \\
-LoRA-All36 ($r=64$, 36L) & 52.78 & 38.70 & 48.00 & 55.39 & 149.22 & 36.05 & 77.79 & 71.61 & 64.02 & 71.14 \\
+LinguaMap-Late4 ($B_{32\text{--}35}$) & 31.33 & 33.47 & 33.19 & 26.96 & 95.5 & 105.0 & 24.74 & 83.24 & 78.74 & 75.00 & 78.99 \\
+Edge-6L ($B_{0\text{--}2,33\text{--}35}$) & 48.56 & 36.85 & 46.21 & 43.14 & 133.7 & 142.4 & 32.73 & 86.73 & 77.26 & 74.39 & 79.46 \\
+FFT (Full-Param, 36L) & 57.00 & 41.63 & 49.00 & 34.80 & 141.9 & 160.3 & 35.30 & 77.41 & 71.35 & 65.24 & 71.33 \\
+MoFO (Dynamic Sparse, 7h) & 57.56 & 41.18 & 49.16 & 52.94 & 153.4 & 160.7 & 33.19 & 78.39 & 70.43 & 62.80 & 70.54 \\
+LoRA-All36 ($r=64$, 132M) & 51.22 & 39.42 & 49.36 & 57.35 & 149.2 & 151.4 & 36.05 & 78.62 & 70.79 & 64.02 & 71.14 \\
 \midrule
-Replay-128 FFT (same 128 EN) & 56.11 & 41.11 & 49.72 & 42.16 & 142.91 & 31.89 & 56.33 & 70.79 & 61.59 & 62.90 \\
-Replay-128 LoRA (same 128 EN) & 51.44 & 39.40 & 46.19 & 60.78 & 152.22 & 35.26 & 72.93 & 73.94 & 66.46 & 71.11 \\
-Replay-800 LoRA (6.25$\times$ EN) & 52.33 & 39.32 & 48.82 & 38.24 & 134.91 & 36.59 & 79.83 & 74.49 & 63.41 & 72.58 \\
-L2-SP LoRA ($\|\Delta W\|_F^2$) & 50.11 & 38.84 & 50.24 & 60.29 & 153.53 & 35.98 & 78.09 & 73.75 & 68.90 & 73.58 \\
-LwF-KL LoRA (same 128 EN) & 48.78 & 37.76 & 42.08 & 60.78 & 146.11 & 39.29 & 82.71 & 76.16 & 66.46 & 75.11 \\
-LwF-KL Full ($w=0.1$) & 59.56 & 40.62 & 47.29 & 63.24 & 161.57 & 33.23 & 52.54 & 59.70 & 58.54 & 56.93 \\
+LoRA-All36 ($r=46$, 95M matched) & 50.78 & 39.20 & 50.32 & 56.86 & 149.1 & 151.6 & 35.87 & 79.53 & 72.46 & 67.07 & 73.02 \\
+Replay-128 FFT (same 128 EN) & 56.11 & 41.11 & 49.72 & 42.16 & 145.8 & 159.4 & 31.89 & 56.33 & 70.79 & 61.59 & 62.90 \\
+Replay-128 LoRA (same 128 EN) & 51.44 & 39.40 & 46.19 & 60.78 & 149.2 & 148.5 & 35.26 & 72.93 & 73.94 & 66.46 & 71.11 \\
+Replay-800 LoRA ($6.25\times$ EN) & 52.33 & 39.32 & 48.82 & 38.24 & 137.9 & 152.1 & 36.59 & 79.83 & 74.49 & 63.41 & 72.58 \\
+L2-SP LoRA ($\|\Delta W\|_F^2$) & 50.11 & 38.84 & 50.24 & 60.29 & 150.3 & 150.3 & 35.98 & 78.09 & 73.75 & 68.90 & 73.58 \\
+LwF-KL LoRA (same 128 EN) & 48.78 & 37.76 & 42.08 & 60.78 & 142.4 & 139.4 & 39.29 & 82.71 & 76.16 & 66.46 & 75.11 \\
+LwF-KL Full ($w=0.1$) & 59.56 & 40.62 & 47.29 & 63.24 & 159.8 & 160.7 & 33.23 & 52.54 & 59.70 & 58.54 & 56.93 \\
 \midrule
-\textbf{PD-GeoBA-LoRA (3 seeds, 2.37\%)} & 50.67 & 38.38 & 48.10 & 58.17 & 149.69$\pm$0.37 & \textbf{38.44} & \textbf{84.10} & \textbf{79.48} & \textbf{76.42} & \textbf{80.00$\pm$0.29} \\
-\textbf{PD-GeoBA-Full (2 seeds, 2.3h)} & \textbf{54.17} & \textbf{41.32} & \textbf{55.34} & \textbf{65.20} & \textbf{162.42$\pm$0.89} & 35.39 & 82.90 & 78.96 & 73.48 & \textbf{78.45$\pm$0.07} \\
+\textbf{PD-GeoBA-LoRA (3 seeds, 95M)} & 50.00 & 39.24 & 48.14 & 61.60 & \textbf{149.7$\pm$0.4} & 148.5 & 38.44 & 84.48 & 79.48 & 76.02 & \textbf{80.00$\pm$0.29} \\
+\textbf{PD-GeoBA-Full (2 seeds, 2.62B)} & 54.78 & 41.20 & 54.30 & 65.20 & \textbf{162.4$\pm$0.9} & 162.5 & 35.39 & 82.56 & 79.30 & 73.47 & \textbf{78.44$\pm$0.07} \\
 \bottomrule
 \end{tabular}
 \end{table*}

@@ -77,6 +77,9 @@ def run_stage(arm_name: str, ckpt_path: str, task: str, gpu_uuid: str, eval_root
         )
     )
     t0 = time.monotonic()
+    if task == "humaneval":
+        import shutil
+        shutil.rmtree(out_dir / "generation", ignore_errors=True)
     env = build_env(gpu_uuid, task, out_dir)
     print(f"[ar_eval] >>> Running {arm_name} / {task} on {gpu_uuid} ...", flush=True)
     with (out_dir / "run.log").open("w", encoding="utf-8") as log_f:

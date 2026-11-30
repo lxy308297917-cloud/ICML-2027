@@ -1,0 +1,1305 @@
+{
+  "model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+  "elapsed_sec": 1459.5,
+  "en_mean_tokens": 27.17,
+  "geometry": {
+    "es": {
+      "code": "spa_Latn",
+      "name": "Spanish",
+      "tier": "high_latin",
+      "mean_tokens": 41.14,
+      "fertility": 1.5143,
+      "raw_cosine_peak": 0.99807,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.99448,
+      "centered_cosine_peak": 0.65397,
+      "centered_cosine_mid": 0.54826,
+      "linear_cka_peak": 0.65745,
+      "linear_cka_mid": 0.50924,
+      "ov32_parallel_peak": 0.66234,
+      "ov32_parallel_mid": 0.652,
+      "ov32_nonparallel_peak": 0.35718,
+      "ov32_nonparallel_mid": 0.3344,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.66234,
+        "core_start": 9,
+        "core_end": 30,
+        "core_len": 22
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.35718,
+        "core_start": 13,
+        "core_end": 25,
+        "core_len": 13
+      },
+      "core_par_vs_nonpar_iou": 0.5909
+    },
+    "fr": {
+      "code": "fra_Latn",
+      "name": "French",
+      "tier": "high_latin",
+      "mean_tokens": 42.22,
+      "fertility": 1.5541,
+      "raw_cosine_peak": 0.99779,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.99337,
+      "centered_cosine_peak": 0.65431,
+      "centered_cosine_mid": 0.55533,
+      "linear_cka_peak": 0.62127,
+      "linear_cka_mid": 0.49037,
+      "ov32_parallel_peak": 0.70316,
+      "ov32_parallel_mid": 0.68841,
+      "ov32_nonparallel_peak": 0.37344,
+      "ov32_nonparallel_mid": 0.34714,
+      "core_parallel": {
+        "peak_block": 17,
+        "peak_val": 0.70316,
+        "core_start": 10,
+        "core_end": 29,
+        "core_len": 20
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.37344,
+        "core_start": 14,
+        "core_end": 24,
+        "core_len": 11
+      },
+      "core_par_vs_nonpar_iou": 0.55
+    },
+    "de": {
+      "code": "deu_Latn",
+      "name": "German",
+      "tier": "high_latin",
+      "mean_tokens": 41.03,
+      "fertility": 1.5103,
+      "raw_cosine_peak": 0.99799,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.99412,
+      "centered_cosine_peak": 0.57112,
+      "centered_cosine_mid": 0.46221,
+      "linear_cka_peak": 0.62537,
+      "linear_cka_mid": 0.41836,
+      "ov32_parallel_peak": 0.66437,
+      "ov32_parallel_mid": 0.64817,
+      "ov32_nonparallel_peak": 0.34789,
+      "ov32_nonparallel_mid": 0.3262,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.66437,
+        "core_start": 10,
+        "core_end": 28,
+        "core_len": 19
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.34789,
+        "core_start": 13,
+        "core_end": 24,
+        "core_len": 12
+      },
+      "core_par_vs_nonpar_iou": 0.6316
+    },
+    "id": {
+      "code": "ind_Latn",
+      "name": "Indonesian",
+      "tier": "mid_latin",
+      "mean_tokens": 41.06,
+      "fertility": 1.5113,
+      "raw_cosine_peak": 0.99708,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.99201,
+      "centered_cosine_peak": 0.56497,
+      "centered_cosine_mid": 0.48096,
+      "linear_cka_peak": 0.6885,
+      "linear_cka_mid": 0.35184,
+      "ov32_parallel_peak": 0.64319,
+      "ov32_parallel_mid": 0.62648,
+      "ov32_nonparallel_peak": 0.34722,
+      "ov32_nonparallel_mid": 0.32485,
+      "core_parallel": {
+        "peak_block": 18,
+        "peak_val": 0.64319,
+        "core_start": 10,
+        "core_end": 25,
+        "core_len": 16
+      },
+      "core_nonparallel": {
+        "peak_block": 21,
+        "peak_val": 0.34722,
+        "core_start": 13,
+        "core_end": 24,
+        "core_len": 12
+      },
+      "core_par_vs_nonpar_iou": 0.75
+    },
+    "vi": {
+      "code": "vie_Latn",
+      "name": "Vietnamese",
+      "tier": "mid_latin",
+      "mean_tokens": 37.77,
+      "fertility": 1.3901,
+      "raw_cosine_peak": 0.99691,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.99161,
+      "centered_cosine_peak": 0.5711,
+      "centered_cosine_mid": 0.45479,
+      "linear_cka_peak": 0.64003,
+      "linear_cka_mid": 0.36254,
+      "ov32_parallel_peak": 0.66069,
+      "ov32_parallel_mid": 0.64036,
+      "ov32_nonparallel_peak": 0.3709,
+      "ov32_nonparallel_mid": 0.34505,
+      "core_parallel": {
+        "peak_block": 18,
+        "peak_val": 0.66069,
+        "core_start": 10,
+        "core_end": 27,
+        "core_len": 18
+      },
+      "core_nonparallel": {
+        "peak_block": 21,
+        "peak_val": 0.3709,
+        "core_start": 14,
+        "core_end": 24,
+        "core_len": 11
+      },
+      "core_par_vs_nonpar_iou": 0.6111
+    },
+    "tr": {
+      "code": "tur_Latn",
+      "name": "Turkish",
+      "tier": "mid_latin",
+      "mean_tokens": 41.93,
+      "fertility": 1.5432,
+      "raw_cosine_peak": 0.99679,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.99049,
+      "centered_cosine_peak": 0.5739,
+      "centered_cosine_mid": 0.55202,
+      "linear_cka_peak": 0.47219,
+      "linear_cka_mid": 0.41864,
+      "ov32_parallel_peak": 0.54846,
+      "ov32_parallel_mid": 0.52287,
+      "ov32_nonparallel_peak": 0.34157,
+      "ov32_nonparallel_mid": 0.31118,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.54846,
+        "core_start": 11,
+        "core_end": 24,
+        "core_len": 14
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.34157,
+        "core_start": 16,
+        "core_end": 23,
+        "core_len": 8
+      },
+      "core_par_vs_nonpar_iou": 0.5714
+    },
+    "ru": {
+      "code": "rus_Cyrl",
+      "name": "Russian",
+      "tier": "high_nonlatin",
+      "mean_tokens": 48.6,
+      "fertility": 1.7888,
+      "raw_cosine_peak": 0.99589,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.98789,
+      "centered_cosine_peak": 0.58545,
+      "centered_cosine_mid": 0.50375,
+      "linear_cka_peak": 0.50543,
+      "linear_cka_mid": 0.4775,
+      "ov32_parallel_peak": 0.65571,
+      "ov32_parallel_mid": 0.6323,
+      "ov32_nonparallel_peak": 0.36978,
+      "ov32_nonparallel_mid": 0.3397,
+      "core_parallel": {
+        "peak_block": 18,
+        "peak_val": 0.65571,
+        "core_start": 10,
+        "core_end": 25,
+        "core_len": 16
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.36978,
+        "core_start": 15,
+        "core_end": 24,
+        "core_len": 10
+      },
+      "core_par_vs_nonpar_iou": 0.625
+    },
+    "zh": {
+      "code": "zho_Hans",
+      "name": "Chinese",
+      "tier": "high_nonlatin",
+      "mean_tokens": 29.8,
+      "fertility": 1.0971,
+      "raw_cosine_peak": 0.99878,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.99646,
+      "centered_cosine_peak": 0.60395,
+      "centered_cosine_mid": 0.49944,
+      "linear_cka_peak": 0.62102,
+      "linear_cka_mid": 0.44055,
+      "ov32_parallel_peak": 0.61052,
+      "ov32_parallel_mid": 0.60079,
+      "ov32_nonparallel_peak": 0.32922,
+      "ov32_nonparallel_mid": 0.31739,
+      "core_parallel": {
+        "peak_block": 24,
+        "peak_val": 0.61052,
+        "core_start": 9,
+        "core_end": 31,
+        "core_len": 23
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.32922,
+        "core_start": 12,
+        "core_end": 25,
+        "core_len": 14
+      },
+      "core_par_vs_nonpar_iou": 0.6087
+    },
+    "el": {
+      "code": "ell_Grek",
+      "name": "Greek",
+      "tier": "mid_nonlatin",
+      "mean_tokens": 122.68,
+      "fertility": 4.5157,
+      "raw_cosine_peak": 0.98143,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.94689,
+      "centered_cosine_peak": 0.51854,
+      "centered_cosine_mid": 0.49322,
+      "linear_cka_peak": 0.49479,
+      "linear_cka_mid": 0.42072,
+      "ov32_parallel_peak": 0.55426,
+      "ov32_parallel_mid": 0.52057,
+      "ov32_nonparallel_peak": 0.33624,
+      "ov32_nonparallel_mid": 0.30453,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.55426,
+        "core_start": 12,
+        "core_end": 23,
+        "core_len": 12
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.33624,
+        "core_start": 16,
+        "core_end": 23,
+        "core_len": 8
+      },
+      "core_par_vs_nonpar_iou": 0.6667
+    },
+    "bg": {
+      "code": "bul_Cyrl",
+      "name": "Bulgarian",
+      "tier": "mid_nonlatin",
+      "mean_tokens": 58.89,
+      "fertility": 2.1676,
+      "raw_cosine_peak": 0.99361,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.98178,
+      "centered_cosine_peak": 0.56511,
+      "centered_cosine_mid": 0.5282,
+      "linear_cka_peak": 0.49267,
+      "linear_cka_mid": 0.48849,
+      "ov32_parallel_peak": 0.59719,
+      "ov32_parallel_mid": 0.57408,
+      "ov32_nonparallel_peak": 0.33689,
+      "ov32_nonparallel_mid": 0.31101,
+      "core_parallel": {
+        "peak_block": 18,
+        "peak_val": 0.59719,
+        "core_start": 11,
+        "core_end": 24,
+        "core_len": 14
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.33689,
+        "core_start": 14,
+        "core_end": 23,
+        "core_len": 10
+      },
+      "core_par_vs_nonpar_iou": 0.7143
+    },
+    "ar": {
+      "code": "arb_Arab",
+      "name": "Arabic",
+      "tier": "mid_nonlatin",
+      "mean_tokens": 43.78,
+      "fertility": 1.6114,
+      "raw_cosine_peak": 0.99745,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.99313,
+      "centered_cosine_peak": 0.59183,
+      "centered_cosine_mid": 0.58095,
+      "linear_cka_peak": 0.44482,
+      "linear_cka_mid": 0.39444,
+      "ov32_parallel_peak": 0.58612,
+      "ov32_parallel_mid": 0.55939,
+      "ov32_nonparallel_peak": 0.35133,
+      "ov32_nonparallel_mid": 0.32317,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.58612,
+        "core_start": 11,
+        "core_end": 23,
+        "core_len": 13
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.35133,
+        "core_start": 14,
+        "core_end": 23,
+        "core_len": 10
+      },
+      "core_par_vs_nonpar_iou": 0.7692
+    },
+    "th": {
+      "code": "tha_Thai",
+      "name": "Thai",
+      "tier": "mid_nonlatin",
+      "mean_tokens": 68.33,
+      "fertility": 2.515,
+      "raw_cosine_peak": 0.99434,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.98441,
+      "centered_cosine_peak": 0.55374,
+      "centered_cosine_mid": 0.50192,
+      "linear_cka_peak": 0.54921,
+      "linear_cka_mid": 0.45751,
+      "ov32_parallel_peak": 0.58686,
+      "ov32_parallel_mid": 0.55695,
+      "ov32_nonparallel_peak": 0.35625,
+      "ov32_nonparallel_mid": 0.32223,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.58686,
+        "core_start": 11,
+        "core_end": 23,
+        "core_len": 13
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.35625,
+        "core_start": 16,
+        "core_end": 23,
+        "core_len": 8
+      },
+      "core_par_vs_nonpar_iou": 0.6154
+    },
+    "hi": {
+      "code": "hin_Deva",
+      "name": "Hindi",
+      "tier": "mid_nonlatin",
+      "mean_tokens": 112.89,
+      "fertility": 4.1554,
+      "raw_cosine_peak": 0.98007,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.94596,
+      "centered_cosine_peak": 0.51066,
+      "centered_cosine_mid": 0.50576,
+      "linear_cka_peak": 0.4589,
+      "linear_cka_mid": 0.43016,
+      "ov32_parallel_peak": 0.51729,
+      "ov32_parallel_mid": 0.48594,
+      "ov32_nonparallel_peak": 0.32849,
+      "ov32_nonparallel_mid": 0.29819,
+      "core_parallel": {
+        "peak_block": 18,
+        "peak_val": 0.51729,
+        "core_start": 12,
+        "core_end": 22,
+        "core_len": 11
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.32849,
+        "core_start": 16,
+        "core_end": 23,
+        "core_len": 8
+      },
+      "core_par_vs_nonpar_iou": 0.5833
+    },
+    "ur": {
+      "code": "urd_Arab",
+      "name": "Urdu",
+      "tier": "low_nonlatin",
+      "mean_tokens": 83.68,
+      "fertility": 3.0802,
+      "raw_cosine_peak": 0.98866,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.96743,
+      "centered_cosine_peak": 0.49016,
+      "centered_cosine_mid": 0.47858,
+      "linear_cka_peak": 0.43541,
+      "linear_cka_mid": 0.43076,
+      "ov32_parallel_peak": 0.49662,
+      "ov32_parallel_mid": 0.45571,
+      "ov32_nonparallel_peak": 0.32236,
+      "ov32_nonparallel_mid": 0.2873,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.49662,
+        "core_start": 14,
+        "core_end": 23,
+        "core_len": 10
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.32236,
+        "core_start": 16,
+        "core_end": 23,
+        "core_len": 8
+      },
+      "core_par_vs_nonpar_iou": 0.8
+    },
+    "bn": {
+      "code": "ben_Beng",
+      "name": "Bengali",
+      "tier": "low_nonlatin",
+      "mean_tokens": 127.63,
+      "fertility": 4.6978,
+      "raw_cosine_peak": 0.97462,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.93385,
+      "centered_cosine_peak": 0.5089,
+      "centered_cosine_mid": 0.50417,
+      "linear_cka_peak": 0.45147,
+      "linear_cka_mid": 0.38581,
+      "ov32_parallel_peak": 0.46374,
+      "ov32_parallel_mid": 0.42617,
+      "ov32_nonparallel_peak": 0.31006,
+      "ov32_nonparallel_mid": 0.27921,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.46374,
+        "core_start": 12,
+        "core_end": 22,
+        "core_len": 11
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.31006,
+        "core_start": 16,
+        "core_end": 23,
+        "core_len": 8
+      },
+      "core_par_vs_nonpar_iou": 0.5833
+    },
+    "te": {
+      "code": "tel_Telu",
+      "name": "Telugu",
+      "tier": "low_nonlatin",
+      "mean_tokens": 155.79,
+      "fertility": 5.7344,
+      "raw_cosine_peak": 0.94654,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.89259,
+      "centered_cosine_peak": 0.41786,
+      "centered_cosine_mid": 0.41005,
+      "linear_cka_peak": 0.39483,
+      "linear_cka_mid": 0.382,
+      "ov32_parallel_peak": 0.41842,
+      "ov32_parallel_mid": 0.37932,
+      "ov32_nonparallel_peak": 0.30103,
+      "ov32_nonparallel_mid": 0.26372,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.41842,
+        "core_start": 14,
+        "core_end": 22,
+        "core_len": 9
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.30103,
+        "core_start": 16,
+        "core_end": 22,
+        "core_len": 7
+      },
+      "core_par_vs_nonpar_iou": 0.7778
+    },
+    "sw": {
+      "code": "swh_Latn",
+      "name": "Swahili",
+      "tier": "low_latin",
+      "mean_tokens": 51.02,
+      "fertility": 1.8781,
+      "raw_cosine_peak": 0.99061,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.97798,
+      "centered_cosine_peak": 0.43174,
+      "centered_cosine_mid": 0.42112,
+      "linear_cka_peak": 0.41411,
+      "linear_cka_mid": 0.4106,
+      "ov32_parallel_peak": 0.33355,
+      "ov32_parallel_mid": 0.29941,
+      "ov32_nonparallel_peak": 0.23398,
+      "ov32_nonparallel_mid": 0.20725,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.33355,
+        "core_start": 14,
+        "core_end": 23,
+        "core_len": 10
+      },
+      "core_nonparallel": {
+        "peak_block": 20,
+        "peak_val": 0.23398,
+        "core_start": 16,
+        "core_end": 23,
+        "core_len": 8
+      },
+      "core_par_vs_nonpar_iou": 0.8
+    },
+    "ha": {
+      "code": "hau_Latn",
+      "name": "Hausa",
+      "tier": "ultralow_latin",
+      "mean_tokens": 50.48,
+      "fertility": 1.8582,
+      "raw_cosine_peak": 0.99194,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.97694,
+      "centered_cosine_peak": 0.51502,
+      "centered_cosine_mid": 0.50431,
+      "linear_cka_peak": 0.46243,
+      "linear_cka_mid": 0.45768,
+      "ov32_parallel_peak": 0.23863,
+      "ov32_parallel_mid": 0.22408,
+      "ov32_nonparallel_peak": 0.17474,
+      "ov32_nonparallel_mid": 0.15811,
+      "core_parallel": {
+        "peak_block": 19,
+        "peak_val": 0.23863,
+        "core_start": 12,
+        "core_end": 22,
+        "core_len": 11
+      },
+      "core_nonparallel": {
+        "peak_block": 19,
+        "peak_val": 0.17474,
+        "core_start": 14,
+        "core_end": 22,
+        "core_len": 9
+      },
+      "core_par_vs_nonpar_iou": 0.8182
+    },
+    "yo": {
+      "code": "yor_Latn",
+      "name": "Yoruba",
+      "tier": "ultralow_latin",
+      "mean_tokens": 69.5,
+      "fertility": 2.558,
+      "raw_cosine_peak": 0.97746,
+      "raw_cosine_peak_block": 6,
+      "raw_cosine_mid": 0.9579,
+      "centered_cosine_peak": 0.38792,
+      "centered_cosine_mid": 0.38242,
+      "linear_cka_peak": 0.26872,
+      "linear_cka_mid": 0.26479,
+      "ov32_parallel_peak": 0.20964,
+      "ov32_parallel_mid": 0.18793,
+      "ov32_nonparallel_peak": 0.16063,
+      "ov32_nonparallel_mid": 0.14148,
+      "core_parallel": {
+        "peak_block": 21,
+        "peak_val": 0.20964,
+        "core_start": 14,
+        "core_end": 22,
+        "core_len": 9
+      },
+      "core_nonparallel": {
+        "peak_block": 21,
+        "peak_val": 0.16063,
+        "core_start": 16,
+        "core_end": 22,
+        "core_len": 7
+      },
+      "core_par_vs_nonpar_iou": 0.7778
+    }
+  },
+  "scores": {
+    "belebele": {
+      "en": 92.33,
+      "es": 86.0,
+      "fr": 88.67,
+      "de": 85.67,
+      "id": 82.67,
+      "vi": 85.67,
+      "tr": 78.33,
+      "ru": 84.67,
+      "zh": 87.67,
+      "el": 31.67,
+      "bg": 79.0,
+      "ar": 84.67,
+      "th": 78.33,
+      "hi": 37.67,
+      "ur": 57.67,
+      "bn": 33.0,
+      "te": 21.67,
+      "sw": 45.67,
+      "ha": 30.67,
+      "yo": 29.33
+    },
+    "xnli": {
+      "en": 72.8,
+      "es": 51.4,
+      "fr": 63.2,
+      "de": 56.0,
+      "vi": 58.4,
+      "tr": 61.2,
+      "ru": 62.6,
+      "zh": 68.2,
+      "el": 52.2,
+      "bg": 56.4,
+      "ar": 60.6,
+      "th": 53.0,
+      "hi": 61.2,
+      "ur": 53.0,
+      "sw": 35.0
+    },
+    "gmmlu": {
+      "en": 71.6,
+      "es": 64.2,
+      "fr": 60.8,
+      "id": 63.0,
+      "ar": 55.4,
+      "bn": 41.8,
+      "te": 38.4,
+      "sw": 31.8,
+      "ha": 31.8
+    },
+    "sib200": {
+      "en": 70.59,
+      "fr": 60.78,
+      "es": 62.25,
+      "th": 55.39,
+      "ar": 43.63,
+      "ru": 56.86,
+      "sw": 31.37,
+      "bn": 30.88
+    }
+  },
+  "correlations": {
+    "belebele": {
+      "all": {
+        "raw_cosine_peak": {
+          "n": 19,
+          "pearson_r": 0.8053,
+          "pearson_p": 3.2e-05,
+          "spearman_rho": 0.924,
+          "spearman_p": 0.0,
+          "partial_r_ctrl_fert": 0.3731,
+          "partial_p_ctrl_fert": 0.115653
+        },
+        "raw_cosine_mid": {
+          "n": 19,
+          "pearson_r": 0.8436,
+          "pearson_p": 6e-06,
+          "spearman_rho": 0.9205,
+          "spearman_p": 0.0,
+          "partial_r_ctrl_fert": 0.531,
+          "partial_p_ctrl_fert": 0.019308
+        },
+        "centered_cosine_peak": {
+          "n": 19,
+          "pearson_r": 0.837,
+          "pearson_p": 8e-06,
+          "spearman_rho": 0.895,
+          "spearman_p": 0.0,
+          "partial_r_ctrl_fert": 0.7499,
+          "partial_p_ctrl_fert": 0.000218
+        },
+        "linear_cka_peak": {
+          "n": 19,
+          "pearson_r": 0.7337,
+          "pearson_p": 0.00035,
+          "spearman_rho": 0.7519,
+          "spearman_p": 0.000205,
+          "partial_r_ctrl_fert": 0.6306,
+          "partial_p_ctrl_fert": 0.003798
+        },
+        "ov32_parallel_peak": {
+          "n": 19,
+          "pearson_r": 0.8168,
+          "pearson_p": 2e-05,
+          "spearman_rho": 0.9012,
+          "spearman_p": 0.0,
+          "partial_r_ctrl_fert": 0.9418,
+          "partial_p_ctrl_fert": 0.0
+        },
+        "ov32_parallel_mid": {
+          "n": 19,
+          "pearson_r": 0.8361,
+          "pearson_p": 8e-06,
+          "spearman_rho": 0.9205,
+          "spearman_p": 0.0,
+          "partial_r_ctrl_fert": 0.9345,
+          "partial_p_ctrl_fert": 0.0
+        },
+        "ov32_nonparallel_peak": {
+          "n": 19,
+          "pearson_r": 0.6948,
+          "pearson_p": 0.000961,
+          "spearman_rho": 0.8098,
+          "spearman_p": 2.6e-05,
+          "partial_r_ctrl_fert": 0.9565,
+          "partial_p_ctrl_fert": 0.0
+        },
+        "ov32_nonparallel_mid": {
+          "n": 19,
+          "pearson_r": 0.7429,
+          "pearson_p": 0.000269,
+          "spearman_rho": 0.8845,
+          "spearman_p": 0.0,
+          "partial_r_ctrl_fert": 0.9545,
+          "partial_p_ctrl_fert": 0.0
+        }
+      },
+      "step1a_overlap": {
+        "raw_cosine_peak": {
+          "n": 7,
+          "pearson_r": 0.931,
+          "pearson_p": 0.002312,
+          "spearman_rho": 0.955,
+          "spearman_p": 0.000806,
+          "partial_r_ctrl_fert": 0.9272,
+          "partial_p_ctrl_fert": 0.00264
+        },
+        "raw_cosine_mid": {
+          "n": 7,
+          "pearson_r": 0.914,
+          "pearson_p": 0.003973,
+          "spearman_rho": 0.955,
+          "spearman_p": 0.000806,
+          "partial_r_ctrl_fert": 0.9321,
+          "partial_p_ctrl_fert": 0.002221
+        },
+        "centered_cosine_peak": {
+          "n": 7,
+          "pearson_r": 0.8526,
+          "pearson_p": 0.014763,
+          "spearman_rho": 0.8829,
+          "spearman_p": 0.00845,
+          "partial_r_ctrl_fert": 0.9335,
+          "partial_p_ctrl_fert": 0.002112
+        },
+        "linear_cka_peak": {
+          "n": 7,
+          "pearson_r": 0.6554,
+          "pearson_p": 0.109995,
+          "spearman_rho": 0.6307,
+          "spearman_p": 0.128888,
+          "partial_r_ctrl_fert": 0.5893,
+          "partial_p_ctrl_fert": 0.163783
+        },
+        "ov32_parallel_peak": {
+          "n": 7,
+          "pearson_r": 0.8238,
+          "pearson_p": 0.022722,
+          "spearman_rho": 0.8829,
+          "spearman_p": 0.00845,
+          "partial_r_ctrl_fert": 0.9593,
+          "partial_p_ctrl_fert": 0.000627
+        },
+        "ov32_parallel_mid": {
+          "n": 7,
+          "pearson_r": 0.8343,
+          "pearson_p": 0.019591,
+          "spearman_rho": 0.8829,
+          "spearman_p": 0.00845,
+          "partial_r_ctrl_fert": 0.9527,
+          "partial_p_ctrl_fert": 0.000912
+        },
+        "ov32_nonparallel_peak": {
+          "n": 7,
+          "pearson_r": 0.7129,
+          "pearson_p": 0.072179,
+          "spearman_rho": 0.8289,
+          "spearman_p": 0.021174,
+          "partial_r_ctrl_fert": 0.9827,
+          "partial_p_ctrl_fert": 7.5e-05
+        },
+        "ov32_nonparallel_mid": {
+          "n": 7,
+          "pearson_r": 0.7396,
+          "pearson_p": 0.057447,
+          "spearman_rho": 0.8289,
+          "spearman_p": 0.021174,
+          "partial_r_ctrl_fert": 0.982,
+          "partial_p_ctrl_fert": 8.3e-05
+        }
+      }
+    },
+    "xnli": {
+      "all": {
+        "raw_cosine_peak": {
+          "n": 14,
+          "pearson_r": 0.2891,
+          "pearson_p": 0.316026,
+          "spearman_rho": 0.3326,
+          "spearman_p": 0.245273,
+          "partial_r_ctrl_fert": 0.3736,
+          "partial_p_ctrl_fert": 0.188252
+        },
+        "raw_cosine_mid": {
+          "n": 14,
+          "pearson_r": 0.2444,
+          "pearson_p": 0.399646,
+          "spearman_rho": 0.3326,
+          "spearman_p": 0.245273,
+          "partial_r_ctrl_fert": 0.2512,
+          "partial_p_ctrl_fert": 0.386239
+        },
+        "centered_cosine_peak": {
+          "n": 14,
+          "pearson_r": 0.6448,
+          "pearson_p": 0.012786,
+          "spearman_rho": 0.5463,
+          "spearman_p": 0.043279,
+          "partial_r_ctrl_fert": 0.6537,
+          "partial_p_ctrl_fert": 0.011219
+        },
+        "linear_cka_peak": {
+          "n": 14,
+          "pearson_r": 0.3388,
+          "pearson_p": 0.235984,
+          "spearman_rho": 0.1344,
+          "spearman_p": 0.646989,
+          "partial_r_ctrl_fert": 0.2857,
+          "partial_p_ctrl_fert": 0.32201
+        },
+        "ov32_parallel_peak": {
+          "n": 14,
+          "pearson_r": 0.6785,
+          "pearson_p": 0.007644,
+          "spearman_rho": 0.3106,
+          "spearman_p": 0.279818,
+          "partial_r_ctrl_fert": 0.666,
+          "partial_p_ctrl_fert": 0.009313
+        },
+        "ov32_parallel_mid": {
+          "n": 14,
+          "pearson_r": 0.675,
+          "pearson_p": 0.008088,
+          "spearman_rho": 0.3458,
+          "spearman_p": 0.225858,
+          "partial_r_ctrl_fert": 0.6656,
+          "partial_p_ctrl_fert": 0.009368
+        },
+        "ov32_nonparallel_peak": {
+          "n": 14,
+          "pearson_r": 0.716,
+          "pearson_p": 0.003974,
+          "spearman_rho": 0.293,
+          "spearman_p": 0.309411,
+          "partial_r_ctrl_fert": 0.7067,
+          "partial_p_ctrl_fert": 0.004717
+        },
+        "ov32_nonparallel_mid": {
+          "n": 14,
+          "pearson_r": 0.7561,
+          "pearson_p": 0.001756,
+          "spearman_rho": 0.4009,
+          "spearman_p": 0.155453,
+          "partial_r_ctrl_fert": 0.745,
+          "partial_p_ctrl_fert": 0.002232
+        }
+      },
+      "step1a_overlap": {
+        "raw_cosine_peak": {
+          "n": 6,
+          "pearson_r": 0.0883,
+          "pearson_p": 0.867862,
+          "spearman_rho": 0.0857,
+          "spearman_p": 0.871743,
+          "partial_r_ctrl_fert": 0.9111,
+          "partial_p_ctrl_fert": 0.011494
+        },
+        "raw_cosine_mid": {
+          "n": 6,
+          "pearson_r": 0.0114,
+          "pearson_p": 0.982827,
+          "spearman_rho": 0.0857,
+          "spearman_p": 0.871743,
+          "partial_r_ctrl_fert": 0.8811,
+          "partial_p_ctrl_fert": 0.020363
+        },
+        "centered_cosine_peak": {
+          "n": 6,
+          "pearson_r": 0.6341,
+          "pearson_p": 0.176306,
+          "spearman_rho": 0.4857,
+          "spearman_p": 0.328723,
+          "partial_r_ctrl_fert": 0.813,
+          "partial_p_ctrl_fert": 0.049163
+        },
+        "linear_cka_peak": {
+          "n": 6,
+          "pearson_r": 0.2829,
+          "pearson_p": 0.586903,
+          "spearman_rho": 0.4286,
+          "spearman_p": 0.396501,
+          "partial_r_ctrl_fert": 0.3847,
+          "partial_p_ctrl_fert": 0.45143
+        },
+        "ov32_parallel_peak": {
+          "n": 6,
+          "pearson_r": 0.7865,
+          "pearson_p": 0.063516,
+          "spearman_rho": 0.6,
+          "spearman_p": 0.208,
+          "partial_r_ctrl_fert": 0.898,
+          "partial_p_ctrl_fert": 0.015082
+        },
+        "ov32_parallel_mid": {
+          "n": 6,
+          "pearson_r": 0.7652,
+          "pearson_p": 0.076229,
+          "spearman_rho": 0.6,
+          "spearman_p": 0.208,
+          "partial_r_ctrl_fert": 0.8835,
+          "partial_p_ctrl_fert": 0.01957
+        },
+        "ov32_nonparallel_peak": {
+          "n": 6,
+          "pearson_r": 0.8924,
+          "pearson_p": 0.016756,
+          "spearman_rho": 0.7714,
+          "spearman_p": 0.072397,
+          "partial_r_ctrl_fert": 0.9475,
+          "partial_p_ctrl_fert": 0.004068
+        },
+        "ov32_nonparallel_mid": {
+          "n": 6,
+          "pearson_r": 0.8696,
+          "pearson_p": 0.024392,
+          "spearman_rho": 0.7714,
+          "spearman_p": 0.072397,
+          "partial_r_ctrl_fert": 0.9347,
+          "partial_p_ctrl_fert": 0.006252
+        }
+      }
+    },
+    "gmmlu": {
+      "all": {
+        "raw_cosine_peak": {
+          "n": 8,
+          "pearson_r": 0.4963,
+          "pearson_p": 0.210983,
+          "spearman_rho": 0.7306,
+          "spearman_p": 0.039556,
+          "partial_r_ctrl_fert": 0.2562,
+          "partial_p_ctrl_fert": 0.540157
+        },
+        "raw_cosine_mid": {
+          "n": 8,
+          "pearson_r": 0.5334,
+          "pearson_p": 0.17334,
+          "spearman_rho": 0.7306,
+          "spearman_p": 0.039556,
+          "partial_r_ctrl_fert": 0.5698,
+          "partial_p_ctrl_fert": 0.140329
+        },
+        "centered_cosine_peak": {
+          "n": 8,
+          "pearson_r": 0.8572,
+          "pearson_p": 0.006529,
+          "spearman_rho": 0.7425,
+          "spearman_p": 0.034855,
+          "partial_r_ctrl_fert": 0.827,
+          "partial_p_ctrl_fert": 0.011327
+        },
+        "linear_cka_peak": {
+          "n": 8,
+          "pearson_r": 0.8469,
+          "pearson_p": 0.007967,
+          "spearman_rho": 0.7306,
+          "spearman_p": 0.039556,
+          "partial_r_ctrl_fert": 0.804,
+          "partial_p_ctrl_fert": 0.016169
+        },
+        "ov32_parallel_peak": {
+          "n": 8,
+          "pearson_r": 0.9679,
+          "pearson_p": 8e-05,
+          "spearman_rho": 0.9222,
+          "spearman_p": 0.001111,
+          "partial_r_ctrl_fert": 0.973,
+          "partial_p_ctrl_fert": 4.8e-05
+        },
+        "ov32_parallel_mid": {
+          "n": 8,
+          "pearson_r": 0.978,
+          "pearson_p": 2.6e-05,
+          "spearman_rho": 0.9222,
+          "spearman_p": 0.001111,
+          "partial_r_ctrl_fert": 0.9786,
+          "partial_p_ctrl_fert": 2.4e-05
+        },
+        "ov32_nonparallel_peak": {
+          "n": 8,
+          "pearson_r": 0.8847,
+          "pearson_p": 0.003507,
+          "spearman_rho": 0.8743,
+          "spearman_p": 0.004512,
+          "partial_r_ctrl_fert": 0.9494,
+          "partial_p_ctrl_fert": 0.000312
+        },
+        "ov32_nonparallel_mid": {
+          "n": 8,
+          "pearson_r": 0.9202,
+          "pearson_p": 0.001195,
+          "spearman_rho": 0.9222,
+          "spearman_p": 0.001111,
+          "partial_r_ctrl_fert": 0.9607,
+          "partial_p_ctrl_fert": 0.000147
+        }
+      },
+      "step1a_overlap": {
+        "raw_cosine_peak": {
+          "n": 5,
+          "pearson_r": 0.634,
+          "pearson_p": 0.25069,
+          "spearman_rho": 0.9,
+          "spearman_p": 0.037386,
+          "partial_r_ctrl_fert": 0.9658,
+          "partial_p_ctrl_fert": 0.007556
+        },
+        "raw_cosine_mid": {
+          "n": 5,
+          "pearson_r": 0.5962,
+          "pearson_p": 0.288617,
+          "spearman_rho": 0.9,
+          "spearman_p": 0.037386,
+          "partial_r_ctrl_fert": 0.9557,
+          "partial_p_ctrl_fert": 0.01112
+        },
+        "centered_cosine_peak": {
+          "n": 5,
+          "pearson_r": 0.9944,
+          "pearson_p": 0.000506,
+          "spearman_rho": 0.9,
+          "spearman_p": 0.037386,
+          "partial_r_ctrl_fert": 0.9935,
+          "partial_p_ctrl_fert": 0.000629
+        },
+        "linear_cka_peak": {
+          "n": 5,
+          "pearson_r": 0.8373,
+          "pearson_p": 0.07682,
+          "spearman_rho": 0.9,
+          "spearman_p": 0.037386,
+          "partial_r_ctrl_fert": 0.8015,
+          "partial_p_ctrl_fert": 0.102978
+        },
+        "ov32_parallel_peak": {
+          "n": 5,
+          "pearson_r": 0.9807,
+          "pearson_p": 0.003218,
+          "spearman_rho": 0.9,
+          "spearman_p": 0.037386,
+          "partial_r_ctrl_fert": 0.9781,
+          "partial_p_ctrl_fert": 0.003884
+        },
+        "ov32_parallel_mid": {
+          "n": 5,
+          "pearson_r": 0.9833,
+          "pearson_p": 0.002588,
+          "spearman_rho": 0.9,
+          "spearman_p": 0.037386,
+          "partial_r_ctrl_fert": 0.9797,
+          "partial_p_ctrl_fert": 0.003469
+        },
+        "ov32_nonparallel_peak": {
+          "n": 5,
+          "pearson_r": 0.9488,
+          "pearson_p": 0.013795,
+          "spearman_rho": 0.9,
+          "spearman_p": 0.037386,
+          "partial_r_ctrl_fert": 0.9709,
+          "partial_p_ctrl_fert": 0.005919
+        },
+        "ov32_nonparallel_mid": {
+          "n": 5,
+          "pearson_r": 0.9631,
+          "pearson_p": 0.008453,
+          "spearman_rho": 0.9,
+          "spearman_p": 0.037386,
+          "partial_r_ctrl_fert": 0.9783,
+          "partial_p_ctrl_fert": 0.00382
+        }
+      }
+    },
+    "sib200": {
+      "all": {
+        "raw_cosine_peak": {
+          "n": 7,
+          "pearson_r": 0.7479,
+          "pearson_p": 0.053234,
+          "spearman_rho": 0.8929,
+          "spearman_p": 0.006807,
+          "partial_r_ctrl_fert": 0.7901,
+          "partial_p_ctrl_fert": 0.034504
+        },
+        "raw_cosine_mid": {
+          "n": 7,
+          "pearson_r": 0.7164,
+          "pearson_p": 0.070124,
+          "spearman_rho": 0.8929,
+          "spearman_p": 0.006807,
+          "partial_r_ctrl_fert": 0.7309,
+          "partial_p_ctrl_fert": 0.062021
+        },
+        "centered_cosine_peak": {
+          "n": 7,
+          "pearson_r": 0.8646,
+          "pearson_p": 0.012036,
+          "spearman_rho": 0.8214,
+          "spearman_p": 0.023449,
+          "partial_r_ctrl_fert": 0.8315,
+          "partial_p_ctrl_fert": 0.020388
+        },
+        "linear_cka_peak": {
+          "n": 7,
+          "pearson_r": 0.8808,
+          "pearson_p": 0.008832,
+          "spearman_rho": 0.8571,
+          "spearman_p": 0.013697,
+          "partial_r_ctrl_fert": 0.8818,
+          "partial_p_ctrl_fert": 0.008654
+        },
+        "ov32_parallel_peak": {
+          "n": 7,
+          "pearson_r": 0.9139,
+          "pearson_p": 0.003982,
+          "spearman_rho": 0.9286,
+          "spearman_p": 0.002519,
+          "partial_r_ctrl_fert": 0.9074,
+          "partial_p_ctrl_fert": 0.004762
+        },
+        "ov32_parallel_mid": {
+          "n": 7,
+          "pearson_r": 0.9224,
+          "pearson_p": 0.003086,
+          "spearman_rho": 0.8929,
+          "spearman_p": 0.006807,
+          "partial_r_ctrl_fert": 0.9115,
+          "partial_p_ctrl_fert": 0.004269
+        },
+        "ov32_nonparallel_peak": {
+          "n": 7,
+          "pearson_r": 0.8268,
+          "pearson_p": 0.021805,
+          "spearman_rho": 0.8571,
+          "spearman_p": 0.013697,
+          "partial_r_ctrl_fert": 0.8649,
+          "partial_p_ctrl_fert": 0.011974
+        },
+        "ov32_nonparallel_mid": {
+          "n": 7,
+          "pearson_r": 0.8448,
+          "pearson_p": 0.016734,
+          "spearman_rho": 0.8214,
+          "spearman_p": 0.023449,
+          "partial_r_ctrl_fert": 0.8685,
+          "partial_p_ctrl_fert": 0.011204
+        }
+      },
+      "step1a_overlap": {
+        "raw_cosine_peak": {
+          "n": 6,
+          "pearson_r": 0.7497,
+          "pearson_p": 0.086145,
+          "spearman_rho": 0.9429,
+          "spearman_p": 0.004805,
+          "partial_r_ctrl_fert": 0.8017,
+          "partial_p_ctrl_fert": 0.055064
+        },
+        "raw_cosine_mid": {
+          "n": 6,
+          "pearson_r": 0.7193,
+          "pearson_p": 0.107163,
+          "spearman_rho": 0.9429,
+          "spearman_p": 0.004805,
+          "partial_r_ctrl_fert": 0.7544,
+          "partial_p_ctrl_fert": 0.083053
+        },
+        "centered_cosine_peak": {
+          "n": 6,
+          "pearson_r": 0.9074,
+          "pearson_p": 0.012476,
+          "spearman_rho": 0.8286,
+          "spearman_p": 0.041563,
+          "partial_r_ctrl_fert": 0.9033,
+          "partial_p_ctrl_fert": 0.013566
+        },
+        "linear_cka_peak": {
+          "n": 6,
+          "pearson_r": 0.8803,
+          "pearson_p": 0.020641,
+          "spearman_rho": 0.8286,
+          "spearman_p": 0.041563,
+          "partial_r_ctrl_fert": 0.8865,
+          "partial_p_ctrl_fert": 0.018608
+        },
+        "ov32_parallel_peak": {
+          "n": 6,
+          "pearson_r": 0.9254,
+          "pearson_p": 0.00815,
+          "spearman_rho": 0.8857,
+          "spearman_p": 0.018845,
+          "partial_r_ctrl_fert": 0.9328,
+          "partial_p_ctrl_fert": 0.006631
+        },
+        "ov32_parallel_mid": {
+          "n": 6,
+          "pearson_r": 0.9373,
+          "pearson_p": 0.005769,
+          "spearman_rho": 0.8857,
+          "spearman_p": 0.018845,
+          "partial_r_ctrl_fert": 0.9415,
+          "partial_p_ctrl_fert": 0.005028
+        },
+        "ov32_nonparallel_peak": {
+          "n": 6,
+          "pearson_r": 0.8203,
+          "pearson_p": 0.045536,
+          "spearman_rho": 0.7714,
+          "spearman_p": 0.072397,
+          "partial_r_ctrl_fert": 0.863,
+          "partial_p_ctrl_fert": 0.026849
+        },
+        "ov32_nonparallel_mid": {
+          "n": 6,
+          "pearson_r": 0.8437,
+          "pearson_p": 0.034749,
+          "spearman_rho": 0.7714,
+          "spearman_p": 0.072397,
+          "partial_r_ctrl_fert": 0.8765,
+          "partial_p_ctrl_fert": 0.021948
+        }
+      }
+    }
+  },
+  "parallel_vs_nonparallel_o32": {
+    "n_langs": 19,
+    "peak_pearson_r": 0.95836,
+    "peak_spearman_rho": 0.90526,
+    "mean_core_iou": 0.676,
+    "mean_peak_block_abs_diff": 0.895
+  }
+}

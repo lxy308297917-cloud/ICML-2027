@@ -156,6 +156,9 @@ def run_stage(arm_name: str, ckpt_path: str, kind: str, lora_r: int, task: str, 
     (out_dir / "PLAN.json").write_text(json.dumps(plan_meta, indent=2, ensure_ascii=False))
 
     t0 = time.monotonic()
+    if task == "humaneval":
+        import shutil
+        shutil.rmtree(out_dir / "generation", ignore_errors=True)
     env = build_env(gpu_uuid, task, out_dir)
     print(f"[eval] >>> Running {arm_name} / {task} on {gpu_uuid} ...", flush=True)
     with (out_dir / "run.log").open("w", encoding="utf-8") as log_f:

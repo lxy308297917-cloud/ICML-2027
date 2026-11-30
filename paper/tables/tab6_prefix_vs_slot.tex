@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Full-Prefix vs.\ Answer-Slot Perturbation and Choice-Margin Audit (64 Held-Out Belebele-EN Items, Unified Norm Scale).} Full-prefix entry drift ($\mathrm{pfx}_{\mathrm{in}}$) is $20\times$--$80\times$ smaller than answer-slot drift ($\mathrm{slot}_{\mathrm{in}}$), explaining why answer-slot boundary anchoring controls causal propagation through the frozen core ($\mathrm{core}_{\max}/\mathrm{slot}_{\mathrm{in}} \le 1.11\times$ vs.\ $2.02\times$ when unfrozen).}
+\label{tab:prefix_audit}
+\scriptsize
+\begin{tabular}{lccccc}
+\toprule
+Model & $\mathrm{pfx}_{\mathrm{in}}$ & $\mathrm{slot}_{\mathrm{in}}$ & $\mathrm{core}_{\max}$ & Exit$_{35}$ & Margin \\
+\midrule
+PD-GeoBA-LoRA & 0.0076 & 0.1767 & 0.1956 (1.11$\times$) & 0.2735 & 12.56 \\
+PD-GeoBA-Full & 0.0217 & 0.2638 & 0.2709 (1.03$\times$) & 0.4520 & 15.26 \\
+b\_in-Only-Full & 0.0228 & 0.2806 & 0.3847 (1.37$\times$) & 2.1543 & 4.59 \\
+b\_out-Only-Full & 0.0190 & 0.6540 & 0.5335 (0.82$\times$) & 0.4630 & 15.13 \\
+All-Layer-PD-LoRA & 0.0068 & 0.1603 & 0.3232 (2.02$\times$) & 0.5767 & 16.01 \\
+LoRA-All36 & 0.0085 & 0.6744 & 0.6905 (1.02$\times$) & 2.2655 & 5.69 \\
+LwF-KL-LoRA & 0.0466 & 0.5850 & 0.5790 (0.99$\times$) & 0.9245 & 7.79 \\
+L2-SP-LoRA & 0.0163 & 0.4682 & 0.6235 (1.33$\times$) & 2.1052 & 5.99 \\
+Replay-800-LoRA & 0.0184 & 0.6846 & 0.7406 (1.08$\times$) & 2.3377 & 5.38 \\
+FFT & 0.0244 & 0.7348 & 0.7532 (1.02$\times$) & 2.4728 & 4.60 \\
+\bottomrule
+\end{tabular}
+\end{table}

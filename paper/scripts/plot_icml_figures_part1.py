@@ -164,28 +164,29 @@ def make_fig2_theorem1_verification():
     }
     sub = [r for r in ordered if r["stem"] in keep_stems]
     y = np.arange(len(sub))
-    vals = [r["core_to_entry_ratio_max"] for r in sub]
+    # UNIT-CONSISTENT NORM AMPLIFICATION RATIO: sqrt(d_core / d_in), directly comparable to norm L_C = 1.80x!
+    vals = [math.sqrt(r["core_to_entry_ratio_max"]) for r in sub]
     cols = [C_TEAL if r["core_frozen"] else C_VERM for r in sub]
     bars = ax1.barh(y, vals, color=cols, alpha=0.88, height=0.68, edgecolor="white")
-    ax1.axvline(emp_L, color=C_BLUE, linestyle="--", linewidth=1.8, label=f"Measured Frozen Core Bound L_C = {emp_L:.2f}x")
+    ax1.axvline(emp_L, color=C_BLUE, linestyle="--", linewidth=1.8)
     ax1.axvspan(0, emp_L, color=C_TEAL, alpha=0.07)
     for yi, v in zip(y, vals):
-        ax1.text(v + 0.12, yi, f"{v:.2f}x", va="center", ha="left", fontsize=7.8, fontweight="bold", color=C_DARK)
+        ax1.text(v + 0.04, yi, f"{v:.2f}x", va="center", ha="left", fontsize=7.8, fontweight="bold", color=C_DARK)
 
     ax1.set_yticks(y)
     ax1.set_yticklabels([short_names.get(r["label"], r["label"]) for r in sub], fontsize=8.0)
     ax1.invert_yaxis()
-    ax1.set_xlabel(r"Core-to-Entry Drift Amplification Ratio $\max_{\ell \in \mathcal{C}} d_\ell / d_{b_{\mathrm{in}}}$")
-    ax1.set_title("(A) Theorem 1 Audit: 100% Frozen/Unfrozen Split")
-    ax1.set_xlim(0, 9.9)
+    ax1.set_xlabel(r"Norm-Scale Core Amplification $\sqrt{\max_{\ell \in \mathcal{C}} d_\ell / d_{b_{\mathrm{in}}}}$")
+    ax1.set_title("(A) Norm-Scale Core Amplification (Frozen vs Unfrozen)")
+    ax1.set_xlim(0, 3.45)
     # Custom legend patches in wide-open upper-right space!
     from matplotlib.patches import Patch
     handles = [
-        Patch(facecolor=C_TEAL, label=r"Frozen Core ($\Delta\theta_{\mathcal{C}}=0$): 10/10 satisfy bound"),
-        Patch(facecolor=C_VERM, label=r"Unfrozen Core ($\Delta\theta_{\mathcal{C}}\neq 0$): 7/7 violate bound"),
-        plt.Line2D([0], [0], color=C_BLUE, linestyle="--", lw=1.8, label=f"Measured Core Bound $L_{{\\mathcal{{C}}}}={emp_L:.2f}\\times$"),
+        Patch(facecolor=C_TEAL, label=r"Frozen Core ($\Delta\theta_{\mathcal{C}}=0$): $0.99\times$--$1.18\times$"),
+        Patch(facecolor=C_VERM, label=r"Unfrozen Core ($\Delta\theta_{\mathcal{C}}\neq 0$): $1.64\times$--$2.95\times$"),
+        plt.Line2D([0], [0], color=C_BLUE, linestyle="--", lw=1.8, label=f"Emp. Perturbation Mean Gain $L_{{\\mathcal{{C}}}}^{{\\mathrm{{emp}}}}={emp_L:.2f}\\times$"),
     ]
-    ax1.legend(handles=handles, loc="upper right", fontsize=7.5, frameon=True, framealpha=0.96)
+    ax1.legend(handles=handles, loc="upper right", fontsize=7.3, frameon=True, framealpha=0.96)
 
     # Panel B: Full-Rank Dual-Boundary Causal Dissociation (b_in vs b_out)
     cats = ["Arm2A\n(No Anchor)", "b_in Only\n(B13, no B35)", "b_out Only\n(B35, no B13)", "PD-GeoBA-Full\n(Dual, 2-seed)"]
