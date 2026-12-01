@@ -115,7 +115,7 @@ def main():
         ("cka_base_peak", "(A3) Linear CKA", "Linear CKA Peak (Parallel)", "#eff6ff", "#2563eb"),
         ("ov32_base_peak", "(A4) $O_{32}$ (Ours)", "Top-32 Subspace Overlap $O_{32}$ (Ours)", "#ecfdf5", "#0f766e"),
     ]
-    ys = np.array([r["sw3"] for r in rows])
+    ys = np.array([r["sw4"] for r in rows])
     key_labels = {"Base", "Late4", "Edge-6L", "PD-GeoBA-LoRA", "FFT", "PD-GeoBA-Full"}
 
     for idx, (mk, title, xlabel, box_fc, line_c) in enumerate(top_specs):
@@ -124,22 +124,22 @@ def main():
         for r in rows:
             col, mk_shape, _ = GROUP_STYLE[r["group"]]
             sz = 150 if r["group"] == "ours" else 62
-            ax.scatter(r[mk], r["sw3"], s=sz, c=col, marker=mk_shape, edgecolors="white", linewidth=0.7, zorder=4 if r["group"] == "ours" else 3)
+            ax.scatter(r[mk], r["sw4"], s=sz, c=col, marker=mk_shape, edgecolors="white", linewidth=0.7, zorder=4 if r["group"] == "ours" else 3)
 
         for r in rows:
             if r["name"] not in key_labels:
                 continue
             if idx == 0:
-                offs = {"Base": (-28, -11), "Late4": (-30, 5), "Edge-6L": (-14, -12), "PD-GeoBA-LoRA": (-72, -13), "FFT": (-24, -12), "PD-GeoBA-Full": (-36, 9)}
+                offs = {"Base": (-28, 5), "Late4": (-30, -11), "Edge-6L": (-14, -12), "PD-GeoBA-LoRA": (-72, -13), "FFT": (-24, -12), "PD-GeoBA-Full": (-10, 8)}
             elif idx == 1:
-                offs = {"Base": (6, -10), "Late4": (6, 4), "Edge-6L": (-28, -12), "PD-GeoBA-LoRA": (-65, -13), "FFT": (5, -10), "PD-GeoBA-Full": (-22, 9)}
+                offs = {"Base": (6, 4), "Late4": (6, -10), "Edge-6L": (-28, -12), "PD-GeoBA-LoRA": (-65, -13), "FFT": (5, -10), "PD-GeoBA-Full": (6, -10)}
             elif idx == 2:
-                offs = {"Base": (6, -10), "Late4": (6, 4), "Edge-6L": (6, -10), "PD-GeoBA-LoRA": (-62, -13), "FFT": (-18, -12), "PD-GeoBA-Full": (-28, 9)}
+                offs = {"Base": (6, 4), "Late4": (6, -10), "Edge-6L": (6, -10), "PD-GeoBA-LoRA": (-62, -13), "FFT": (-18, -12), "PD-GeoBA-Full": (-22, 8)}
             else:
-                offs = {"Base": (6, -10), "Late4": (6, 4), "Edge-6L": (6, -11), "PD-GeoBA-LoRA": (7, -14), "FFT": (-24, -12), "PD-GeoBA-Full": (-44, 9)}
+                offs = {"Base": (6, 4), "Late4": (6, -10), "Edge-6L": (6, -11), "PD-GeoBA-LoRA": (7, -14), "FFT": (-24, -12), "PD-GeoBA-Full": (-34, 8)}
             dx, dy = offs[r["name"]]
             ax.annotate(
-                r["name"], (r[mk], r["sw3"]), xytext=(dx, dy), textcoords="offset points",
+                r["name"], (r[mk], r["sw4"]), xytext=(dx, dy), textcoords="offset points",
                 fontsize=7.3, fontweight="bold" if r["group"] == "ours" else "normal",
                 color="#065f46" if r["group"] == "ours" else "#1e293b",
             )
@@ -150,15 +150,15 @@ def main():
 
         pr, _ = stats.pearsonr(xs, ys)
         sr, _ = stats.spearmanr(xs, ys)
-        pr_sw4, _ = stats.pearsonr(xs, [r["sw4"] for r in rows])
+        pr_sw3, _ = stats.pearsonr(xs, [r["sw3"] for r in rows])
         pr_bel, _ = stats.pearsonr(xs, [r["bel"] for r in rows])
         pr_gml, _ = stats.pearsonr(xs, [r["gml"] for r in rows])
         ax.text(
             0.03, 0.96,
             f"17 Post-SFT Models:\n"
-            f"SW3: r={pr:+.3f} (ρ={sr:+.3f})\n"
+            f"SW4 (All 4): r={pr:+.3f} (ρ={sr:+.3f})\n"
             f"Bel: {pr_bel:+.3f} | GML: {pr_gml:+.3f}\n"
-            f"SW4: r={pr_sw4:+.3f}",
+            f"SW3 (-SIB): r={pr_sw3:+.3f}",
             transform=ax.transAxes, va="top", ha="left", fontsize=7.8,
             fontweight="bold" if idx == 3 else "normal",
             bbox=dict(boxstyle="round,pad=0.28", fc=box_fc, ec="#cbd5e1", lw=0.85),
@@ -166,7 +166,7 @@ def main():
         ax.set_title(title, fontsize=10.4, fontweight="bold", pad=7)
         ax.set_xlabel(xlabel, fontsize=8.8)
         if idx == 0:
-            ax.set_ylabel("Formal SW3$_{-\\mathrm{SIB}}$ Index (Base=100)", fontsize=9.3)
+            ax.set_ylabel("Formal SW4 Index (All 4 Benchmarks, Base=100)", fontsize=9.1)
         ax.margins(x=0.12, y=0.14)
         ax.grid(True, linestyle=":", alpha=0.45)
         ax.spines["top"].set_visible(False)

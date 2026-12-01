@@ -28,7 +28,7 @@ import numpy as np
 from scipy import stats
 
 OUT_DIR = Path("/data0/users/lixiaoyang/multilingual-cl-icml27/reports/step6b_multibench_correlation")
-RES_PATH = OUT_DIR / "results.json"
+RES_PATH = Path("/data0/users/lixiaoyang/multilingual-cl-icml27/results/step6b_multibench_correlation_unclipped.json")
 
 TIER_COLORS = {
     "high_latin": "#1d4ed8",
@@ -240,34 +240,31 @@ def plot_combined_summary(data: dict):
         comp_stats[mk] = (pr, pp, sr, sp, par_r, par_p)
         print(f"  {mk:22s} | r={pr:.4f} (p={pp:.2e}) | rho={sr:.4f} | partial_r(ctrl fert)={par_r:.4f} (p={par_p:.2e})")
 
-    # Build Figure: 2x3 Grid (Top: 3 pooled scatter panels; Bottom: 3 summary panels ->
-    #   Bottom-Left: Per-lang Composite vs RawCos/CKA/O32? Better: 2x3 where Top = Pooled 48 pairs for Raw/CKA/O32,
-    #   Bottom-Left = Per-Language Composite (19 langs) vs O_32, Bottom-Mid+Right = 4-Bench Macro Bar Chart!)
+    # Build Figure: Top row = 3 directly comparable 19-language benchmark-averaged composite panels
+    # (Raw Cosine vs Linear CKA vs O_32 Parallel); Bottom-Left = O_32 Non-Parallel (19 langs, 0 pairs);
+    # Bottom-Right = 4-Benchmark Macro-Average Bar Chart across all 3 correlation metrics.
     fig = plt.figure(figsize=(16.8, 9.6), dpi=240)
     gs = fig.add_gridspec(2, 6, height_ratios=[1.05, 1.0], hspace=0.34, wspace=0.55)
 
     top_specs = [
-        ("raw_cosine_peak", "(A1) All 4 Benchmarks Pooled (N=48): Raw Cosine", "Raw Cosine Peak (LinguaMap)", "#fff7ed", "#64748b"),
-        ("linear_cka_peak", "(A2) All 4 Benchmarks Pooled (N=48): Linear CKA", "Unbiased Linear CKA (Parallel)", "#eff6ff", "#2563eb"),
-        ("ov32_parallel_peak", "(A3) All 4 Benchmarks Pooled (N=48): $O_{32}$ (Ours)", "De-Meaned Top-32 Overlap $O_{32}$ (Ours)", "#ecfdf5", "#0f766e"),
+        ("raw_cosine_peak", "(A1) 4-Bench Avg (19 Langs): Raw Cosine", "Raw Cosine Peak (LinguaMap)", "#fff7ed", "#64748b"),
+        ("linear_cka_peak", "(A2) 4-Bench Avg (19 Langs): Linear CKA", "Unbiased Linear CKA (Parallel)", "#eff6ff", "#2563eb"),
+        ("ov32_parallel_peak", "(A3) 4-Bench Avg (19 Langs): $O_{32}$ (Ours)", "De-Meaned Top-32 Overlap $O_{32}$ (Ours)", "#ecfdf5", "#0f766e"),
     ]
     for idx, (mk, title, xlabel, box_fc, line_c) in enumerate(top_specs):
         ax = fig.add_subplot(gs[0, idx * 2 : idx * 2 + 2])
-        for bkey, (marker, _) in bench_markers.items():
-            sub = [p for p in pooled if p["bench"] == bkey]
-            xs = [p[mk] for p in sub]
-            ys = [p["rel_acc"] for p in sub]
-            cs = [TIER_COLORS[p["tier"]] for p in sub]
-            ax.scatter(xs, ys, s=48, c=cs, marker=marker, edgecolors="white", linewidth=0.55, alpha=0.92, zorder=3)
-        x_all = np.array([p[mk] for p in pooled])
-        slope, intercept = np.polyfit(x_all, y_pool, 1)
-        xl = np.linspace(x_all.min(), x_all.max(), 60)
+        xs = np.array([geo[l][mk] for l in all_langs])
+        for x, y, l in zip(xs, y_comp, all_langs):
+            ax.scatter(x, y, s=62, color=TIER_COLORS[geo[l]["tier"]], edgecolors="white", linewidth=0.65, alpha=0.95, zorder=3)
+        smart_annotate(ax, xs, y_comp, all_langs)
+        slope, intercept = np.polyfit(xs, y_comp, 1)
+        xl = np.linspace(xs.min(), xs.max(), 60)
         ax.plot(xl, slope * xl + intercept, "--", color=line_c, lw=1.8, zorder=2)
 
-        pr, _, sr, _, par_r, _ = pooled_stats[mk]
+        pr, _, sr, _, par_r, _ = comp_stats[mk]
         ax.text(
             0.035, 0.95,
-            f"Pooled (N=48):\nr = {pr:.3f},  ρ = {sr:.3f}\npartial r (ctrl Fert) = {par_r:.3f}",
+            f"19-Lang 4-Bench Avg:\nr = {pr:.3f},  ρ = {sr:.3f}\npartial r (ctrl Fert) = {par_r:.3f}",
             transform=ax.transAxes, va="top", ha="left", fontsize=8.8,
             fontweight="bold" if idx == 2 else "normal",
             bbox=dict(boxstyle="round,pad=0.3", fc=box_fc, ec="#cbd5e1", lw=0.9),
@@ -275,38 +272,40 @@ def plot_combined_summary(data: dict):
         ax.set_title(title, fontsize=10.4, fontweight="bold", pad=7)
         ax.set_xlabel(xlabel, fontsize=9.2)
         if idx == 0:
-            ax.set_ylabel("Relative Accuracy (% of EN Base)", fontsize=9.4)
-        ax.set_ylim(20, 108)
+            ax.set_ylabel("Mean Relative Capability (% of EN)", fontsize=9.4)
+        ax.set_ylim(25, 112)
+        ax.margins(x=0.10)
         ax.grid(True, linestyle=":", alpha=0.45)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-    # Bottom-Left (cols 0..2): Per-Language Composite Capability (19 langs) vs O_32
+    # Bottom-Left (cols 0..2): O_32 Non-Parallel (Zero Translation Overlap, 19 Langs) on exact same Y-axis
     ax_b1 = fig.add_subplot(gs[1, 0:3])
-    xs_c = np.array([geo[l]["ov32_parallel_peak"] for l in all_langs])
+    xs_c = np.array([geo[l]["ov32_nonparallel_peak"] for l in all_langs])
     for x, y, l in zip(xs_c, y_comp, all_langs):
         ax_b1.scatter(x, y, s=68, color=TIER_COLORS[geo[l]["tier"]], edgecolors="white", linewidth=0.7, zorder=3)
     smart_annotate(ax_b1, xs_c, y_comp, all_langs)
     slope, intercept = np.polyfit(xs_c, y_comp, 1)
     xl = np.linspace(xs_c.min(), xs_c.max(), 60)
-    ax_b1.plot(xl, slope * xl + intercept, "--", color="#0f766e", lw=2.0, zorder=2)
+    ax_b1.plot(xl, slope * xl + intercept, "--", color="#14b8a6", lw=2.0, zorder=2)
 
+    pr_np, _, sr_np, _, par_np, _ = comp_stats["ov32_nonparallel_peak"]
     pr_o, _, sr_o, _, par_o, _ = comp_stats["ov32_parallel_peak"]
-    pr_r, _, sr_r, _, par_r, _ = comp_stats["raw_cosine_peak"]
-    pr_k, _, sr_k, _, par_k, _ = comp_stats["linear_cka_peak"]
+    pr_c, _, sr_c, _, par_c, _ = comp_stats["centered_cosine_peak"]
     ax_b1.text(
         0.025, 0.96,
-        f"Per-Language Composite (19 langs, mean % of EN):\n"
-        f"• $O_{{32}}$ (Ours):    r = {pr_o:.3f},  ρ = {sr_o:.3f},  partial r = {par_o:.3f}\n"
-        f"• Linear CKA:   r = {pr_k:.3f},  ρ = {sr_k:.3f},  partial r = {par_k:.3f}\n"
-        f"• Raw Cosine:  r = {pr_r:.3f},  ρ = {sr_r:.3f},  partial r = {par_r:.3f}",
-        transform=ax_b1.transAxes, va="top", ha="left", fontsize=8.4,
+        f"19-Lang 4-Bench Avg (Zero Parallel Sentences!):\n"
+        f"• $O_{{32}}$ Non-Par (0 pairs): r = {pr_np:.3f},  ρ = {sr_np:.3f},  partial r = {par_np:.3f}\n"
+        f"• $O_{{32}}$ Parallel:              r = {pr_o:.3f},  ρ = {sr_o:.3f},  partial r = {par_o:.3f}\n"
+        f"• Centered Cosine:          r = {pr_c:.3f},  ρ = {sr_c:.3f},  partial r = {par_c:.3f}",
+        transform=ax_b1.transAxes, va="top", ha="left", fontsize=8.3,
         bbox=dict(boxstyle="round,pad=0.35", fc="#ecfdf5", ec="#94a3b8", lw=0.9),
     )
-    ax_b1.set_title("(B) Unified Per-Language Composite Score (19 Languages, 11 Scripts)", fontsize=10.8, fontweight="bold", pad=8)
-    ax_b1.set_xlabel("De-Meaned Top-32 Principal Subspace Overlap $O_{32}$ (Ours)", fontsize=9.4)
+    ax_b1.set_title("(B) Zero-Overlap Non-Parallel $O_{32}$ (19 Languages, 11 Scripts)", fontsize=10.8, fontweight="bold", pad=8)
+    ax_b1.set_xlabel("Non-Parallel Top-32 Subspace Overlap $O_{32}$ (EN[0:128] vs TGT[128:256])", fontsize=9.3)
     ax_b1.set_ylabel("Mean Relative Capability (% of EN)", fontsize=9.4)
-    ax_b1.set_ylim(25, 110)
+    ax_b1.set_ylim(25, 112)
+    ax_b1.margins(x=0.08)
     ax_b1.grid(True, linestyle=":", alpha=0.45)
     ax_b1.spines["top"].set_visible(False)
     ax_b1.spines["right"].set_visible(False)
@@ -353,18 +352,14 @@ def plot_combined_summary(data: dict):
     ax_b2.spines["top"].set_visible(False)
     ax_b2.spines["right"].set_visible(False)
 
-    # Combined top legend for marker shapes (benchmarks) + colors (resource tiers)
-    marker_handles = [
-        Line2D([0], [0], marker=mk, color="w", label=lbl, markerfacecolor="#475569", markersize=7.2)
-        for mk, lbl in bench_markers.values()
-    ]
+    # Clean top legend for resource tiers (all scatter panels show 19 labeled languages)
     color_handles = [
-        Line2D([0], [0], marker="o", color="w", label=TIER_LABELS[k], markerfacecolor=TIER_COLORS[k], markersize=7.0)
+        Line2D([0], [0], marker="o", color="w", label=TIER_LABELS[k], markerfacecolor=TIER_COLORS[k], markersize=7.5)
         for k in TIER_COLORS
     ]
     fig.legend(
-        handles=marker_handles + color_handles, loc="upper center", ncol=6, frameon=True,
-        facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=8.4, bbox_to_anchor=(0.5, 1.02)
+        handles=color_handles, loc="upper center", ncol=7, frameon=True,
+        facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=8.6, bbox_to_anchor=(0.5, 1.01)
     )
     fig.savefig(OUT_DIR / "fig_multibench_combined_summary.png", dpi=260, bbox_inches="tight")
     fig.savefig(OUT_DIR / "fig_multibench_combined_summary.pdf", bbox_inches="tight")
