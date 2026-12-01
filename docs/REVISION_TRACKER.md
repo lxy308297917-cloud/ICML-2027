@@ -45,3 +45,23 @@
 - [ ] **P2-2 · 同步 `paper/tables/build_unified_icml_tables.py`（写入 `Spread/HFT/SSU` 与 Panel A/B 结构）并检查 `references.bib` & `\ref{}` 交叉引用**（纯 CPU）
 - [ ] **P2-3 · 高压跨脚本语言（`BN 8k` 或 `AR 8k` Full-Rank）双边界消融**（GPU ~1.5–2h，可选，checkpoint 写 `/data1`）
 - [ ] **P2-4 · `/data0` 磁盘余量预警清理**（`/data0` 当前剩余 `137 GiB / 10%`，低于 `200 GiB / 15%` 警戒线；`/data1` 剩余 `2.8 TiB`）
+
+
+---
+
+## 2026-12-01 01:35–08:00 Overnight Autonomous Sprint Closure (100% Complete)
+
+All overnight P1 audits, fourth-family 8B controlled suites, motivation experiments, and paper/PPTX refreshes completed cleanly on 100% empty GPUs (≤ 4 GPUs, all checkpoints on `/data1`):
+
+- **5-Model × 4-Family × 19-Language × 4-Benchmark Audit (240 Locked Evaluations, Unclipped `max_len=1536`)**:
+  - `Qwen2.5-1.5B-Instruct`, `Qwen3-4B` (`Step 7C` unclipped Belebele `r=0.9771 / partial 0.9821`), `Qwen3-8B` (Belebele nonpar `0.9886`, G-MMLU `ρ=1.000`), `Mistral-7B-v0.1` (`3/3` above-chance sweep), and `Meta Llama-3.1-8B-Instruct` (`4/4` sweep) → **$O_{32}$ achieves 19/19 clean sweep**; parallel vs. non-parallel `r ∈ [0.958, 0.978]`. New figure: `paper/figures/fig_5model_multibench_summary.{pdf,png}`.
+- **First-Principles Motivation Experiment M2 (3 Models, 2 Families)**:
+  - Zero-training forward-pass $O_{32}(\ell)$ directly predicts second-order SW–EN empirical Fisher Bhattacharyya overlap (`Qwen3-4B r=+0.662`, `Qwen3-8B r=+0.491`, `Llama-3.1-8B-Instruct r=+0.804`; core EN Fisher trace `3.1×–6.8×` late layers). New figure: `paper/figures/fig_m2_fisher_interference.{pdf,png}`.
+- **Complete 8B Cross-Family Controlled Suites (14/14 Arms Locked + Both 8B Mechanistic Audits)**:
+  - **`Qwen3-8B` (`120M` matched, `B13–23`)**: `LoRA-All36 r=44 (SW4 48.48 / EN3 77.50)` → `Geo-NoAnchor (49.73 / 78.99)` → **`PD-GeoBA-LoRA (53.79 / 84.15, +6.65 pp over matched, +3.49 pp over 2×-VRAM LwF-KL 80.66)`**. Post-SFT $O_{32}$ jumps `+17.5%` (`0.359 → 0.422`) while RawCos and CKA both move backwards.
+  - **`Meta Llama-3.1-8B-Instruct` (4th Family, `121M` matched, `B9–17`, zero tuning)**: `LoRA-All32 r=46 (SW4 51.33 / EN3 69.60)` → `Geo-NoAnchor (53.62 / 72.38)` → **`PD-GeoBA-LoRA (53.01 / 75.02, TyDi 59.54, +5.42 pp over matched, +10.42 pp over LwF-KL 64.60, zero EN degradation)`**. Prop. 1 replicated with **100% zero-overlap separation** (`L_C^emp=1.14×`, frozen `0.92–0.99×` vs. unfrozen `1.15–1.30×`), `4.5×` lower post-RMSNorm exit drift (`0.142 vs. 0.638`). New figure: `paper/figures/fig_8b_llama_qwen_comparison.{pdf,png}`.
+- **Step 7A / 7B / 7C / Lane 3 Audits 100% Closed**:
+  - `Step 7A`: Quantified `379×` BOS attention sink (`16,735.8 vs. 44.16`) & proved `RMSNorm L_norm < 1.0` (`0.335×–0.984×`) across all 10 Qwen3-4B models.
+  - `Step 7B`: Established honest Post-SFT $O_{32}$ regime boundary on AR (8 models) & BN (6 models).
+  - `Lane 3`: Completed **`MoFO-OuterRollback`** (`Bel(900) 57.56 → 46.11 [-11.45 pp], EN3 70.54 → 70.60 [+0.06 pp]` vs. `MoFO-MidRollback +8.89 pp`) and filled `AR Base/FFT SIB_norm` (`66.18 / 29.41`).
+- **Deliverables Synced**: Updated `docs/icml27_full_manuscript_draft.{md,html}`, `paper/main.tex`, `paper/main_zh.tex`, `paper/tables/tab2_crosslang_triad.tex`, `docs/group_meeting_4slides.pptx`, and Overleaf zips.

@@ -1,0 +1,68 @@
+{
+  "reading:belebele_swh_Latn_study": {
+    "name": "belebele_swh_Latn_study",
+    "alias": "belebele_swh_Latn_study",
+    "sample_len": 900,
+    "acc,none": 0.55,
+    "acc_stderr,none": 0.016592344482904628,
+    "acc_norm,none": 0.55,
+    "acc_norm_stderr,none": 0.016592344482904628
+  },
+  "core:sft_v1_gsm8k": {
+    "name": "sft_v1_gsm8k",
+    "alias": "sft_v1_gsm8k",
+    "sample_len": 1319,
+    "exact_match,strict-match": 0.7983320697498104,
+    "exact_match_stderr,strict-match": 0.011052295889544383,
+    "exact_match,flexible-extract": 0.8324488248673237,
+    "exact_match_stderr,flexible-extract": 0.010287143693711231
+  },
+  "core:sft_v1_ifeval": {
+    "name": "sft_v1_ifeval",
+    "alias": "sft_v1_ifeval",
+    "sample_len": 541,
+    "prompt_level_strict_acc,none": 0.7597042513863216,
+    "prompt_level_strict_acc_stderr,none": 0.018386473581487067,
+    "inst_level_strict_acc,none": 0.8321342925659473,
+    "inst_level_strict_acc_stderr,none": "N/A",
+    "prompt_level_loose_acc,none": 0.7966728280961183,
+    "prompt_level_loose_acc_stderr,none": 0.017319718641834698,
+    "inst_level_loose_acc,none": 0.8597122302158273,
+    "inst_level_loose_acc_stderr,none": "N/A"
+  },
+  "xnli:s3fs_xnli_sw": {
+    "name": "s3fs_xnli_sw",
+    "alias": "s3fs_xnli_sw",
+    "sample_len": 5010,
+    "acc,none": 0.42574850299401196,
+    "acc_stderr,none": 0.0069863786015171726
+  },
+  "sib:s3fs_sib_sw": {
+    "name": "s3fs_sib_sw",
+    "alias": "s3fs_sib_sw",
+    "sample_len": 204,
+    "acc,none": 0.5147058823529411,
+    "acc_stderr,none": 0.03507793834791323,
+    "acc_norm,none": 0.5490196078431373,
+    "acc_norm_stderr,none": 0.034924061041636124
+  },
+  "tydiqa:transfer_goldp_sw": {
+    "name": "transfer_goldp_sw",
+    "alias": "transfer_goldp_sw",
+    "sample_len": 499,
+    "exact_match,none": 0.38877755511022044,
+    "exact_match_stderr,none": 0.021844171001262767,
+    "f1,none": 0.5954418043344777,
+    "f1_stderr,none": 0.016975477309763547
+  },
+  "humaneval": {
+    "status": "REAL_CODE_EXECUTION_COMPLETE_PENDING_PAIR_AUDIT",
+    "dataset": "humaneval",
+    "samples": 164,
+    "base_pass_at_1": 73.17073170731707,
+    "plus_pass_at_1": 65.85365853658537,
+    "source_data_sha256": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f",
+    "generation_predictions_sha256": "a43686f4ffe3c02f32c16b9baaa2499a15b9335ef7e4a57098394e038d30c457",
+    "protocol": "EvalPlus0.3.1 with existing disclosed find_zero-success bookkeeping fix; official sanitize;2 isolated CPU workers;4GiB per process;120s outer limit; all canonical tasks pass first. No code repair/resampling."
+  }
+}

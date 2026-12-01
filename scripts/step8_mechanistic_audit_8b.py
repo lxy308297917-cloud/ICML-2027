@@ -390,6 +390,7 @@ def main():
             print(f"[Audit8B] Skip missing {name}: {ckpt_path}", flush=True)
             continue
         print(f"[Audit8B] Auditing {name} ({kind}, frozen={frozen}) ...", flush=True)
+        bm = None
         if kind == "lora":
             bm = AutoModelForCausalLM.from_pretrained(
                 args.base_model, dtype=torch.bfloat16, attn_implementation="sdpa", local_files_only=True
@@ -449,8 +450,10 @@ def main():
         })
 
         del m
-        torch.cuda.empty_cache()
+        if bm is not None:
+            del bm
         gc.collect()
+        torch.cuda.empty_cache()
 
     out = {
         "model_name": args.model_name,
