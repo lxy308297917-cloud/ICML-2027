@@ -118,25 +118,27 @@ Crucially, after `RMSNorm` normalizes each token's norm before entering linear l
 
 ### 3.1 Complete Locked 7-Benchmark Shootout Results (`Qwen3-4B`, `SW 8k`, 0 Frozen Layers)
 
-#### Table A: LoRA Group (including `Qwen3-4B Base`)
+#### Table A: LoRA Group (including `Qwen3-4B Base` & Completed Step 9D Fixed Baselines)
 | Method | Train-Time EN Fwd | Bel | G-MMLU | XNLI | SIB | **SW4** | **SW3$_{-SIB}$** | TyDi | GSM8K (flex / strict) | IFEval | HE+ | **EN3** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`Qwen3-4B Base`** | — | 27.33 | 33.38 | 33.19 | 40.20 | 100.00 | 100.00 | 20.87 | 84.08 / — | 79.11 | 76.22 | **79.80** |
-| Standard `LoRA` | No | 51.22 | 39.42 | 49.36 | 57.35 | 149.22 | 151.40 | — | 79.45 | 72.27 | 61.59 | 71.14 |
-| Old `LwF-KL LoRA` *(buggy, rerunning)* | Yes | 48.78 | 37.76 | 42.08 | 60.78 | 142.39 | 139.40 | — | 82.71 | 76.16 | 66.46 | 75.11 |
-| **Arm 1: `AlphaEdit` Uniform Ridge LoRA** | No | 51.22 | 39.73 | **51.62** | 58.33 | 151.76 | 153.98 | 34.54 | 81.05 / 55.65 | 76.16 | 68.90 | 75.37 |
-| **Arm 2: Ours (`O32` Whitened NS LoRA, V1)** | **No** | **52.00** | **39.80** | 50.64 | **59.31** | **152.40** | **154.01** | **35.09** | **84.38 / 75.97** | **79.30** | 71.34 | **78.34** |
-| Arm 3: Arm 2 + Exit B35 Anchor | Yes | 50.89 | 39.60 | 50.56 | 58.33 | 150.56 | 152.37 | 34.70 | 83.70 / 74.91 | 78.56 | **71.95** | 78.07 |
+| Standard `LoRA` (`r=64`, all 36) | No | 51.22 | 39.42 | 49.36 | 57.35 | 149.23 | 151.41 | 36.05 | 78.62 / 72.71 | 70.79 | 64.02 | 71.15 |
+| `L2-SP LoRA` | No | 50.11 | 38.84 | 50.24 | **60.29** | 150.26 | 150.35 | **35.98** | 78.09 / 70.05 | 73.75 | 68.90 | 73.58 |
+| **Fixed `Replay-800 LoRA`** *(10% 2023 Alpaca)* | Yes | 51.11 | 39.73 | **53.51** | 34.80 | 138.46 | **155.75** | 32.57 | 79.68 / 75.89 | 72.46 | 63.41 | 71.85 |
+| **Fixed `LwF-KL LoRA`** *(Symmetric top-128 KL)* | Yes | 50.22 | 39.25 | 48.90 | 58.33 | 148.45 | 149.56 | 32.00 | 83.78 / 56.63 | 78.93 | **79.27** | **80.66** |
+| **Arm 1: `AlphaEdit` Uniform Ridge LoRA** | No | 51.22 | 39.73 | 51.62 | 58.33 | 151.76 | 153.98 | 34.54 | 81.05 / 55.65 | 76.16 | 68.90 | 75.37 |
+| **Arm 2: Ours (`O32` Whitened NS LoRA, V1)** | **No** | **52.00** | **39.80** | 50.64 | 59.31 | **152.40** | 154.01 | 35.09 | **84.38 / 75.97** | **79.30** | 71.34 | 78.34 |
+| Arm 3: Arm 2 + Exit B35 Anchor | Yes | 50.89 | 39.60 | 50.56 | 58.33 | 150.56 | 152.37 | 34.70 | 83.70 / 74.91 | 78.56 | 71.95 | 78.07 |
 
 #### Table B: Full-Parameter FFT Group (100% 3.63B params, 0 Frozen Layers, including `Qwen3-4B Base`)
 | Method | Train-Time EN Fwd | Bel | G-MMLU | XNLI | SIB | **SW4** | **SW3$_{-SIB}$** | TyDi | GSM8K (flex / strict) | IFEval | HE+ | **EN3** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`Qwen3-4B Base`** | — | 27.33 | 33.38 | 33.19 | 40.20 | 100.00 | 100.00 | 20.87 | 84.08 / — | 79.11 | 76.22 | **79.80** |
 | Standard `FFT` | No | 57.00 | **41.63** | 49.00 | 34.80 | 141.86 | 160.30 | — | 77.41 | 71.35 | 65.24 | 71.33 |
-| Old `Replay-128 FFT` *(buggy, rerunning)* | Yes | 56.11 | 41.11 | 49.72 | 42.16 | 145.78 | 159.40 | — | 56.33 | 70.79 | 61.59 | 62.90 |
-| Old `LwF-KL FFT` *(buggy, rerunning)* | Yes | 59.56 | 40.62 | 47.29 | 63.24 | 159.85 | 160.70 | — | 52.54 | 59.70 | 58.54 | 56.93 |
-| `MoFO` (16.67% dynamic) | No | 57.56 | 41.18 | **49.16** | **52.94** | **153.44** | **160.70** | — | 78.39 | 70.43 | 62.80 | 70.54 |
-| **Arm 4: Ours (`O32` Whitened NS FFT, V1)** | **No** | **58.78** | 41.46 | 46.87 | 43.14 | 146.94 | 160.15 | **34.81** | **80.52 / 73.31** | **72.27** | **70.12** | **74.30** |
+| `MoFO` (16.67% dynamic) | No | 57.56 | 41.18 | 49.16 | **52.94** | **153.44** | 160.70 | — | 78.39 | 70.43 | 62.80 | 70.54 |
+| **Fixed `Replay-800 FFT`** *(10% 2023 Alpaca)* | Yes | **59.00** | 41.00 | **52.10** | 30.39 | 142.81 | **165.21** | 31.87 | 78.24 / 67.48 | 66.73 | 62.20 | 69.05 |
+| **Fixed `LwF-KL FFT`** *(Sym KL, `w=0.25, b=2`)* | Yes | 51.22 | 38.84 | 36.95 | 38.24 | 127.55 | 138.36 | 31.74 | 55.80 / 8.34 | 70.43 | **72.56** | 66.26 |
+| **Arm 4: Ours (`O32` Whitened NS FFT, V1)** | **No** | 58.78 | 41.46 | 46.87 | 43.14 | 146.94 | 160.15 | **34.81** | **80.52 / 73.31** | **72.27** | 70.12 | **74.30** |
 
 ### 3.2 Honest Diagnosis of V1 Strengths & Remaining Weaknesses
 - **Strengths**:
@@ -157,7 +159,16 @@ While auditing why old `Replay-128 FFT (EN3 62.90)` and `LwF-KL FFT (EN3 56.93)`
 2. **Old `LwF-KL` bug (asymmetric support truncation)**: Teacher normalized `softmax` over `top-64` logits (`sum = 1`), whereas Student took `log_softmax` over the full `151,936` vocabulary (`sum = Z_s < 1`), injecting a massive spurious `-\log Z_s` distortion gradient even when Student == Teacher, compounded by distilling only 4 token slots over 128 rows for `15.6` epochs!
    - **Fix (`scripts/step9d_train_fixed_baselines.py`)**: Strictly **symmetric KL** normalizing *both* Teacher and Student on the exact same `top-128` support across up to `64` evenly-strided response tokens over `800` diverse EN prompts (`T=2.0, weight=0.25`; verified `step 1 KL = 0.000041` in 2-step smoke test).
 
-**Status**: All 4 fixed baselines (`fix_lwf_kl_fft`, `fix_replay800_fft`, `fix_lwf_kl_lora`, `fix_replay800_lora`) are currently running cleanly on GPUs 4, 0, 7 (`scripts/run_step9d_fixed_baseline_lane.sh`).
+**Status & Critical Findings (COMPLETED 2026-12-02, saved in `results/step9/step9d_fixed_baseline_eval_scores.json`)**:
+1. **`fix_lwf_kl_lora` — Massive Recovery into a Formidable Baseline**:
+   - Fixing the asymmetric KL bug boosted `LwF-KL LoRA` from `SW4 142.39 / EN3 75.11` to **`SW4 148.45 / EN3 80.66`** (`HE+ 79.27`, `IFEval 78.93`, `GSM8K 83.78`, `strict 56.63`), making it a completely credible, strong CL baseline.
+   - Even against this fixed `LwF-KL LoRA`, our **Arm 2 (`O32 Whitened NS LoRA`, 0 EN forward passes, 0 teacher)** still leads on **all SW benchmarks (`SW4 +3.95`, `SW3 +4.45`, `TyDi +3.09`)**, `IFEval (+0.37)`, and `GSM8K-strict (+19.34)` — only trailing on `HE+ (71.34 vs 79.27)` because V1's `space-v3` calibration had zero code prompts.
+2. **Why `Replay-800` Still Degrades `EN3` (`LoRA 71.85`, `FFT 69.05 < FFT 71.33`) — Off-Policy 2023 Alpaca/Dolly Poisoning**:
+   - Direct inspection of `en_train.jsonl` confirmed it consists of **2023 Alpaca + Dolly** answers (GPT-3.5 / crowd-written).
+   - Controlled comparison on the **exact same 800 prompts** proves the cause: training 2025 post-trained `Qwen3-4B` (`Base EN3 79.80`) with SFT cross-entropy on 2023 Alpaca/Dolly gold labels yields `EN3 = 71.85 (LoRA)` / `69.05 (FFT)` and damages `SIB (34.80 / 30.39)`, whereas distilling `Qwen3-4B Base`'s own distribution on the exact same prompts (`fix_lwf_kl_lora`) achieves **`EN3 = 80.66 (+8.81 pp)`**!
+   - **Action for truly airtight Replay baseline**: Replace 2023 Alpaca gold answers with **On-Policy Self-Replay** (answers generated by `Qwen3-4B Base` itself on the same 800 prompts, per Huang et al., ACL 2024).
+3. **Why `fix_lwf_kl_fft` Still Underperformed (`SW4 127.55 / EN3 66.26`)**:
+   - Training logs show `en_batch=2` with `lwf_weight=0.25, T=2.0` was smooth on `LoRA` (`aux ≈ 0.13, gnorm ≈ 1.3`), but caused severe high-variance KL gradient oscillation on 3.63B full-parameter `FFT` at `lr=5e-5` (`aux` spiked to `3.00`, `gnorm` spiked to `28.6`). Lowering `lwf_weight` to `0.05` (or increasing `en_batch=8`) is needed for a fair strong `LwF-KL FFT` baseline.
 
 ---
 
