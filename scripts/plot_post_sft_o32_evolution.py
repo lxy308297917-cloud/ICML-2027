@@ -110,10 +110,10 @@ def main():
     gs = fig.add_gridspec(2, 4, height_ratios=[1.02, 1.0], hspace=0.36, wspace=0.28)
 
     top_specs = [
-        ("raw_self_peak", "(A1) Raw Cosine", "Raw Cosine Peak (LinguaMap)", "#fff7ed", "#64748b"),
-        ("cencos_base_peak", "(A2) Centered Cosine", "Centered Cosine Peak (De-Meaned)", "#fefce8", "#ca8a04"),
-        ("cka_base_peak", "(A3) Linear CKA", "Linear CKA Peak (Parallel)", "#eff6ff", "#2563eb"),
-        ("ov32_base_peak", "(A4) $O_{32}$ (Ours)", "Top-32 Subspace Overlap $O_{32}$ (Ours)", "#ecfdf5", "#0f766e"),
+        ("raw_self_peak", "(A1) Raw Cosine (Parallel)", "Raw Cosine Peak (LinguaMap)", "#fff7ed", "#64748b"),
+        ("cencos_base_peak", "(A2) Centered Cosine (Parallel)", "Centered Cosine Peak (Mean-Centered)", "#fefce8", "#ca8a04"),
+        ("cka_base_peak", "(A3) Linear CKA (Parallel)", "Linear CKA Peak (Parallel)", "#eff6ff", "#2563eb"),
+        ("ov32_base_peak", "(A4) $O_{32}$ (Ours, Parallel)", "Top-32 Subspace Overlap $O_{32}$ (Parallel)", "#ecfdf5", "#0f766e"),
     ]
     ys = np.array([r["sw4"] for r in rows])
     key_labels = {"Base", "Late4", "Edge-6L", "PD-GeoBA-LoRA", "FFT", "PD-GeoBA-Full"}

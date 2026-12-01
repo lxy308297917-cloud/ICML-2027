@@ -240,50 +240,56 @@ def plot_combined_summary(data: dict):
         comp_stats[mk] = (pr, pp, sr, sp, par_r, par_p)
         print(f"  {mk:22s} | r={pr:.4f} (p={pp:.2e}) | rho={sr:.4f} | partial_r(ctrl fert)={par_r:.4f} (p={par_p:.2e})")
 
-    # Build Figure: Top row = 3 directly comparable 19-language benchmark-averaged composite panels
-    # (Raw Cosine vs Linear CKA vs O_32 Parallel); Bottom-Left = O_32 Non-Parallel (19 langs, 0 pairs);
-    # Bottom-Right = 4-Benchmark Macro-Average Bar Chart across all 3 correlation metrics.
-    fig = plt.figure(figsize=(16.8, 9.6), dpi=240)
-    gs = fig.add_gridspec(2, 6, height_ratios=[1.05, 1.0], hspace=0.34, wspace=0.55)
+    # Build Twin-Layout Figure (identical 2x4 Grid & 18.4x9.4 canvas to fig_post_sft_o32_evolution!):
+    # Top row (4 panels): (A1) Raw Cosine, (A2) Centered Cosine, (A3) Linear CKA, (A4) O_32 (Ours, Parallel)
+    #   — all 4 on identical 19-language 4-benchmark averaged composite Y-axis!
+    # Bottom row (2 panels):
+    #   (B) Non-Parallel O_32 (Ours, 0 Parallel Sentence Pairs: EN[0:128] vs TGT[128:256])
+    #   (C) 4-Benchmark Macro-Average Bar Chart across all 5 metrics.
+    fig = plt.figure(figsize=(18.4, 9.4), dpi=240)
+    gs = fig.add_gridspec(2, 4, height_ratios=[1.02, 1.0], hspace=0.36, wspace=0.28)
 
     top_specs = [
-        ("raw_cosine_peak", "(A1) 4-Bench Avg (19 Langs): Raw Cosine", "Raw Cosine Peak (LinguaMap)", "#fff7ed", "#64748b"),
-        ("linear_cka_peak", "(A2) 4-Bench Avg (19 Langs): Linear CKA", "Unbiased Linear CKA (Parallel)", "#eff6ff", "#2563eb"),
-        ("ov32_parallel_peak", "(A3) 4-Bench Avg (19 Langs): $O_{32}$ (Ours)", "De-Meaned Top-32 Overlap $O_{32}$ (Ours)", "#ecfdf5", "#0f766e"),
+        ("raw_cosine_peak", "(A1) Raw Cosine (Parallel)", "Raw Cosine Peak (LinguaMap)", "#fff7ed", "#64748b"),
+        ("centered_cosine_peak", "(A2) Centered Cosine (Parallel)", "Centered Cosine Peak (Mean-Centered)", "#fefce8", "#ca8a04"),
+        ("linear_cka_peak", "(A3) Linear CKA (Parallel)", "Linear CKA Peak (Parallel)", "#eff6ff", "#2563eb"),
+        ("ov32_parallel_peak", "(A4) $O_{32}$ (Ours, Parallel)", "Top-32 Subspace Overlap $O_{32}$ (Parallel)", "#ecfdf5", "#0f766e"),
     ]
     for idx, (mk, title, xlabel, box_fc, line_c) in enumerate(top_specs):
-        ax = fig.add_subplot(gs[0, idx * 2 : idx * 2 + 2])
+        ax = fig.add_subplot(gs[0, idx])
         xs = np.array([geo[l][mk] for l in all_langs])
         for x, y, l in zip(xs, y_comp, all_langs):
-            ax.scatter(x, y, s=62, color=TIER_COLORS[geo[l]["tier"]], edgecolors="white", linewidth=0.65, alpha=0.95, zorder=3)
+            ax.scatter(x, y, s=58, color=TIER_COLORS[geo[l]["tier"]], edgecolors="white", linewidth=0.65, alpha=0.95, zorder=3)
         smart_annotate(ax, xs, y_comp, all_langs)
         slope, intercept = np.polyfit(xs, y_comp, 1)
         xl = np.linspace(xs.min(), xs.max(), 60)
-        ax.plot(xl, slope * xl + intercept, "--", color=line_c, lw=1.8, zorder=2)
+        ax.plot(xl, slope * xl + intercept, "--", color=line_c, lw=1.7, alpha=0.88, zorder=2)
 
         pr, _, sr, _, par_r, _ = comp_stats[mk]
         ax.text(
-            0.035, 0.95,
-            f"19-Lang 4-Bench Avg:\nr = {pr:.3f},  ρ = {sr:.3f}\npartial r (ctrl Fert) = {par_r:.3f}",
-            transform=ax.transAxes, va="top", ha="left", fontsize=8.8,
-            fontweight="bold" if idx == 2 else "normal",
-            bbox=dict(boxstyle="round,pad=0.3", fc=box_fc, ec="#cbd5e1", lw=0.9),
+            0.03, 0.96,
+            f"19 Langs (4-Bench Avg):\n"
+            f"r = {pr:.3f}  (ρ = {sr:.3f})\n"
+            f"partial r (ctrl Fert) = {par_r:.3f}",
+            transform=ax.transAxes, va="top", ha="left", fontsize=8.0,
+            fontweight="bold" if idx == 3 else "normal",
+            bbox=dict(boxstyle="round,pad=0.28", fc=box_fc, ec="#cbd5e1", lw=0.85),
         )
         ax.set_title(title, fontsize=10.4, fontweight="bold", pad=7)
-        ax.set_xlabel(xlabel, fontsize=9.2)
+        ax.set_xlabel(xlabel, fontsize=8.8)
         if idx == 0:
-            ax.set_ylabel("Mean Relative Capability (% of EN)", fontsize=9.4)
-        ax.set_ylim(25, 112)
-        ax.margins(x=0.10)
+            ax.set_ylabel("4-Bench Mean Capability (% of EN Base)", fontsize=9.2)
+        ax.set_ylim(24, 112)
+        ax.margins(x=0.11)
         ax.grid(True, linestyle=":", alpha=0.45)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-    # Bottom-Left (cols 0..2): O_32 Non-Parallel (Zero Translation Overlap, 19 Langs) on exact same Y-axis
-    ax_b1 = fig.add_subplot(gs[1, 0:3])
+    # Bottom-Left (cols 0..1): O_32 Non-Parallel (Strictly Disjoint Sentence Split, 0 Translation Pairs)
+    ax_b1 = fig.add_subplot(gs[1, 0:2])
     xs_c = np.array([geo[l]["ov32_nonparallel_peak"] for l in all_langs])
     for x, y, l in zip(xs_c, y_comp, all_langs):
-        ax_b1.scatter(x, y, s=68, color=TIER_COLORS[geo[l]["tier"]], edgecolors="white", linewidth=0.7, zorder=3)
+        ax_b1.scatter(x, y, s=66, color=TIER_COLORS[geo[l]["tier"]], edgecolors="white", linewidth=0.7, zorder=3)
     smart_annotate(ax_b1, xs_c, y_comp, all_langs)
     slope, intercept = np.polyfit(xs_c, y_comp, 1)
     xl = np.linspace(xs_c.min(), xs_c.max(), 60)
@@ -291,27 +297,25 @@ def plot_combined_summary(data: dict):
 
     pr_np, _, sr_np, _, par_np, _ = comp_stats["ov32_nonparallel_peak"]
     pr_o, _, sr_o, _, par_o, _ = comp_stats["ov32_parallel_peak"]
-    pr_c, _, sr_c, _, par_c, _ = comp_stats["centered_cosine_peak"]
     ax_b1.text(
         0.025, 0.96,
-        f"19-Lang 4-Bench Avg (Zero Parallel Sentences!):\n"
-        f"• $O_{{32}}$ Non-Par (0 pairs): r = {pr_np:.3f},  ρ = {sr_np:.3f},  partial r = {par_np:.3f}\n"
-        f"• $O_{{32}}$ Parallel:              r = {pr_o:.3f},  ρ = {sr_o:.3f},  partial r = {par_o:.3f}\n"
-        f"• Centered Cosine:          r = {pr_c:.3f},  ρ = {sr_c:.3f},  partial r = {par_c:.3f}",
+        f"Non-Parallel Split-Half (0 Shared Sentences):\n"
+        f"• $O_{{32}}$ Non-Parallel:  r = {pr_np:.3f},  ρ = {sr_np:.3f},  partial r = {par_np:.3f}\n"
+        f"• vs. $O_{{32}}$ Parallel:  r = {pr_o:.3f},  ρ = {sr_o:.3f},  partial r = {par_o:.3f}",
         transform=ax_b1.transAxes, va="top", ha="left", fontsize=8.3,
-        bbox=dict(boxstyle="round,pad=0.35", fc="#ecfdf5", ec="#94a3b8", lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.32", fc="#ecfdf5", ec="#94a3b8", lw=0.9),
     )
-    ax_b1.set_title("(B) Zero-Overlap Non-Parallel $O_{32}$ (19 Languages, 11 Scripts)", fontsize=10.8, fontweight="bold", pad=8)
-    ax_b1.set_xlabel("Non-Parallel Top-32 Subspace Overlap $O_{32}$ (EN[0:128] vs TGT[128:256])", fontsize=9.3)
-    ax_b1.set_ylabel("Mean Relative Capability (% of EN)", fontsize=9.4)
-    ax_b1.set_ylim(25, 112)
+    ax_b1.set_title("(B) $O_{32}$ Without Parallel Data (EN[0:128] vs. TGT[128:256])", fontsize=10.6, fontweight="bold", pad=8)
+    ax_b1.set_xlabel("Non-Parallel Top-32 Subspace Overlap $O_{32}$ (0 Translation Pairs)", fontsize=9.2)
+    ax_b1.set_ylabel("4-Bench Mean Capability (% of EN Base)", fontsize=9.2)
+    ax_b1.set_ylim(24, 112)
     ax_b1.margins(x=0.08)
     ax_b1.grid(True, linestyle=":", alpha=0.45)
     ax_b1.spines["top"].set_visible(False)
     ax_b1.spines["right"].set_visible(False)
 
-    # Bottom-Right (cols 3..5): Macro-Average Bar Chart across ALL 3 correlation metrics (r, rho, partial r)
-    ax_b2 = fig.add_subplot(gs[1, 3:6])
+    # Bottom-Right (cols 2..3): Macro-Average Bar Chart across ALL 3 correlation metrics (r, rho, partial r)
+    ax_b2 = fig.add_subplot(gs[1, 2:4])
     metrics_bar = [
         ("raw_cosine_peak", "Raw Cosine\n(LinguaMap)", "#94a3b8"),
         ("centered_cosine_peak", "Centered\nCosine", "#60a5fa"),
