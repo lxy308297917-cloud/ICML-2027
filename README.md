@@ -7,7 +7,11 @@
 
 ## Quick Start for Reviewing & Discussing Improvements (Start Here!)
 
-If you want to review the entire project or feed it to an AI collaborator (GPT / Claude / Gemini) for critique and next-step brainstorming, read these files in order:
+> **🔥 Latest Strategic Pivot & Experiments (2026-12-01 — READ THIS FIRST!)**
+> - **[docs/STEP9_PIVOT_AND_SPECTRAL_AUDIT_20261201.md](docs/STEP9_PIVOT_AND_SPECTRAL_AUDIT_20261201.md)** — **Most up-to-date progress memo**: Literature collision audit (**LayRA** arXiv 2025.09 & **LinguaMap** ICLR 2026), 5-model $k$-sensitivity & **Rank-1 Massive Activation / Attention Sink spike** discovery (exact on/off layers + why `Raw Cosine` & `Linear CKA` collapse while $O_{32}$ stays invariant), real post-`RMSNorm` token-level input spectrum, **Step 9C 4-arm non-hard-freezing prototype shootout** ($O_{32}$-guided whitened input null-space on both `LoRA` & `FFT`, 0 frozen layers, 0 training-time EN passes), **Step 9D `Replay`/`LwF-KL` bug audit & active reruns**, and open Method V2 questions.
+> - **[docs/HANDOFF_ATTENTION_SINK_AND_SPECTRAL_SPIKE.md](docs/HANDOFF_ATTENTION_SINK_AND_SPECTRAL_SPIKE.md)** — Concise mechanistic brief & empirical table on the Attention Sink / Massive Activation spike across 5 models (4 families).
+
+If you want to review the earlier (v1 frozen-core `PD-GeoBA`) manuscript or feed the full project to an AI collaborator (GPT / Claude / Gemini) for critique and next-step brainstorming, read these files in order:
 
 1. **[docs/icml27_complete_paper_draft.md](docs/icml27_complete_paper_draft.md)** — **Single unified master deliverable**: complete thesis, section-by-section writing strategy & reviewer defense playbook, all 6 camera-ready figures, and all 5 verified result tables.
 2. **[paper/main.tex](paper/main.tex)** (+ [paper/appendix.tex](paper/appendix.tex), [paper/references.bib](paper/references.bib)) — Full ICML 2027 English LaTeX draft with `\input{tables/*.tex}` and vector PDF figures in `paper/figures/`.
