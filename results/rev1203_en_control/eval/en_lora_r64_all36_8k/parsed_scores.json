@@ -1,0 +1,34 @@
+{
+  "core:sft_v1_gsm8k": {
+    "name": "sft_v1_gsm8k",
+    "alias": "sft_v1_gsm8k",
+    "sample_len": 1319,
+    "exact_match,strict-match": 0.6755117513267627,
+    "exact_match_stderr,strict-match": 0.012896095359768111,
+    "exact_match,flexible-extract": 0.7725549658832449,
+    "exact_match_stderr,flexible-extract": 0.011546363312548096
+  },
+  "core:sft_v1_ifeval": {
+    "name": "sft_v1_ifeval",
+    "alias": "sft_v1_ifeval",
+    "sample_len": 541,
+    "prompt_level_strict_acc,none": 0.6210720887245841,
+    "prompt_level_strict_acc_stderr,none": 0.02087624688366893,
+    "inst_level_strict_acc,none": 0.7170263788968825,
+    "inst_level_strict_acc_stderr,none": "N/A",
+    "prompt_level_loose_acc,none": 0.6414048059149723,
+    "prompt_level_loose_acc_stderr,none": 0.02063818291887322,
+    "inst_level_loose_acc,none": 0.7386091127098321,
+    "inst_level_loose_acc_stderr,none": "N/A"
+  },
+  "humaneval": {
+    "status": "REAL_CODE_EXECUTION_COMPLETE_PENDING_PAIR_AUDIT",
+    "dataset": "humaneval",
+    "samples": 164,
+    "base_pass_at_1": 71.95121951219512,
+    "plus_pass_at_1": 65.2439024390244,
+    "source_data_sha256": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f",
+    "generation_predictions_sha256": "dfb10584554566646c41ea0cf324335940f7105e390ab89439f4fdfd4b9f96e0",
+    "protocol": "EvalPlus0.3.1 with existing disclosed find_zero-success bookkeeping fix; official sanitize;2 isolated CPU workers;4GiB per process;120s outer limit; all canonical tasks pass first. No code repair/resampling."
+  }
+}
