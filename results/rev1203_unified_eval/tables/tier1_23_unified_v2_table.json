@@ -1,0 +1,1115 @@
+{
+  "protocol_version": "v2",
+  "rules_doc": "EVAL_RULES.md",
+  "n_completed": 23,
+  "n_skipped": 0,
+  "cross_table_base_check": {
+    "checked": true,
+    "matches": {
+      "belebele:sw": {
+        "main": 44.67,
+        "diag_19lang": 44.67,
+        "status": "EXACT_MATCH"
+      },
+      "gmmlu:sw": {
+        "main": 32.19,
+        "diag_19lang": 32.19,
+        "status": "EXACT_MATCH"
+      },
+      "sib:sw": {
+        "main": 66.18,
+        "diag_19lang": 66.18,
+        "status": "EXACT_MATCH"
+      },
+      "xnli:sw:3cyc": {
+        "main": 36.84,
+        "diag_19lang": 36.84,
+        "status": "EXACT_MATCH"
+      }
+    }
+  },
+  "rows": [
+    {
+      "arm_id": "qwen3_4b_base",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": null,
+      "kind": "base",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A / 2B / 1C（公共 Base）",
+      "note": "Qwen3-4B 基座，所有 Δpp 基准",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "qwen3_4b_base",
+        "bel": 44.67,
+        "gml": 32.19,
+        "xnli_3cyc": 36.84,
+        "big3_mean": 37.9,
+        "sib_acc": 66.18,
+        "slotA_bel": 37.78,
+        "slotA_gml": 48.36,
+        "slotA_xnli_mean": 92.93,
+        "slotA_sib": 26.47,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 16:47:50 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/qwen3_4b_base/summary.json",
+        "delta_bel": 0.0,
+        "delta_gml": 0.0,
+        "delta_xnli": 0.0,
+        "delta_big3": 0.0,
+        "delta_sib": 0.0
+      },
+      "gen": {
+        "tydi": 20.87,
+        "gsm": 84.08,
+        "ife": 79.11,
+        "he": 76.22,
+        "en3": 79.8
+      }
+    },
+    {
+      "arm_id": "sw_fft",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/models/checkpoint/sw_fft8k_seed42/FFT",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2B（主表 Full-Rank）",
+      "note": "全参微调上界（36L）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "sw_fft",
+        "bel": 62.56,
+        "gml": 39.38,
+        "xnli_3cyc": 51.77,
+        "big3_mean": 51.24,
+        "sib_acc": 78.43,
+        "slotA_bel": 25.78,
+        "slotA_gml": 20.79,
+        "slotA_xnli_mean": 28.68,
+        "slotA_sib": 25.98,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 19:06:48 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/sw_fft/summary.json",
+        "delta_bel": 17.89,
+        "delta_gml": 7.19,
+        "delta_xnli": 14.93,
+        "delta_big3": 13.34,
+        "delta_sib": 12.25
+      },
+      "gen": {
+        "tydi": 35.3,
+        "gsm": 77.41,
+        "ife": 71.35,
+        "he": 65.24,
+        "en3": 71.33
+      }
+    },
+    {
+      "arm_id": "sw_mofo",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/models/checkpoint/qwen3_sw_sparse_8k_v1/MoFO",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2B（主表稀疏代表）",
+      "note": "动态稀疏 MoFO（16.7% 预算）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "sw_mofo",
+        "bel": 63.89,
+        "gml": 38.78,
+        "xnli_3cyc": 52.67,
+        "big3_mean": 51.78,
+        "sib_acc": 75.49,
+        "slotA_bel": 26.22,
+        "slotA_gml": 23.31,
+        "slotA_xnli_mean": 31.03,
+        "slotA_sib": 24.02,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 17:12:54 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/sw_mofo/summary.json",
+        "delta_bel": 19.22,
+        "delta_gml": 6.59,
+        "delta_xnli": 15.83,
+        "delta_big3": 13.88,
+        "delta_sib": 9.31
+      },
+      "gen": {
+        "tydi": 33.19,
+        "gsm": 78.39,
+        "ife": 70.43,
+        "he": 62.8,
+        "en3": 70.54
+      }
+    },
+    {
+      "arm_id": "sw_edge",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/models/checkpoint/qwen3_sw_sparse_8k_v1/Edge",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2B（主表稀疏代表）",
+      "note": "固定边缘层 Edge-6L（16.7% 预算）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "sw_edge",
+        "bel": 50.44,
+        "gml": 35.19,
+        "xnli_3cyc": 42.64,
+        "big3_mean": 42.76,
+        "sib_acc": 70.59,
+        "slotA_bel": 32.78,
+        "slotA_gml": 29.06,
+        "slotA_xnli_mean": 73.67,
+        "slotA_sib": 25.98,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 19:33:08 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/sw_edge/summary.json",
+        "delta_bel": 5.77,
+        "delta_gml": 3.0,
+        "delta_xnli": 5.8,
+        "delta_big3": 4.86,
+        "delta_sib": 4.41
+      },
+      "gen": {
+        "tydi": 32.73,
+        "gsm": 86.73,
+        "ife": 77.26,
+        "he": 74.39,
+        "en3": 79.46
+      }
+    },
+    {
+      "arm_id": "baseline_linguamap_late4",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/baseline_linguamap_late4",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2B（主表末层对照）",
+      "note": "LinguaMap-Late4（仅微调 B32–35）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "baseline_linguamap_late4",
+        "bel": 45.89,
+        "gml": 32.97,
+        "xnli_3cyc": 36.93,
+        "big3_mean": 38.6,
+        "sib_acc": 65.2,
+        "slotA_bel": 33.56,
+        "slotA_gml": 33.95,
+        "slotA_xnli_mean": 92.29,
+        "slotA_sib": 26.47,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 17:39:31 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/baseline_linguamap_late4/summary.json",
+        "delta_bel": 1.22,
+        "delta_gml": 0.78,
+        "delta_xnli": 0.09,
+        "delta_big3": 0.7,
+        "delta_sib": -0.98
+      },
+      "gen": {
+        "tydi": 24.74,
+        "gsm": 83.24,
+        "ife": 78.74,
+        "he": 75.0,
+        "en3": 78.99
+      }
+    },
+    {
+      "arm_id": "baseline_lora_r64_all36",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/baseline_lora_r64_all36",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A（主表 LoRA）",
+      "note": "标准全层 LoRA（r=64, 132M）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "baseline_lora_r64_all36",
+        "bel": 58.78,
+        "gml": 37.15,
+        "xnli_3cyc": 52.75,
+        "big3_mean": 49.56,
+        "sib_acc": 74.51,
+        "slotA_bel": 28.78,
+        "slotA_gml": 30.32,
+        "slotA_xnli_mean": 37.08,
+        "slotA_sib": 26.47,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 19:46:43 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/baseline_lora_r64_all36/summary.json",
+        "delta_bel": 14.11,
+        "delta_gml": 4.96,
+        "delta_xnli": 15.91,
+        "delta_big3": 11.66,
+        "delta_sib": 8.33
+      },
+      "gen": {
+        "tydi": 36.05,
+        "gsm": 78.62,
+        "ife": 70.79,
+        "he": 64.02,
+        "en3": 71.14
+      }
+    },
+    {
+      "arm_id": "s6_sw_lora_r46_all36",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/s6_sw_lora_r46_all36",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A（主表参数对齐 LoRA）",
+      "note": "参数量对齐全层 LoRA（r=46, 95M）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "s6_sw_lora_r46_all36",
+        "bel": 56.11,
+        "gml": 36.85,
+        "xnli_3cyc": 52.76,
+        "big3_mean": 48.57,
+        "sib_acc": 74.51,
+        "slotA_bel": 30.78,
+        "slotA_gml": 31.93,
+        "slotA_xnli_mean": 37.07,
+        "slotA_sib": 25.49,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 18:06:19 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/s6_sw_lora_r46_all36/summary.json",
+        "delta_bel": 11.44,
+        "delta_gml": 4.66,
+        "delta_xnli": 15.92,
+        "delta_big3": 10.67,
+        "delta_sib": 8.33
+      },
+      "gen": {
+        "tydi": 35.87,
+        "gsm": 79.53,
+        "ife": 72.46,
+        "he": 67.07,
+        "en3": 73.02
+      }
+    },
+    {
+      "arm_id": "pd_geoba_lora",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/pd_geoba_lora",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A（本文主方法 LoRA）",
+      "note": "PD-GeoBA-LoRA（seed42, 95M）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "pd_geoba_lora",
+        "bel": 56.89,
+        "gml": 36.08,
+        "xnli_3cyc": 44.08,
+        "big3_mean": 45.68,
+        "sib_acc": 75.98,
+        "slotA_bel": 33.0,
+        "slotA_gml": 35.97,
+        "slotA_xnli_mean": 64.8,
+        "slotA_sib": 30.88,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 20:00:10 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/pd_geoba_lora/summary.json",
+        "delta_bel": 12.22,
+        "delta_gml": 3.89,
+        "delta_xnli": 7.24,
+        "delta_big3": 7.78,
+        "delta_sib": 9.8
+      },
+      "gen": {
+        "tydi": 38.81,
+        "gsm": 85.06,
+        "ife": 79.3,
+        "he": 76.83,
+        "en3": 80.4
+      }
+    },
+    {
+      "arm_id": "pd_geoba_full",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/pd_geoba_full",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2B（本文主方法 Full）",
+      "note": "PD-GeoBA-Full（seed42, 2.62B）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "pd_geoba_full",
+        "bel": 60.89,
+        "gml": 38.06,
+        "xnli_3cyc": 48.73,
+        "big3_mean": 49.23,
+        "sib_acc": 72.55,
+        "slotA_bel": 28.89,
+        "slotA_gml": 31.31,
+        "slotA_xnli_mean": 46.28,
+        "slotA_sib": 28.43,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 18:33:12 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/pd_geoba_full/summary.json",
+        "delta_bel": 16.22,
+        "delta_gml": 5.87,
+        "delta_xnli": 11.89,
+        "delta_big3": 11.33,
+        "delta_sib": 6.37
+      },
+      "gen": {
+        "tydi": 35.49,
+        "gsm": 82.49,
+        "ife": 79.48,
+        "he": 73.17,
+        "en3": 78.38
+      }
+    },
+    {
+      "arm_id": "fix_lwf_kl_lora",
+      "group": "step9d_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step9d_fixed_baselines/fix_lwf_kl_lora",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A（替换旧 LwF-KL LoRA）",
+      "note": "Step 9D 修复后对称 LwF-KL LoRA（EN3=80.66）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "fix_lwf_kl_lora",
+        "bel": 55.67,
+        "gml": 36.23,
+        "xnli_3cyc": 43.88,
+        "big3_mean": 45.26,
+        "sib_acc": 74.02,
+        "slotA_bel": 32.56,
+        "slotA_gml": 33.66,
+        "slotA_xnli_mean": 72.13,
+        "slotA_sib": 32.35,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 20:26:20 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/fix_lwf_kl_lora/summary.json",
+        "delta_bel": 11.0,
+        "delta_gml": 4.04,
+        "delta_xnli": 7.04,
+        "delta_big3": 7.36,
+        "delta_sib": 7.84
+      },
+      "gen": {
+        "tydi": 32.0,
+        "gsm": 83.78,
+        "ife": 78.93,
+        "he": 79.27,
+        "en3": 80.66
+      }
+    },
+    {
+      "arm_id": "clean_self_replay_lora",
+      "group": "step10_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step10_clean_baselines/clean_self_replay_lora",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A（替换旧 Replay LoRA）",
+      "note": "Step 10 干净基线 on-policy Self-Replay LoRA",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "clean_self_replay_lora",
+        "bel": 56.89,
+        "gml": 36.08,
+        "xnli_3cyc": 44.99,
+        "big3_mean": 45.99,
+        "sib_acc": 75.98,
+        "slotA_bel": 31.0,
+        "slotA_gml": 36.79,
+        "slotA_xnli_mean": 66.43,
+        "slotA_sib": 29.41,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 18:59:50 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/clean_self_replay_lora/summary.json",
+        "delta_bel": 12.22,
+        "delta_gml": 3.89,
+        "delta_xnli": 8.15,
+        "delta_big3": 8.09,
+        "delta_sib": 9.8
+      },
+      "gen": {
+        "tydi": 34.54,
+        "gsm": 84.99,
+        "ife": 77.08,
+        "he": 72.56,
+        "en3": 78.21
+      }
+    },
+    {
+      "arm_id": "clean_ewc_lora",
+      "group": "step10_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step10_clean_baselines/clean_ewc_lora",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A（新增经典正则基线）",
+      "note": "Step 10 干净基线在线 Fisher EWC LoRA",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "clean_ewc_lora",
+        "bel": 56.33,
+        "gml": 36.39,
+        "xnli_3cyc": 45.28,
+        "big3_mean": 46.0,
+        "sib_acc": 75.98,
+        "slotA_bel": 31.56,
+        "slotA_gml": 34.03,
+        "slotA_xnli_mean": 67.05,
+        "slotA_sib": 29.41,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 20:52:44 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/clean_ewc_lora/summary.json",
+        "delta_bel": 11.66,
+        "delta_gml": 4.2,
+        "delta_xnli": 8.44,
+        "delta_big3": 8.1,
+        "delta_sib": 9.8
+      },
+      "gen": {
+        "tydi": 36.17,
+        "gsm": 83.17,
+        "ife": 80.78,
+        "he": 70.12,
+        "en3": 78.02
+      }
+    },
+    {
+      "arm_id": "clean_self_replay_fft",
+      "group": "step10_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step10_clean_baselines/clean_self_replay_fft",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2B（替换旧 Replay FFT）",
+      "note": "Step 10 干净基线 on-policy Self-Replay FFT",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "clean_self_replay_fft",
+        "bel": 61.33,
+        "gml": 38.2,
+        "xnli_3cyc": 49.45,
+        "big3_mean": 49.66,
+        "sib_acc": 75.0,
+        "slotA_bel": 29.33,
+        "slotA_gml": 34.34,
+        "slotA_xnli_mean": 37.62,
+        "slotA_sib": 27.94,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 19:25:48 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/clean_self_replay_fft/summary.json",
+        "delta_bel": 16.66,
+        "delta_gml": 6.01,
+        "delta_xnli": 12.61,
+        "delta_big3": 11.76,
+        "delta_sib": 8.82
+      },
+      "gen": {
+        "tydi": 34.88,
+        "gsm": 81.8,
+        "ife": 69.32,
+        "he": 74.39,
+        "en3": 75.17
+      }
+    },
+    {
+      "arm_id": "clean_ewc_fft",
+      "group": "step10_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step10_clean_baselines/clean_ewc_fft",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2B（新增经典正则基线）",
+      "note": "Step 10 干净基线在线 Fisher EWC FFT",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "clean_ewc_fft",
+        "bel": 62.78,
+        "gml": 39.5,
+        "xnli_3cyc": 51.37,
+        "big3_mean": 51.22,
+        "sib_acc": 77.45,
+        "slotA_bel": 27.44,
+        "slotA_gml": 25.49,
+        "slotA_xnli_mean": 46.4,
+        "slotA_sib": 25.49,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 21:19:03 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/clean_ewc_fft/summary.json",
+        "delta_bel": 18.11,
+        "delta_gml": 7.31,
+        "delta_xnli": 14.53,
+        "delta_big3": 13.32,
+        "delta_sib": 11.27
+      },
+      "gen": {
+        "tydi": 31.78,
+        "gsm": 81.58,
+        "ife": 78.56,
+        "he": 70.73,
+        "en3": 76.96
+      }
+    },
+    {
+      "arm_id": "clean_lwf_kl_fft",
+      "group": "step10_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step10_clean_baselines/clean_lwf_kl_fft",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2B（替换旧 LwF-KL FFT）",
+      "note": "Step 10 干净基线对称 LwF-KL FFT",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "clean_lwf_kl_fft",
+        "bel": 62.33,
+        "gml": 39.11,
+        "xnli_3cyc": 51.53,
+        "big3_mean": 50.99,
+        "sib_acc": 75.0,
+        "slotA_bel": 27.78,
+        "slotA_gml": 26.04,
+        "slotA_xnli_mean": 33.01,
+        "slotA_sib": 27.45,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 19:51:45 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/clean_lwf_kl_fft/summary.json",
+        "delta_bel": 17.66,
+        "delta_gml": 6.92,
+        "delta_xnli": 14.69,
+        "delta_big3": 13.09,
+        "delta_sib": 8.82
+      },
+      "gen": {
+        "tydi": 34.62,
+        "gsm": 78.09,
+        "ife": 69.69,
+        "he": 67.07,
+        "en3": 71.62
+      }
+    },
+    {
+      "arm_id": "mofo_mid_rollback",
+      "group": "rollback_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/mofo_sw_rollback8k/Middle",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 1C（中层回滚因果检验）",
+      "note": "MoFO-MidRollback（B14–23 回滚至 Base）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "mofo_mid_rollback",
+        "bel": 61.67,
+        "gml": 37.78,
+        "xnli_3cyc": 49.83,
+        "big3_mean": 49.76,
+        "sib_acc": 75.49,
+        "slotA_bel": 28.11,
+        "slotA_gml": 29.65,
+        "slotA_xnli_mean": 49.19,
+        "slotA_sib": 25.98,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 22:02:18 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/mofo_mid_rollback/summary.json",
+        "delta_bel": 17.0,
+        "delta_gml": 5.59,
+        "delta_xnli": 12.99,
+        "delta_big3": 11.86,
+        "delta_sib": 9.31
+      },
+      "gen": {
+        "tydi": null,
+        "gsm": 85.37,
+        "ife": 77.82,
+        "he": 75.09,
+        "en3": 79.43
+      }
+    },
+    {
+      "arm_id": "fft_mid_rollback",
+      "group": "rollback_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/models/checkpoint/sw_fft8k_seed42/FFT",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": "14-23",
+      "tier": 1,
+      "paper_table": "T2.1 优先强基线（零训练）",
+      "note": "FFT-MidRollback（B14–23 回滚至 Base）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "fft_mid_rollback",
+        "bel": 63.11,
+        "gml": 38.22,
+        "xnli_3cyc": 48.43,
+        "big3_mean": 49.92,
+        "sib_acc": 79.41,
+        "slotA_bel": 27.0,
+        "slotA_gml": 30.71,
+        "slotA_xnli_mean": 49.31,
+        "slotA_sib": 28.92,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 20:17:34 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/fft_mid_rollback/summary.json",
+        "delta_bel": 18.44,
+        "delta_gml": 6.03,
+        "delta_xnli": 11.59,
+        "delta_big3": 12.02,
+        "delta_sib": 13.23
+      },
+      "gen": {
+        "tydi": null,
+        "gsm": null,
+        "ife": null,
+        "he": null,
+        "en3": null
+      }
+    },
+    {
+      "arm_id": "lora_mid_rollback",
+      "group": "rollback_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/baseline_lora_r64_all36",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": "14-23",
+      "tier": 1,
+      "paper_table": "T2.1 优先强基线（零训练）",
+      "note": "LoRA-MidRollback（B14–23 回滚至 Base）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "lora_mid_rollback",
+        "bel": 57.11,
+        "gml": 36.5,
+        "xnli_3cyc": 45.87,
+        "big3_mean": 46.49,
+        "sib_acc": 74.02,
+        "slotA_bel": 31.11,
+        "slotA_gml": 34.35,
+        "slotA_xnli_mean": 62.49,
+        "slotA_sib": 27.94,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 22:28:27 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/lora_mid_rollback/summary.json",
+        "delta_bel": 12.44,
+        "delta_gml": 4.31,
+        "delta_xnli": 9.03,
+        "delta_big3": 8.59,
+        "delta_sib": 7.84
+      },
+      "gen": {
+        "tydi": null,
+        "gsm": null,
+        "ife": null,
+        "he": null,
+        "en3": null
+      }
+    },
+    {
+      "arm_id": "s6_sw_geo_b14_23_noanchor",
+      "group": "step6_ablation",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/s6_sw_geo_b14_23_noanchor",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A / 表 5（核心冻核消融）",
+      "note": "Geo-NoAnchor（仅冻 B14–23，无锚点）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "s6_sw_geo_b14_23_noanchor",
+        "bel": 56.78,
+        "gml": 36.8,
+        "xnli_3cyc": 47.24,
+        "big3_mean": 46.94,
+        "sib_acc": 75.49,
+        "slotA_bel": 30.56,
+        "slotA_gml": 32.35,
+        "slotA_xnli_mean": 51.93,
+        "slotA_sib": 28.92,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 20:43:41 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/s6_sw_geo_b14_23_noanchor/summary.json",
+        "delta_bel": 12.11,
+        "delta_gml": 4.61,
+        "delta_xnli": 10.4,
+        "delta_big3": 9.04,
+        "delta_sib": 9.31
+      },
+      "gen": {
+        "tydi": 38.12,
+        "gsm": 80.67,
+        "ife": 74.68,
+        "he": 68.29,
+        "en3": 74.55
+      }
+    },
+    {
+      "arm_id": "s9_ns_o32_whitened_lora",
+      "group": "step9c_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step9/s9_ns_o32_whitened_lora",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "Step 9C (Arm 2)",
+      "note": "NS-LoRA V1 (O_32 whitened)",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "s9_ns_o32_whitened_lora",
+        "bel": 57.22,
+        "gml": 36.11,
+        "xnli_3cyc": 45.37,
+        "big3_mean": 46.23,
+        "sib_acc": 74.51,
+        "slotA_bel": 32.0,
+        "slotA_gml": 37.38,
+        "slotA_xnli_mean": 70.07,
+        "slotA_sib": 30.39,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 22:54:58 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/s9_ns_o32_whitened_lora/summary.json",
+        "delta_bel": 12.55,
+        "delta_gml": 3.92,
+        "delta_xnli": 8.53,
+        "delta_big3": 8.33,
+        "delta_sib": 8.33
+      },
+      "gen": {
+        "tydi": 35.09,
+        "gsm": 84.38,
+        "ife": 79.3,
+        "he": 71.34,
+        "en3": 78.34
+      }
+    },
+    {
+      "arm_id": "s9_ns_o32_whitened_fft",
+      "group": "step9c_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step9/s9_ns_o32_whitened_fft",
+      "kind": "full",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "Step 9C (Arm 4)",
+      "note": "NS-FFT V1 (O_32 whitened)",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "s9_ns_o32_whitened_fft",
+        "bel": 64.33,
+        "gml": 38.97,
+        "xnli_3cyc": 52.7,
+        "big3_mean": 52.0,
+        "sib_acc": 75.49,
+        "slotA_bel": 27.89,
+        "slotA_gml": 26.95,
+        "slotA_xnli_mean": 36.05,
+        "slotA_sib": 25.98,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 21:09:47 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/s9_ns_o32_whitened_fft/summary.json",
+        "delta_bel": 19.66,
+        "delta_gml": 6.78,
+        "delta_xnli": 15.86,
+        "delta_big3": 14.1,
+        "delta_sib": 9.31
+      },
+      "gen": {
+        "tydi": 34.81,
+        "gsm": 80.52,
+        "ife": 72.27,
+        "he": 70.12,
+        "en3": 74.3
+      }
+    },
+    {
+      "arm_id": "s9_ns_uniform_ae_lora",
+      "group": "step9c_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data1/lixiaoyang/checkpoints/icml27_step9/s9_ns_uniform_ae_lora",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "Step 9C (Arm 1 / AlphaEdit)",
+      "note": "AlphaEdit Uniform Null-Space LoRA",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "s9_ns_uniform_ae_lora",
+        "bel": 57.0,
+        "gml": 36.55,
+        "xnli_3cyc": 46.37,
+        "big3_mean": 46.64,
+        "sib_acc": 75.0,
+        "slotA_bel": 32.11,
+        "slotA_gml": 36.07,
+        "slotA_xnli_mean": 67.23,
+        "slotA_sib": 30.39,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 23:21:34 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/s9_ns_uniform_ae_lora/summary.json",
+        "delta_bel": 12.33,
+        "delta_gml": 4.36,
+        "delta_xnli": 9.53,
+        "delta_big3": 8.74,
+        "delta_sib": 8.82
+      },
+      "gen": {
+        "tydi": 34.54,
+        "gsm": 81.05,
+        "ife": 76.16,
+        "he": 68.9,
+        "en3": 75.37
+      }
+    },
+    {
+      "arm_id": "baseline_l2sp_lora",
+      "group": "main_sw",
+      "base_model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "checkpoint": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/baseline_l2sp_lora",
+      "kind": "lora",
+      "tasks": [
+        "belebele:sw",
+        "xnli:sw",
+        "gmmlu:sw",
+        "sib:sw"
+      ],
+      "rollback_blocks": null,
+      "tier": 1,
+      "paper_table": "表 2A (L2-SP LoRA)",
+      "note": "L2-SP LoRA 基线（Step 10 未另训新 L2-SP，复用现有权重正则基线）",
+      "cyclic_tasks": [
+        "xnli"
+      ],
+      "mc": {
+        "arm_id": "baseline_l2sp_lora",
+        "bel": 56.44,
+        "gml": 36.85,
+        "xnli_3cyc": 51.38,
+        "big3_mean": 48.22,
+        "sib_acc": 74.02,
+        "slotA_bel": 29.33,
+        "slotA_gml": 29.68,
+        "slotA_xnli_mean": 46.42,
+        "slotA_sib": 25.98,
+        "config_sha256": "741c675acd1063b75626802c51a3d6978d184c9f0fc3674d669230f43904cd1d",
+        "date": "2026-12-03 21:36:11 CST",
+        "summary_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_unified_eval/runs/baseline_l2sp_lora/summary.json",
+        "delta_bel": 11.77,
+        "delta_gml": 4.66,
+        "delta_xnli": 14.54,
+        "delta_big3": 10.32,
+        "delta_sib": 7.84
+      },
+      "gen": {
+        "tydi": 35.98,
+        "gsm": 78.09,
+        "ife": 73.75,
+        "he": 68.9,
+        "en3": 73.58
+      }
+    }
+  ],
+  "skipped": []
+}
