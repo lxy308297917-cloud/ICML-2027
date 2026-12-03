@@ -1,0 +1,260 @@
+metric_key,metric_name,layer_agg,table_role,benchmark,n,pearson_r,ci95_lo,ci95_hi,pearson_p,spearman_rho,spearman_p,partial_r_ctrl_fert,steiger_z_vs_o32,steiger_p_vs_o32
+raw_cosine_max,Raw Cosine,Layer Max (all 36),main,belebele,19,0.4106,-0.0536,0.7289,0.08077172,0.8386,7.29e-06,0.5049,5.6783,1.360e-08
+raw_cosine_max,Raw Cosine,Layer Max (all 36),main,gmmlu,8,0.3942,-0.4299,0.86,0.33391121,0.7619,0.02800494,0.2756,3.7689,1.640e-04
+raw_cosine_max,Raw Cosine,Layer Max (all 36),main,sib200,7,0.3015,-0.5842,0.8594,0.51113812,0.6847,0.08966645,0.8095,2.2515,2.435e-02
+raw_cosine_max,Raw Cosine,Layer Max (all 36),main,xnli,14,0.5495,0.0267,0.8363,0.04181158,0.5165,0.05863716,0.6441,3.375,7.382e-04
+raw_cosine_max,Raw Cosine,Layer Max (all 36),main,gmmlu_10,10,0.4677,-0.2295,0.8477,0.17288499,0.8303,0.00294023,0.2093,3.573,3.529e-04
+raw_cosine_max,Raw Cosine,Layer Max (all 36),main,macro_3bench_main,3,0.3688,,,,0.7617,,0.53,,
+raw_cosine_max,Raw Cosine,Layer Max (all 36),main,macro_4bench_all,4,0.414,,,,0.7004,,0.5585,,
+centered_cosine_max,Centered Cosine,Layer Max (all 36),main,belebele,19,0.783,0.5103,0.9126,7.367e-05,0.886,4.5e-07,0.8286,4.4462,8.740e-06
+centered_cosine_max,Centered Cosine,Layer Max (all 36),main,gmmlu,8,0.8251,0.2877,0.9673,0.01168061,0.7857,0.02081513,0.8391,2.9324,3.364e-03
+centered_cosine_max,Centered Cosine,Layer Max (all 36),main,sib200,7,0.8515,0.2743,0.9777,0.0150514,0.7568,0.0489051,0.9184,1.0081,3.134e-01
+centered_cosine_max,Centered Cosine,Layer Max (all 36),main,xnli,14,0.8441,0.5679,0.9495,0.00014662,0.6659,0.009323,0.8142,2.2137,2.685e-02
+centered_cosine_max,Centered Cosine,Layer Max (all 36),main,gmmlu_10,10,0.8231,0.4016,0.9568,0.00344045,0.8182,0.00381492,0.7928,2.551,1.074e-02
+centered_cosine_max,Centered Cosine,Layer Max (all 36),main,macro_3bench_main,3,0.8199,,,,0.8095,,0.862,,
+centered_cosine_max,Centered Cosine,Layer Max (all 36),main,macro_4bench_all,4,0.8259,,,,0.7736,,0.8501,,
+linear_cka_max,Linear CKA,Layer Max (all 36),main,belebele,19,0.7232,0.4005,0.8863,0.00046758,0.7877,6.225e-05,0.7276,4.9478,7.506e-07
+linear_cka_max,Linear CKA,Layer Max (all 36),main,gmmlu,8,0.8228,0.2812,0.9669,0.01212514,0.6429,0.08555889,0.8139,2.9809,2.874e-03
+linear_cka_max,Linear CKA,Layer Max (all 36),main,sib200,7,0.5976,-0.2827,0.9315,0.15646156,0.6667,0.10192046,0.6163,1.8077,7.065e-02
+linear_cka_max,Linear CKA,Layer Max (all 36),main,xnli,14,0.7355,0.336,0.9107,0.0027192,0.7934,0.00070753,0.6763,2.8817,3.955e-03
+linear_cka_max,Linear CKA,Layer Max (all 36),main,gmmlu_10,10,0.8509,0.4767,0.9641,0.0017969,0.6727,0.03304122,0.823,2.3644,1.806e-02
+linear_cka_max,Linear CKA,Layer Max (all 36),main,macro_3bench_main,3,0.7145,,,,0.6991,,0.7193,,
+linear_cka_max,Linear CKA,Layer Max (all 36),main,macro_4bench_all,4,0.7198,,,,0.7227,,0.7085,,
+svcca_99_max,SVCCA (99% var),Layer Max (all 36),main,belebele,19,0.0062,-0.4493,0.4591,0.97984604,-0.1632,0.50451572,0.2887,6.0539,1.414e-09
+svcca_99_max,SVCCA (99% var),Layer Max (all 36),main,gmmlu,8,0.2335,-0.564,0.8056,0.5778836,0.4048,0.31988864,0.91,3.8877,1.012e-04
+svcca_99_max,SVCCA (99% var),Layer Max (all 36),main,sib200,7,0.3659,-0.5344,0.8772,0.41952862,0.3063,0.50402701,0.6233,1.6547,9.799e-02
+svcca_99_max,SVCCA (99% var),Layer Max (all 36),main,xnli,14,-0.1501,-0.6304,0.4134,0.60861013,-0.1121,0.70283316,0.1515,4.6326,3.611e-06
+svcca_99_max,SVCCA (99% var),Layer Max (all 36),main,gmmlu_10,10,0.1421,-0.5355,0.7083,0.69541169,0.2121,0.55630578,0.8893,3.9637,7.380e-05
+svcca_99_max,SVCCA (99% var),Layer Max (all 36),main,macro_3bench_main,3,0.2019,,,,0.1826,,0.6073,,
+svcca_99_max,SVCCA (99% var),Layer Max (all 36),main,macro_4bench_all,4,0.1139,,,,0.109,,0.4934,,
+svcca_99_mean,SVCCA (99% var),Layer Mean (all 36),main,belebele,19,0.6882,0.3404,0.8703,0.0011245,0.214,0.37892417,0.891,4.576,4.740e-06
+svcca_99_mean,SVCCA (99% var),Layer Mean (all 36),main,gmmlu,8,0.6208,-0.149,0.9221,0.1004568,0.4286,0.28940322,0.9421,3.5237,4.256e-04
+svcca_99_mean,SVCCA (99% var),Layer Mean (all 36),main,sib200,7,0.7349,-0.0407,0.9579,0.05988768,0.3424,0.45225122,0.8162,1.0274,3.042e-01
+svcca_99_mean,SVCCA (99% var),Layer Mean (all 36),main,xnli,14,0.3467,-0.2254,0.741,0.22464133,0.244,0.4006248,0.8261,3.7674,1.650e-04
+svcca_99_mean,SVCCA (99% var),Layer Mean (all 36),main,gmmlu_10,10,0.5767,-0.0831,0.885,0.0809195,0.2848,0.42503815,0.9389,3.4475,5.658e-04
+svcca_99_mean,SVCCA (99% var),Layer Mean (all 36),main,macro_3bench_main,3,0.6813,,,,0.3283,,0.8831,,
+svcca_99_mean,SVCCA (99% var),Layer Mean (all 36),main,macro_4bench_all,4,0.5977,,,,0.3072,,0.8689,,
+svcca_k32_max,SVCCA (k=32),Layer Max (all 36),appendix,belebele,19,0.9707,0.9237,0.9889,0.0,0.9684,0.0,0.9789,0.6385,5.231e-01
+svcca_k32_max,SVCCA (k=32),Layer Max (all 36),appendix,gmmlu,8,0.9971,0.9835,0.9995,6e-08,0.9762,3.314e-05,0.9968,-2.0458,4.078e-02
+svcca_k32_max,SVCCA (k=32),Layer Max (all 36),appendix,sib200,7,0.9168,0.529,0.9879,0.00366195,0.8829,0.00845034,0.9685,-0.1934,8.466e-01
+svcca_k32_max,SVCCA (k=32),Layer Max (all 36),appendix,xnli,14,0.9416,0.8214,0.9817,5e-07,0.7934,0.00070753,0.9323,0.5613,5.746e-01
+svcca_k32_max,SVCCA (k=32),Layer Max (all 36),appendix,gmmlu_10,10,0.9967,0.9856,0.9993,0.0,0.9152,0.00020447,0.996,-3.0452,2.325e-03
+svcca_k32_max,SVCCA (k=32),Layer Max (all 36),appendix,macro_3bench_main,3,0.9615,,,,0.9425,,0.9814,,
+svcca_k32_max,SVCCA (k=32),Layer Max (all 36),appendix,macro_4bench_all,4,0.9566,,,,0.9052,,0.9691,,
+svcca_k32_mean,SVCCA (k=32),Layer Mean (all 36),appendix,belebele,19,0.944,0.8575,0.9786,0.0,0.9632,0.0,0.9706,2.7793,5.448e-03
+svcca_k32_mean,SVCCA (k=32),Layer Mean (all 36),appendix,gmmlu,8,0.9932,0.9616,0.9988,7.7e-07,0.9762,3.314e-05,0.9962,-0.5837,5.594e-01
+svcca_k32_mean,SVCCA (k=32),Layer Mean (all 36),appendix,sib200,7,0.867,0.3283,0.9801,0.01152001,0.8829,0.00845034,0.9509,1.7346,8.281e-02
+svcca_k32_mean,SVCCA (k=32),Layer Mean (all 36),appendix,xnli,14,0.9335,0.7983,0.9791,1.08e-06,0.8198,0.00033144,0.9268,0.8534,3.934e-01
+svcca_k32_mean,SVCCA (k=32),Layer Mean (all 36),appendix,gmmlu_10,10,0.9928,0.9685,0.9984,1e-08,0.8909,0.00054214,0.9938,-1.7728,7.626e-02
+svcca_k32_mean,SVCCA (k=32),Layer Mean (all 36),appendix,macro_3bench_main,3,0.9347,,,,0.9408,,0.9726,,
+svcca_k32_mean,SVCCA (k=32),Layer Mean (all 36),appendix,macro_4bench_all,4,0.9344,,,,0.9105,,0.9611,,
+mexa_orig_mean,"MEXA (pos-weighted, orig)","Layer Mean (all 36, default)",main,belebele,19,0.7361,0.4234,0.892,0.00032723,0.9579,0.0,0.8308,4.8911,1.003e-06
+mexa_orig_mean,"MEXA (pos-weighted, orig)","Layer Mean (all 36, default)",main,gmmlu,8,0.934,0.6708,0.9882,0.00068402,0.9286,0.00086297,0.9817,1.9906,4.652e-02
+mexa_orig_mean,"MEXA (pos-weighted, orig)","Layer Mean (all 36, default)",main,sib200,7,0.7123,-0.0878,0.9538,0.0724809,0.8469,0.01619713,0.8904,2.0353,4.182e-02
+mexa_orig_mean,"MEXA (pos-weighted, orig)","Layer Mean (all 36, default)",main,xnli,14,0.7984,0.4646,0.9335,0.00061821,0.7319,0.00292463,0.8088,2.4489,1.433e-02
+mexa_orig_mean,"MEXA (pos-weighted, orig)","Layer Mean (all 36, default)",main,gmmlu_10,10,0.9436,0.7735,0.9869,4.137e-05,0.9515,2.28e-05,0.9785,1.2076,2.272e-01
+mexa_orig_mean,"MEXA (pos-weighted, orig)","Layer Mean (all 36, default)",main,macro_3bench_main,3,0.7941,,,,0.9111,,0.901,,
+mexa_orig_mean,"MEXA (pos-weighted, orig)","Layer Mean (all 36, default)",main,macro_4bench_all,4,0.7952,,,,0.8663,,0.8779,,
+mexa_orig_max,"MEXA (pos-weighted, orig)","Layer Max (all 36, incl. edges)",main,belebele,19,0.806,0.5549,0.9225,3.102e-05,0.9456,0.0,0.9105,4.6104,4.019e-06
+mexa_orig_max,"MEXA (pos-weighted, orig)","Layer Max (all 36, incl. edges)",main,gmmlu,8,0.9328,0.6657,0.988,0.00072084,0.9048,0.00200828,0.9894,2.0052,4.494e-02
+mexa_orig_max,"MEXA (pos-weighted, orig)","Layer Max (all 36, incl. edges)",main,sib200,7,0.7524,-0.0014,0.961,0.05099132,0.8469,0.01619713,0.9542,1.9598,5.002e-02
+mexa_orig_max,"MEXA (pos-weighted, orig)","Layer Max (all 36, incl. edges)",main,xnli,14,0.8761,0.6456,0.9603,3.978e-05,0.7714,0.00123266,0.8896,1.7964,7.243e-02
+mexa_orig_max,"MEXA (pos-weighted, orig)","Layer Max (all 36, incl. edges)",main,gmmlu_10,10,0.9435,0.773,0.9869,4.176e-05,0.8545,0.0016368,0.9836,1.1782,2.387e-01
+mexa_orig_max,"MEXA (pos-weighted, orig)","Layer Max (all 36, incl. edges)",main,macro_3bench_main,3,0.8304,,,,0.8991,,0.9514,,
+mexa_orig_max,"MEXA (pos-weighted, orig)","Layer Max (all 36, incl. edges)",main,macro_4bench_all,4,0.8418,,,,0.8672,,0.9359,,
+nasca_orig_mean,NeuronXA-NASCA (orig),"Layer Mean (all 36, default)",main,belebele,19,0.8582,0.6622,0.9443,2.6e-06,0.9719,0.0,0.9424,4.1168,3.842e-05
+nasca_orig_mean,NeuronXA-NASCA (orig),"Layer Mean (all 36, default)",main,gmmlu,8,0.9677,0.8267,0.9943,8.25e-05,0.9762,3.314e-05,0.9962,1.2237,2.211e-01
+nasca_orig_mean,NeuronXA-NASCA (orig),"Layer Mean (all 36, default)",main,sib200,7,0.8564,0.291,0.9784,0.01387031,0.8829,0.00845034,0.9849,1.5482,1.216e-01
+nasca_orig_mean,NeuronXA-NASCA (orig),"Layer Mean (all 36, default)",main,xnli,14,0.8994,0.7055,0.968,1.201e-05,0.7143,0.00410441,0.9174,1.474,1.405e-01
+nasca_orig_mean,NeuronXA-NASCA (orig),"Layer Mean (all 36, default)",main,gmmlu_10,10,0.9736,0.8889,0.9939,2.06e-06,0.9758,1.47e-06,0.9956,0.1879,8.510e-01
+nasca_orig_mean,NeuronXA-NASCA (orig),"Layer Mean (all 36, default)",main,macro_3bench_main,3,0.8941,,,,0.9437,,0.9745,,
+nasca_orig_mean,NeuronXA-NASCA (orig),"Layer Mean (all 36, default)",main,macro_4bench_all,4,0.8954,,,,0.8863,,0.9602,,
+navca_orig_mean,NeuronXA-NAVCA (orig),"Layer Mean (all 36, default)",main,belebele,19,0.7667,0.4795,0.9056,0.00012852,0.9772,0.0,0.8589,4.7226,2.328e-06
+navca_orig_mean,NeuronXA-NAVCA (orig),"Layer Mean (all 36, default)",main,gmmlu,8,0.9445,0.7171,0.9902,0.00041002,0.9524,0.0002604,0.9872,1.8039,7.125e-02
+navca_orig_mean,NeuronXA-NAVCA (orig),"Layer Mean (all 36, default)",main,sib200,7,0.7603,0.017,0.9624,0.04723671,0.8829,0.00845034,0.9321,2.0148,4.393e-02
+navca_orig_mean,NeuronXA-NAVCA (orig),"Layer Mean (all 36, default)",main,xnli,14,0.8223,0.5175,0.9419,0.00030656,0.7363,0.00267645,0.8332,2.2773,2.277e-02
+navca_orig_mean,NeuronXA-NAVCA (orig),"Layer Mean (all 36, default)",main,gmmlu_10,10,0.9505,0.7992,0.9885,2.47e-05,0.9636,7.32e-06,0.9816,1.0334,3.014e-01
+navca_orig_mean,NeuronXA-NAVCA (orig),"Layer Mean (all 36, default)",main,macro_3bench_main,3,0.8238,,,,0.9375,,0.9261,,
+navca_orig_mean,NeuronXA-NAVCA (orig),"Layer Mean (all 36, default)",main,macro_4bench_all,4,0.8235,,,,0.8872,,0.9029,,
+o32_max,O_32 (Ours),"Layer Max (all 36, primary)",main,belebele,19,0.9757,0.9364,0.9908,0.0,0.9456,0.0,0.9819,,
+o32_max,O_32 (Ours),"Layer Max (all 36, primary)",main,gmmlu,8,0.9893,0.9397,0.9981,3.05e-06,0.9762,3.314e-05,0.988,,
+o32_max,O_32 (Ours),"Layer Max (all 36, primary)",main,sib200,7,0.9142,0.5172,0.9875,0.00395327,0.8829,0.00845034,0.9785,,
+o32_max,O_32 (Ours),"Layer Max (all 36, primary)",main,xnli,14,0.9532,0.8552,0.9854,1.4e-07,0.8637,6.846e-05,0.9457,,
+o32_max,O_32 (Ours),"Layer Max (all 36, primary)",main,gmmlu_10,10,0.9771,0.9032,0.9948,1.16e-06,0.8182,0.00381492,0.9733,,
+o32_max,O_32 (Ours),"Layer Max (all 36, primary)",main,macro_3bench_main,3,0.9597,,,,0.9349,,0.9828,,
+o32_max,O_32 (Ours),"Layer Max (all 36, primary)",main,macro_4bench_all,4,0.9581,,,,0.9171,,0.9735,,
+o32_mean_all36,"O_32 (Ours, all-layer mean)","Layer Mean (all 36, parity)",main,belebele,19,0.8947,0.7421,0.9591,2.4e-07,0.9649,0.0,0.948,3.797,1.465e-04
+o32_mean_all36,"O_32 (Ours, all-layer mean)","Layer Mean (all 36, parity)",main,gmmlu,8,0.9797,0.8881,0.9964,2.066e-05,0.9762,3.314e-05,0.9935,0.7199,4.716e-01
+o32_mean_all36,"O_32 (Ours, all-layer mean)","Layer Mean (all 36, parity)",main,sib200,7,0.8238,0.1863,0.9731,0.02271592,0.8829,0.00845034,0.9423,1.9641,4.952e-02
+o32_mean_all36,"O_32 (Ours, all-layer mean)","Layer Mean (all 36, parity)",main,xnli,14,0.9091,0.7313,0.9712,6.67e-06,0.7802,0.00099449,0.9128,1.3383,1.808e-01
+o32_mean_all36,"O_32 (Ours, all-layer mean)","Layer Mean (all 36, parity)",main,gmmlu_10,10,0.9834,0.9288,0.9962,3.3e-07,0.9394,5.484e-05,0.9934,-0.4228,6.724e-01
+o32_mean_all36,"O_32 (Ours, all-layer mean)","Layer Mean (all 36, parity)",main,macro_3bench_main,3,0.8994,,,,0.9413,,0.9613,,
+o32_mean_all36,"O_32 (Ours, all-layer mean)","Layer Mean (all 36, parity)",main,macro_4bench_all,4,0.9018,,,,0.901,,0.9491,,
+o32_mean_b12_23,"O_32 (Ours, core B12-23 mean)",Core B12-23 Mean (parity),main,belebele,19,0.9663,0.9125,0.9872,0.0,0.9456,0.0,0.9786,2.5586,1.051e-02
+o32_mean_b12_23,"O_32 (Ours, core B12-23 mean)",Core B12-23 Mean (parity),main,gmmlu,8,0.9933,0.9622,0.9988,7.3e-07,0.9762,3.314e-05,0.993,-1.1945,2.323e-01
+o32_mean_b12_23,"O_32 (Ours, core B12-23 mean)",Core B12-23 Mean (parity),main,sib200,7,0.8996,0.4542,0.9852,0.00581068,0.8829,0.00845034,0.9727,1.647,9.956e-02
+o32_mean_b12_23,"O_32 (Ours, core B12-23 mean)",Core B12-23 Mean (parity),main,xnli,14,0.955,0.8605,0.986,1.1e-07,0.8637,6.846e-05,0.9463,-0.3127,7.545e-01
+o32_mean_b12_23,"O_32 (Ours, core B12-23 mean)",Core B12-23 Mean (parity),main,gmmlu_10,10,0.9837,0.9302,0.9963,3e-07,0.8545,0.0016368,0.9799,-1.4973,1.343e-01
+o32_mean_b12_23,"O_32 (Ours, core B12-23 mean)",Core B12-23 Mean (parity),main,macro_3bench_main,3,0.9531,,,,0.9349,,0.9814,,
+o32_mean_b12_23,"O_32 (Ours, core B12-23 mean)",Core B12-23 Mean (parity),main,macro_4bench_all,4,0.9536,,,,0.9171,,0.9727,,
+mexa_cen_mean,"MEXA (pos-weighted, centered)",Layer Mean (all 36),appendix,belebele,19,0.9682,0.9176,0.988,0.0,0.8825,5.8e-07,0.9669,0.873,3.827e-01
+mexa_cen_mean,"MEXA (pos-weighted, centered)",Layer Mean (all 36),appendix,gmmlu,8,0.9907,0.9475,0.9984,1.99e-06,0.9762,3.314e-05,0.9919,-0.237,8.127e-01
+mexa_cen_mean,"MEXA (pos-weighted, centered)",Layer Mean (all 36),appendix,sib200,7,0.9515,0.6999,0.993,0.00097099,0.8829,0.00845034,0.9804,-1.4717,1.411e-01
+mexa_cen_mean,"MEXA (pos-weighted, centered)",Layer Mean (all 36),appendix,xnli,14,0.9177,0.7544,0.974,3.76e-06,0.8505,0.00011566,0.9344,1.4703,1.415e-01
+mexa_cen_mean,"MEXA (pos-weighted, centered)",Layer Mean (all 36),appendix,gmmlu_10,10,0.9528,0.8079,0.9891,2.043e-05,0.7939,0.00609992,0.9525,1.7767,7.562e-02
+mexa_cen_mean,"MEXA (pos-weighted, centered)",Layer Mean (all 36),appendix,macro_3bench_main,3,0.9701,,,,0.9139,,0.9797,,
+mexa_cen_mean,"MEXA (pos-weighted, centered)",Layer Mean (all 36),appendix,macro_4bench_all,4,0.957,,,,0.898,,0.9684,,
+mexa_cen_max,"MEXA (pos-weighted, centered)",Layer Max (all 36),appendix,belebele,19,0.9747,0.9341,0.9904,0.0,0.8978,1.9e-07,0.9743,0.0903,9.280e-01
+mexa_cen_max,"MEXA (pos-weighted, centered)",Layer Max (all 36),appendix,gmmlu,8,0.9716,0.8463,0.995,5.625e-05,0.9762,3.314e-05,0.968,1.4666,1.425e-01
+mexa_cen_max,"MEXA (pos-weighted, centered)",Layer Max (all 36),appendix,sib200,7,0.9444,0.6626,0.992,0.00135706,0.8829,0.00845034,0.9813,-1.0334,3.014e-01
+mexa_cen_max,"MEXA (pos-weighted, centered)",Layer Max (all 36),appendix,xnli,14,0.924,0.7718,0.9761,2.36e-06,0.8713,4.947e-05,0.9415,1.1016,2.706e-01
+mexa_cen_max,"MEXA (pos-weighted, centered)",Layer Max (all 36),appendix,gmmlu_10,10,0.9624,0.8444,0.9913,8.37e-06,0.8545,0.0016368,0.9552,1.1308,2.581e-01
+mexa_cen_max,"MEXA (pos-weighted, centered)",Layer Max (all 36),appendix,macro_3bench_main,3,0.9636,,,,0.919,,0.9745,,
+mexa_cen_max,"MEXA (pos-weighted, centered)",Layer Max (all 36),appendix,macro_4bench_all,4,0.9537,,,,0.907,,0.9663,,
+nasca_orig_max,NeuronXA-NASCA (orig),Layer Max (all 36),appendix,belebele,19,0.9732,0.9303,0.9899,0.0,0.9503,0.0,0.9776,0.2121,8.320e-01
+nasca_orig_max,NeuronXA-NASCA (orig),Layer Max (all 36),appendix,gmmlu,8,0.9727,0.8521,0.9952,4.978e-05,0.9762,3.314e-05,0.97,1.0879,2.766e-01
+nasca_orig_max,NeuronXA-NASCA (orig),Layer Max (all 36),appendix,sib200,7,0.9847,0.8961,0.9978,5.528e-05,0.8829,0.00845034,0.9962,-2.0344,4.191e-02
+nasca_orig_max,NeuronXA-NASCA (orig),Layer Max (all 36),appendix,xnli,14,0.9032,0.7154,0.9693,9.64e-06,0.8062,0.00049712,0.9014,1.4405,1.497e-01
+nasca_orig_max,NeuronXA-NASCA (orig),Layer Max (all 36),appendix,gmmlu_10,10,0.9741,0.891,0.9941,1.9e-06,0.8598,0.00142331,0.9698,0.1819,8.557e-01
+nasca_orig_max,NeuronXA-NASCA (orig),Layer Max (all 36),appendix,macro_3bench_main,3,0.9769,,,,0.9365,,0.9813,,
+nasca_orig_max,NeuronXA-NASCA (orig),Layer Max (all 36),appendix,macro_4bench_all,4,0.9585,,,,0.9039,,0.9613,,
+nasca_cen_mean,NeuronXA-NASCA (centered),Layer Mean (all 36),appendix,belebele,19,0.9945,0.9854,0.9979,0.0,0.9439,0.0,0.9945,-3.3298,8.691e-04
+nasca_cen_mean,NeuronXA-NASCA (centered),Layer Mean (all 36),appendix,gmmlu,8,0.9659,0.8182,0.994,9.631e-05,0.9762,3.314e-05,0.9751,1.6592,9.708e-02
+nasca_cen_mean,NeuronXA-NASCA (centered),Layer Mean (all 36),appendix,sib200,7,0.9721,0.8172,0.996,0.00024699,0.8829,0.00845034,0.9943,-1.8636,6.238e-02
+nasca_cen_mean,NeuronXA-NASCA (centered),Layer Mean (all 36),appendix,xnli,14,0.9337,0.799,0.9792,1.06e-06,0.8066,0.00049111,0.9274,0.8645,3.873e-01
+nasca_cen_mean,NeuronXA-NASCA (centered),Layer Mean (all 36),appendix,gmmlu_10,10,0.9676,0.8648,0.9925,4.64e-06,0.8909,0.00054214,0.9756,0.6273,5.305e-01
+nasca_cen_mean,NeuronXA-NASCA (centered),Layer Mean (all 36),appendix,macro_3bench_main,3,0.9775,,,,0.9343,,0.988,,
+nasca_cen_mean,NeuronXA-NASCA (centered),Layer Mean (all 36),appendix,macro_4bench_all,4,0.9666,,,,0.9024,,0.9728,,
+nasca_cen_max,NeuronXA-NASCA (centered),Layer Max (all 36),appendix,belebele,19,0.9699,0.9217,0.9886,0.0,0.9354,0.0,0.9854,0.4646,6.422e-01
+nasca_cen_max,NeuronXA-NASCA (centered),Layer Max (all 36),appendix,gmmlu,8,0.8734,0.4388,0.9769,0.00460121,0.994,5.3e-07,0.9396,2.8405,4.504e-03
+nasca_cen_max,NeuronXA-NASCA (centered),Layer Max (all 36),appendix,sib200,7,0.9937,0.9565,0.9991,5.91e-06,0.9536,0.00086657,0.9942,-2.57,1.017e-02
+nasca_cen_max,NeuronXA-NASCA (centered),Layer Max (all 36),appendix,xnli,14,0.8301,0.5352,0.9446,0.00023841,0.9532,1.4e-07,0.8843,2.2693,2.325e-02
+nasca_cen_max,NeuronXA-NASCA (centered),Layer Max (all 36),appendix,gmmlu_10,10,0.8781,0.5557,0.9709,0.00083206,0.9232,0.00013872,0.9433,2.3667,1.795e-02
+nasca_cen_max,NeuronXA-NASCA (centered),Layer Max (all 36),appendix,macro_3bench_main,3,0.9457,,,,0.961,,0.9731,,
+nasca_cen_max,NeuronXA-NASCA (centered),Layer Max (all 36),appendix,macro_4bench_all,4,0.9168,,,,0.959,,0.9509,,
+navca_orig_max,NeuronXA-NAVCA (orig),Layer Max (all 36),appendix,belebele,19,0.9257,0.8136,0.9715,1e-08,0.9741,0.0,0.9719,2.7161,6.606e-03
+navca_orig_max,NeuronXA-NAVCA (orig),Layer Max (all 36),appendix,gmmlu,8,0.9606,0.7923,0.9931,0.00014803,0.994,5.3e-07,0.9808,1.4583,1.448e-01
+navca_orig_max,NeuronXA-NAVCA (orig),Layer Max (all 36),appendix,sib200,7,0.8942,0.432,0.9844,0.00660533,0.8727,0.0103519,0.9961,0.4379,6.615e-01
+navca_orig_max,NeuronXA-NAVCA (orig),Layer Max (all 36),appendix,xnli,14,0.9505,0.8472,0.9846,1.9e-07,0.7921,0.00073297,0.941,0.1186,9.056e-01
+navca_orig_max,NeuronXA-NAVCA (orig),Layer Max (all 36),appendix,gmmlu_10,10,0.9657,0.8575,0.9921,5.78e-06,0.8997,0.00039167,0.9772,0.5532,5.801e-01
+navca_orig_max,NeuronXA-NAVCA (orig),Layer Max (all 36),appendix,macro_3bench_main,3,0.9268,,,,0.9469,,0.9829,,
+navca_orig_max,NeuronXA-NAVCA (orig),Layer Max (all 36),appendix,macro_4bench_all,4,0.9327,,,,0.9082,,0.9725,,
+navca_cen_mean,NeuronXA-NAVCA (centered),Layer Mean (all 36),appendix,belebele,19,0.9898,0.9731,0.9962,0.0,0.9632,0.0,0.9929,-2.6425,8.230e-03
+navca_cen_mean,NeuronXA-NAVCA (centered),Layer Mean (all 36),appendix,gmmlu,8,0.9812,0.8961,0.9967,1.639e-05,0.9762,3.314e-05,0.9835,0.9837,3.253e-01
+navca_cen_mean,NeuronXA-NAVCA (centered),Layer Mean (all 36),appendix,sib200,7,0.9571,0.7305,0.9938,0.00071681,0.8829,0.00845034,0.9905,-1.6948,9.011e-02
+navca_cen_mean,NeuronXA-NAVCA (centered),Layer Mean (all 36),appendix,xnli,14,0.9497,0.8447,0.9843,2.1e-07,0.8505,0.00011566,0.9408,0.2015,8.403e-01
+navca_cen_mean,NeuronXA-NAVCA (centered),Layer Mean (all 36),appendix,gmmlu_10,10,0.9819,0.9228,0.9959,4.6e-07,0.9394,5.484e-05,0.9834,-0.4651,6.419e-01
+navca_cen_mean,NeuronXA-NAVCA (centered),Layer Mean (all 36),appendix,macro_3bench_main,3,0.976,,,,0.9408,,0.989,,
+navca_cen_mean,NeuronXA-NAVCA (centered),Layer Mean (all 36),appendix,macro_4bench_all,4,0.9695,,,,0.9182,,0.9769,,
+navca_cen_max,NeuronXA-NAVCA (centered),Layer Max (all 36),appendix,belebele,19,0.9678,0.9165,0.9878,0.0,0.9042,1.1e-07,0.9817,0.5999,5.486e-01
+navca_cen_max,NeuronXA-NAVCA (centered),Layer Max (all 36),appendix,gmmlu,8,0.8745,0.4425,0.9771,0.00448881,0.9759,3.436e-05,0.9325,2.8464,4.422e-03
+navca_cen_max,NeuronXA-NAVCA (centered),Layer Max (all 36),appendix,sib200,7,0.994,0.9584,0.9992,5.28e-06,0.9536,0.00086657,0.9949,-2.6297,8.546e-03
+navca_cen_max,NeuronXA-NAVCA (centered),Layer Max (all 36),appendix,xnli,14,0.8269,0.528,0.9435,0.00026439,0.9644,3e-08,0.8852,2.2889,2.209e-02
+navca_cen_max,NeuronXA-NAVCA (centered),Layer Max (all 36),appendix,gmmlu_10,10,0.8792,0.5592,0.9712,0.00080234,0.8924,0.00051382,0.9365,2.3677,1.790e-02
+navca_cen_max,NeuronXA-NAVCA (centered),Layer Max (all 36),appendix,macro_3bench_main,3,0.9454,,,,0.9446,,0.9697,,
+navca_cen_max,NeuronXA-NAVCA (centered),Layer Max (all 36),appendix,macro_4bench_all,4,0.9158,,,,0.9495,,0.9486,,
+neg_fertility,Simple Control: -Fertility,Tokenizer scalar,control,belebele,19,0.2177,-0.2624,0.6115,0.37051148,0.693,0.00100433,,5.939,2.868e-09
+neg_fertility,Simple Control: -Fertility,Tokenizer scalar,control,gmmlu,8,0.336,-0.483,0.8415,0.41575372,0.7143,0.04652823,,3.8066,1.409e-04
+neg_fertility,Simple Control: -Fertility,Tokenizer scalar,control,sib200,7,0.072,-0.7201,0.7826,0.87816861,0.5946,0.15908999,,2.3618,1.819e-02
+neg_fertility,Simple Control: -Fertility,Tokenizer scalar,control,xnli,14,0.3991,-0.1668,0.7672,0.15750246,0.5077,0.06383916,,3.6424,2.701e-04
+neg_fertility,Simple Control: -Fertility,Tokenizer scalar,control,gmmlu_10,10,0.433,-0.2703,0.835,0.2113019,0.7818,0.00754701,,3.602,3.158e-04
+neg_fertility,Simple Control: -Fertility,Tokenizer scalar,control,macro_3bench_main,3,0.2086,,,,0.6673,,,,
+neg_fertility,Simple Control: -Fertility,Tokenizer scalar,control,macro_4bench_all,4,0.2562,,,,0.6274,,,,
+base_logprob_per_tok,Simple Control: Base logP/tok,LM output scalar,control,belebele,19,0.5299,0.0997,0.7932,0.01961752,0.0351,0.88660312,0.9457,5.0667,4.048e-07
+base_logprob_per_tok,Simple Control: Base logP/tok,LM output scalar,control,gmmlu,8,0.4203,-0.4041,0.8679,0.2998693,0.381,0.35181255,0.9446,3.8009,1.442e-04
+base_logprob_per_tok,Simple Control: Base logP/tok,LM output scalar,control,sib200,7,0.65,-0.2018,0.942,0.11398329,0.1802,0.69904577,0.9687,1.2414,2.145e-01
+base_logprob_per_tok,Simple Control: Base logP/tok,LM output scalar,control,xnli,14,0.1071,-0.449,0.6034,0.71543799,-0.0286,0.92276138,0.818,4.1494,3.333e-05
+base_logprob_per_tok,Simple Control: Base logP/tok,LM output scalar,control,gmmlu_10,10,0.34,-0.3685,0.7987,0.33641435,0.1636,0.65147734,0.9339,3.8278,1.293e-04
+base_logprob_per_tok,Simple Control: Base logP/tok,LM output scalar,control,macro_3bench_main,3,0.5334,,,,0.1988,,0.953,,
+base_logprob_per_tok,Simple Control: Base logP/tok,LM output scalar,control,macro_4bench_all,4,0.4268,,,,0.1419,,0.9193,,
+base_logprob_per_char,Simple Control: Base logP/char,LM output scalar,control,belebele,19,0.7468,0.4429,0.8968,0.00023896,0.6684,0.00175733,0.7641,4.5416,5.583e-06
+base_logprob_per_char,Simple Control: Base logP/char,LM output scalar,control,gmmlu,8,0.9395,0.6946,0.9892,0.00053007,0.9524,0.0002604,0.9685,2.0465,4.071e-02
+base_logprob_per_char,Simple Control: Base logP/char,LM output scalar,control,sib200,7,0.8733,0.3512,0.9811,0.01024185,0.8829,0.00845034,0.9063,0.7705,4.410e-01
+base_logprob_per_char,Simple Control: Base logP/char,LM output scalar,control,xnli,14,0.4613,-0.0917,0.7968,0.09685493,0.7451,0.00223004,0.5269,3.6996,2.159e-04
+base_logprob_per_char,Simple Control: Base logP/char,LM output scalar,control,gmmlu_10,10,0.5173,-0.1666,0.8652,0.12568079,0.4182,0.22911284,0.5944,3.8569,1.148e-04
+base_logprob_per_char,Simple Control: Base logP/char,LM output scalar,control,macro_3bench_main,3,0.8532,,,,0.8346,,0.8796,,
+base_logprob_per_char,Simple Control: Base logP/char,LM output scalar,control,macro_4bench_all,4,0.7552,,,,0.8122,,0.7914,,
+pwcca_99_max,PWCCA (99% var),Layer Max (all 36),main,belebele,19,0.5192,0.0851,0.7877,0.02271325,0.4982,0.02992128,0.5677,5.2964,1.181e-07
+pwcca_99_max,PWCCA (99% var),Layer Max (all 36),main,gmmlu,8,0.7238,0.039,0.946,0.04237295,0.6905,0.05799032,0.8626,3.3098,9.336e-04
+pwcca_99_max,PWCCA (99% var),Layer Max (all 36),main,sib200,7,0.5349,-0.3653,0.9181,0.21603266,0.5045,0.24820311,0.5393,1.648,9.935e-02
+pwcca_99_max,PWCCA (99% var),Layer Max (all 36),main,xnli,14,0.2484,-0.325,0.6883,0.39187833,0.3407,0.23331605,0.264,4.2031,2.633e-05
+pwcca_99_max,PWCCA (99% var),Layer Max (all 36),main,gmmlu_10,10,0.7417,0.2104,0.9348,0.01405614,0.7212,0.01857316,0.8718,2.991,2.781e-03
+pwcca_99_max,PWCCA (99% var),Layer Max (all 36),main,macro_3bench_main,3,0.5926,,,,0.5644,,0.6565,,
+pwcca_99_max,PWCCA (99% var),Layer Max (all 36),main,macro_4bench_all,4,0.5066,,,,0.5085,,0.5584,,
+pwcca_99_mean,PWCCA (99% var),Layer Mean (all 36),main,belebele,19,0.6857,0.3362,0.8692,0.0011917,0.1737,0.47701715,0.8826,4.5879,4.477e-06
+pwcca_99_mean,PWCCA (99% var),Layer Mean (all 36),main,gmmlu,8,0.6159,-0.1569,0.9209,0.10402216,0.4286,0.28940322,0.9359,3.5303,4.151e-04
+pwcca_99_mean,PWCCA (99% var),Layer Mean (all 36),main,sib200,7,0.7281,-0.0553,0.9566,0.0635563,0.3424,0.45225122,0.8119,1.0488,2.943e-01
+pwcca_99_mean,PWCCA (99% var),Layer Mean (all 36),main,xnli,14,0.3257,-0.2477,0.7301,0.25585037,0.1912,0.51258397,0.819,3.8015,1.438e-04
+pwcca_99_mean,PWCCA (99% var),Layer Mean (all 36),main,gmmlu_10,10,0.5557,-0.1137,0.8781,0.09531652,0.2848,0.42503815,0.926,3.4944,4.751e-04
+pwcca_99_mean,PWCCA (99% var),Layer Mean (all 36),main,macro_3bench_main,3,0.6766,,,,0.3149,,0.8768,,
+pwcca_99_mean,PWCCA (99% var),Layer Mean (all 36),main,macro_4bench_all,4,0.5888,,,,0.284,,0.8623,,
+pwcca_k32_max,PWCCA (k=32),Layer Max (all 36),appendix,belebele,19,0.9767,0.9392,0.9912,0.0,0.9754,0.0,0.9816,-0.1439,8.856e-01
+pwcca_k32_max,PWCCA (k=32),Layer Max (all 36),appendix,gmmlu,8,0.9956,0.9751,0.9992,2.1e-07,0.9762,3.314e-05,0.9955,-1.6869,9.162e-02
+pwcca_k32_max,PWCCA (k=32),Layer Max (all 36),appendix,sib200,7,0.9172,0.5305,0.9879,0.0036277,0.8829,0.00845034,0.9601,-0.1343,8.932e-01
+pwcca_k32_max,PWCCA (k=32),Layer Max (all 36),appendix,xnli,14,0.9439,0.828,0.9824,4e-07,0.8066,0.00049111,0.9354,0.4568,6.478e-01
+pwcca_k32_max,PWCCA (k=32),Layer Max (all 36),appendix,gmmlu_10,10,0.9957,0.9812,0.999,0.0,0.9515,2.28e-05,0.9952,-2.7374,6.193e-03
+pwcca_k32_max,PWCCA (k=32),Layer Max (all 36),appendix,macro_3bench_main,3,0.9632,,,,0.9448,,0.9791,,
+pwcca_k32_max,PWCCA (k=32),Layer Max (all 36),appendix,macro_4bench_all,4,0.9584,,,,0.9103,,0.9681,,
+pwcca_k32_mean,PWCCA (k=32),Layer Mean (all 36),appendix,belebele,19,0.9555,0.8857,0.9831,0.0,0.9632,0.0,0.9757,2.1252,3.357e-02
+pwcca_k32_mean,PWCCA (k=32),Layer Mean (all 36),appendix,gmmlu,8,0.9938,0.9649,0.9989,5.9e-07,0.9762,3.314e-05,0.995,-0.831,4.060e-01
+pwcca_k32_mean,PWCCA (k=32),Layer Mean (all 36),appendix,sib200,7,0.8784,0.3703,0.9819,0.00926415,0.8829,0.00845034,0.9547,1.5862,1.127e-01
+pwcca_k32_mean,PWCCA (k=32),Layer Mean (all 36),appendix,xnli,14,0.934,0.7997,0.9793,1.04e-06,0.8198,0.00033144,0.9263,0.8656,3.867e-01
+pwcca_k32_mean,PWCCA (k=32),Layer Mean (all 36),appendix,gmmlu_10,10,0.9934,0.9711,0.9985,1e-08,0.8909,0.00054214,0.9931,-2.0567,3.972e-02
+pwcca_k32_mean,PWCCA (k=32),Layer Mean (all 36),appendix,macro_3bench_main,3,0.9426,,,,0.9408,,0.9751,,
+pwcca_k32_mean,PWCCA (k=32),Layer Mean (all 36),appendix,macro_4bench_all,4,0.9404,,,,0.9105,,0.9629,,
+neg_bures_cov_norm_max,Cov Dist: -Bures-Wasserstein (norm),Layer Max (all 36),main,belebele,19,0.2806,-0.199,0.6517,0.24455749,0.6018,0.00641467,0.2086,5.8761,4.200e-09
+neg_bures_cov_norm_max,Cov Dist: -Bures-Wasserstein (norm),Layer Max (all 36),main,gmmlu,8,0.4918,-0.3258,0.8885,0.21575766,0.5952,0.11952981,0.5296,3.7174,2.013e-04
+neg_bures_cov_norm_max,Cov Dist: -Bures-Wasserstein (norm),Layer Max (all 36),main,sib200,7,0.2011,-0.6504,0.8287,0.66539535,0.4865,0.26824856,0.3238,2.1906,2.848e-02
+neg_bures_cov_norm_max,Cov Dist: -Bures-Wasserstein (norm),Layer Max (all 36),main,xnli,14,0.3974,-0.1688,0.7664,0.1594614,0.411,0.14433267,0.0936,3.7507,1.763e-04
+neg_bures_cov_norm_max,Cov Dist: -Bures-Wasserstein (norm),Layer Max (all 36),main,gmmlu_10,10,0.5383,-0.1382,0.8723,0.10846421,0.4909,0.14965567,0.3997,3.5302,4.152e-04
+neg_bures_cov_norm_max,Cov Dist: -Bures-Wasserstein (norm),Layer Max (all 36),main,macro_3bench_main,3,0.3245,,,,0.5612,,0.354,,
+neg_bures_cov_norm_max,Cov Dist: -Bures-Wasserstein (norm),Layer Max (all 36),main,macro_4bench_all,4,0.3427,,,,0.5236,,0.2889,,
+neg_bures_cov_norm_mean,Cov Dist: -Bures-Wasserstein (norm),Layer Mean (all 36),main,belebele,19,0.3318,-0.1441,0.6831,0.1652137,0.6456,0.00283019,0.3624,5.8248,5.718e-09
+neg_bures_cov_norm_mean,Cov Dist: -Bures-Wasserstein (norm),Layer Mean (all 36),main,gmmlu,8,0.5369,-0.2699,0.9008,0.17005354,0.6429,0.08555889,0.6808,3.6671,2.453e-04
+neg_bures_cov_norm_mean,Cov Dist: -Bures-Wasserstein (norm),Layer Mean (all 36),main,sib200,7,0.2559,-0.6159,0.8459,0.5797252,0.4865,0.26824856,0.5068,2.1938,2.825e-02
+neg_bures_cov_norm_mean,Cov Dist: -Bures-Wasserstein (norm),Layer Mean (all 36),main,xnli,14,0.4529,-0.1022,0.793,0.10386975,0.4198,0.13510107,0.2414,3.6437,2.687e-04
+neg_bures_cov_norm_mean,Cov Dist: -Bures-Wasserstein (norm),Layer Mean (all 36),main,gmmlu_10,10,0.5969,-0.0524,0.8915,0.06845813,0.5152,0.12755287,0.6084,3.4027,6.672e-04
+neg_bures_cov_norm_mean,Cov Dist: -Bures-Wasserstein (norm),Layer Mean (all 36),main,macro_3bench_main,3,0.3749,,,,0.5917,,0.5167,,
+neg_bures_cov_norm_mean,Cov Dist: -Bures-Wasserstein (norm),Layer Mean (all 36),main,macro_4bench_all,4,0.3944,,,,0.5487,,0.4478,,
+neg_w2_gauss_norm_max,Cov+Mean Dist: -Gaussian W2 (norm),Layer Max (all 36),main,belebele,19,0.3631,-0.1091,0.7016,0.12650917,0.7088,0.00068103,0.4326,5.7287,1.012e-08
+neg_w2_gauss_norm_max,Cov+Mean Dist: -Gaussian W2 (norm),Layer Max (all 36),main,gmmlu,8,0.4607,-0.3613,0.8798,0.2506681,0.6429,0.08555889,0.457,3.7259,1.946e-04
+neg_w2_gauss_norm_max,Cov+Mean Dist: -Gaussian W2 (norm),Layer Max (all 36),main,sib200,7,0.2449,-0.6231,0.8426,0.596577,0.4505,0.3104293,0.3867,2.1603,3.075e-02
+neg_w2_gauss_norm_max,Cov+Mean Dist: -Gaussian W2 (norm),Layer Max (all 36),main,xnli,14,0.4371,-0.1217,0.7855,0.11806871,0.3582,0.20849812,0.1962,3.6827,2.308e-04
+neg_w2_gauss_norm_max,Cov+Mean Dist: -Gaussian W2 (norm),Layer Max (all 36),main,gmmlu_10,10,0.5606,-0.1067,0.8797,0.09184336,0.6364,0.04791173,0.5148,3.4267,6.110e-04
+neg_w2_gauss_norm_max,Cov+Mean Dist: -Gaussian W2 (norm),Layer Max (all 36),main,macro_3bench_main,3,0.3562,,,,0.6007,,0.4254,,
+neg_w2_gauss_norm_max,Cov+Mean Dist: -Gaussian W2 (norm),Layer Max (all 36),main,macro_4bench_all,4,0.3765,,,,0.5401,,0.3681,,
+neg_w2_gauss_norm_mean,Cov+Mean Dist: -Gaussian W2 (norm),Layer Mean (all 36),main,belebele,19,0.3469,-0.1273,0.6921,0.14559133,0.6842,0.00123377,0.4443,5.7995,6.651e-09
+neg_w2_gauss_norm_mean,Cov+Mean Dist: -Gaussian W2 (norm),Layer Mean (all 36),main,gmmlu,8,0.5354,-0.2718,0.9004,0.17145082,0.6429,0.08555889,0.7854,3.6431,2.694e-04
+neg_w2_gauss_norm_mean,Cov+Mean Dist: -Gaussian W2 (norm),Layer Mean (all 36),main,sib200,7,0.3002,-0.5852,0.859,0.51308738,0.4505,0.3104293,0.6155,2.2175,2.659e-02
+neg_w2_gauss_norm_mean,Cov+Mean Dist: -Gaussian W2 (norm),Layer Mean (all 36),main,xnli,14,0.4777,-0.0708,0.8044,0.08407869,0.3582,0.20849812,0.3247,3.6107,3.054e-04
+neg_w2_gauss_norm_mean,Cov+Mean Dist: -Gaussian W2 (norm),Layer Mean (all 36),main,gmmlu_10,10,0.6127,-0.0275,0.8965,0.05964646,0.6,0.066688,0.7702,3.3271,8.775e-04
+neg_w2_gauss_norm_mean,Cov+Mean Dist: -Gaussian W2 (norm),Layer Mean (all 36),main,macro_3bench_main,3,0.3942,,,,0.5925,,0.6151,,
+neg_w2_gauss_norm_mean,Cov+Mean Dist: -Gaussian W2 (norm),Layer Mean (all 36),main,macro_4bench_all,4,0.4151,,,,0.534,,0.5425,,
+cov_frob_cos_max,Cov Sim: Frobenius Cosine,Layer Max (all 36),appendix,belebele,19,0.5215,0.0882,0.7889,0.02201353,0.6246,0.00425457,0.5483,5.4161,6.091e-08
+cov_frob_cos_max,Cov Sim: Frobenius Cosine,Layer Max (all 36),appendix,gmmlu,8,0.4447,-0.3786,0.8751,0.26956149,0.7143,0.04652823,0.6424,3.7166,2.019e-04
+cov_frob_cos_max,Cov Sim: Frobenius Cosine,Layer Max (all 36),appendix,sib200,7,0.1345,-0.6883,0.8059,0.77378244,0.2523,0.58524109,0.1824,2.3409,1.924e-02
+cov_frob_cos_max,Cov Sim: Frobenius Cosine,Layer Max (all 36),appendix,xnli,14,0.3672,-0.2029,0.7514,0.19652231,0.2923,0.31052632,-0.0323,3.7721,1.619e-04
+cov_frob_cos_max,Cov Sim: Frobenius Cosine,Layer Max (all 36),appendix,gmmlu_10,10,0.5333,-0.145,0.8706,0.1123929,0.7939,0.00609992,0.6458,3.4573,5.456e-04
+cov_frob_cos_max,Cov Sim: Frobenius Cosine,Layer Max (all 36),appendix,macro_3bench_main,3,0.3669,,,,0.5304,,0.4577,,
+cov_frob_cos_max,Cov Sim: Frobenius Cosine,Layer Max (all 36),appendix,macro_4bench_all,4,0.367,,,,0.4709,,0.3352,,
+cov_frob_cos_mean,Cov Sim: Frobenius Cosine,Layer Mean (all 36),appendix,belebele,19,0.7053,0.3694,0.8782,0.00074327,0.8333,9.4e-06,0.7787,4.8399,1.299e-06
+cov_frob_cos_mean,Cov Sim: Frobenius Cosine,Layer Mean (all 36),appendix,gmmlu,8,0.6645,-0.0755,0.9325,0.0722434,0.7857,0.02081513,0.861,3.443,5.753e-04
+cov_frob_cos_mean,Cov Sim: Frobenius Cosine,Layer Mean (all 36),appendix,sib200,7,0.5676,-0.324,0.9252,0.1838565,0.8108,0.02691633,0.7835,2.0119,4.423e-02
+cov_frob_cos_mean,Cov Sim: Frobenius Cosine,Layer Mean (all 36),appendix,xnli,14,0.6596,0.1984,0.8816,0.01028033,0.6703,0.00870423,0.6622,3.128,1.760e-03
+cov_frob_cos_mean,Cov Sim: Frobenius Cosine,Layer Mean (all 36),appendix,gmmlu_10,10,0.7258,0.177,0.9303,0.01749674,0.8788,0.00081386,0.8714,2.9973,2.724e-03
+cov_frob_cos_mean,Cov Sim: Frobenius Cosine,Layer Mean (all 36),appendix,macro_3bench_main,3,0.6458,,,,0.8099,,0.8077,,
+cov_frob_cos_mean,Cov Sim: Frobenius Cosine,Layer Mean (all 36),appendix,macro_4bench_all,4,0.6493,,,,0.775,,0.7713,,
+neg_subspace_geo32_max,Subspace Dist: -Grassmann Geodesic (k=32),Layer Max (all 36),appendix,belebele,19,0.9768,0.9393,0.9912,0.0,0.9474,0.0,0.9824,-0.6649,5.061e-01
+neg_subspace_geo32_max,Subspace Dist: -Grassmann Geodesic (k=32),Layer Max (all 36),appendix,gmmlu,8,0.9874,0.9294,0.9978,4.95e-06,0.9762,3.314e-05,0.9861,1.03,3.030e-01
+neg_subspace_geo32_max,Subspace Dist: -Grassmann Geodesic (k=32),Layer Max (all 36),appendix,sib200,7,0.9177,0.5331,0.988,0.00356548,0.955,0.00080554,0.9762,-0.5419,5.879e-01
+neg_subspace_geo32_max,Subspace Dist: -Grassmann Geodesic (k=32),Layer Max (all 36),appendix,xnli,14,0.9487,0.8419,0.984,2.4e-07,0.8857,2.504e-05,0.941,0.9666,3.337e-01
+neg_subspace_geo32_max,Subspace Dist: -Grassmann Geodesic (k=32),Layer Max (all 36),appendix,gmmlu_10,10,0.9787,0.9096,0.9951,8.7e-07,0.8182,0.00381492,0.9754,-0.6241,5.326e-01
+neg_subspace_geo32_max,Subspace Dist: -Grassmann Geodesic (k=32),Layer Max (all 36),appendix,macro_3bench_main,3,0.9606,,,,0.9595,,0.9816,,
+neg_subspace_geo32_max,Subspace Dist: -Grassmann Geodesic (k=32),Layer Max (all 36),appendix,macro_4bench_all,4,0.9577,,,,0.9411,,0.9714,,
+neg_subspace_geo32_mean,Subspace Dist: -Grassmann Geodesic (k=32),Layer Mean (all 36),appendix,belebele,19,0.9015,0.7574,0.9619,1.4e-07,0.9614,0.0,0.9509,3.7201,1.991e-04
+neg_subspace_geo32_mean,Subspace Dist: -Grassmann Geodesic (k=32),Layer Mean (all 36),appendix,gmmlu,8,0.9818,0.8993,0.9968,1.487e-05,0.9762,3.314e-05,0.9937,0.5999,5.486e-01
+neg_subspace_geo32_mean,Subspace Dist: -Grassmann Geodesic (k=32),Layer Mean (all 36),appendix,sib200,7,0.8313,0.2094,0.9744,0.02044253,0.8829,0.00845034,0.943,1.9525,5.088e-02
+neg_subspace_geo32_mean,Subspace Dist: -Grassmann Geodesic (k=32),Layer Mean (all 36),appendix,xnli,14,0.9134,0.7428,0.9726,5.04e-06,0.811,0.00043221,0.9153,1.2687,2.045e-01
+neg_subspace_geo32_mean,Subspace Dist: -Grassmann Geodesic (k=32),Layer Mean (all 36),appendix,gmmlu_10,10,0.985,0.9355,0.9966,2.2e-07,0.9394,5.484e-05,0.9934,-0.5597,5.757e-01
+neg_subspace_geo32_mean,Subspace Dist: -Grassmann Geodesic (k=32),Layer Mean (all 36),appendix,macro_3bench_main,3,0.9049,,,,0.9402,,0.9625,,
+neg_subspace_geo32_mean,Subspace Dist: -Grassmann Geodesic (k=32),Layer Mean (all 36),appendix,macro_4bench_all,4,0.907,,,,0.9079,,0.9507,,
