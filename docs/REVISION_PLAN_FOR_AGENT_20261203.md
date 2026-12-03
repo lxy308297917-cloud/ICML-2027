@@ -1,3 +1,5 @@
+> **所有评测必须遵守 [EVAL_RULES.md](../EVAL_RULES.md)。**
+
 # ICML 2027 论文修改思路与执行计划（交接给执行智能体）
 
 > 作者：Claude（Opus 5.5），2026-12-03。基于对 `paper_overleaf_zh`（11-30 版 main.tex）、本仓库 Step 1–9D 全部记录的审阅，以及和论文作者的两轮讨论。

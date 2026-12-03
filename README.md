@@ -1,5 +1,7 @@
 # PD-GeoBA: Boundary-Anchored Frozen-Core Adaptation for Multilingual Continual Learning (ICML 2027)
 
+> **所有评测必须遵守 [EVAL_RULES.md](EVAL_RULES.md)。**
+
 > **Geometry-Diagnosed Primal–Dual Continual Learning for Multilingual LLMs**  
 > Complete research codebase, locked evaluation summaries, mechanistic reports, camera-ready English figures (PDF + PNG), and ICML 2027 LaTeX draft.
 

@@ -1,0 +1,210 @@
+# Unified Evaluation Protocol v2 (Permanent Source of Truth — see EVAL_RULES.md)
+# Single source of truth shared by:
+#   - All main, ablation, clean baseline, rollback, cross-model, and cross-language evaluations
+#   - 19-language x 4-benchmark diagnostic correlation evaluations
+# Legacy Suite A / Step 6B / 7C files are archived under results/legacy/ and MUST NOT be read by table scripts.
+
+protocol_version: "v2"
+created_at: "2026-12-03"
+rules_doc: "EVAL_RULES.md"
+
+# Multiple-choice tasks: plain-text explicit instruction, single-token letter logprob,
+# FULL datasets (no subsets), max_length=8192 (verified 0 truncation across all languages;
+# longest observed item is gmmlu:bn at 5,050 tokens), batch_size=1 (zero padding), bfloat16, seed=42.
+mc_protocol:
+  chat_template: false
+  enable_thinking: false
+  max_length: 8192
+  truncation: true
+  truncation_side: "right"
+  require_zero_clipping: true
+  batch_size: 1
+  dtype: "bfloat16"
+  attn_implementation: "sdpa"
+  seed: 42
+  option_token_prefix: " "
+  scoring: "single_token_letter_logprob"
+  metric: "acc"
+
+# Generation tasks: unchanged from locked Suite A (chat template, enable_thinking=False, greedy).
+generation_protocol:
+  runner_script: "scripts/step2_eval_runner.py"
+  chat_template: true
+  enable_thinking: false
+  decoding: "greedy"
+  temperature: 0.0
+  seed: 42
+  tasks:
+    gsm8k:
+      lm_eval_task: "sft_v1_gsm8k"
+      metric: "exact_match,flexible-extract"
+      n_samples: 1319
+      num_fewshot: 0
+      backend: "vllm"
+    ifeval:
+      lm_eval_task: "sft_v1_ifeval"
+      metric: "prompt_level_strict_acc,none"
+      n_samples: 541
+      num_fewshot: 0
+      backend: "vllm"
+    humaneval_plus:
+      evaluator: "evalplus-0.3.1"
+      metric: "plus_pass_at_1"
+      n_samples: 164
+      backend: "vllm"
+    tydiqa_goldp:
+      lm_eval_task: "transfer_goldp_sw"
+      metric: "f1,none"
+      n_samples: 499
+      num_fewshot: 0
+      backend: "hf"
+
+# Aggregation rule (Author Decision 3 - Metric A):
+# Report per-task raw accuracy + raw mean over large benchmarks (Belebele, G-MMLU, XNLI),
+# list SIB-200 separately (N=204), and report delta_pp vs Base. Retire Base=100 SW4 ratio.
+aggregation:
+  metric_family: "metric_A_raw_accuracy"
+  large_benchmarks_3: ["belebele", "gmmlu", "xnli"]
+  large_benchmarks_2_noxnli: ["belebele", "gmmlu"]
+  separate_low_n_benchmark: "sib"
+  retire_base100_sw4_ratio: true
+
+# Expected full item counts (enforced by scripts/build_tables_v2.py)
+expected_full_counts:
+  belebele: 900
+  xnli: 5010
+  gmmlu: 14042
+  gmmlu_1k: 1000
+  sib: 204
+
+# Prompts and data sources for all 4 multiple-choice benchmarks
+tasks:
+  belebele:
+    choices: ["A", "B", "C", "D"]
+    primary_metric: "shift0_acc"
+    expected_n_samples: 900
+    prompt_template: |
+      Read the passage and question, and choose the correct option (A, B, C, or D).
+
+      Passage:
+      {passage}
+
+      Question:
+      {question}
+
+      Options:
+      A. {opt_0}
+      B. {opt_1}
+      C. {opt_2}
+      D. {opt_3}
+
+      Answer:
+    source_zip: "/data1/lixiaoyang/datasets/belebele-official-20261031/Belebele.zip"
+    lang_to_code:
+      en: "eng_Latn"
+      es: "spa_Latn"
+      fr: "fra_Latn"
+      de: "deu_Latn"
+      id: "ind_Latn"
+      vi: "vie_Latn"
+      tr: "tur_Latn"
+      ru: "rus_Cyrl"
+      zh: "zho_Hans"
+      el: "ell_Grek"
+      bg: "bul_Cyrl"
+      ar: "arb_Arab"
+      th: "tha_Thai"
+      hi: "hin_Deva"
+      ur: "urd_Arab"
+      bn: "ben_Beng"
+      te: "tel_Telu"
+      sw: "swh_Latn"
+      ha: "hau_Latn"
+      yo: "yor_Latn"
+
+  xnli:
+    choices: ["A", "B", "C"]
+    default_option_texts: ["Entailment", "Neutral", "Contradiction"]
+    primary_metric: "cyclic_3shift_mean_acc"
+    expected_n_samples: 5010
+    cyclic_rule_note: "Base XNLI 3-shift cyclic check confirmed pure letter-A position bias (slotA=95.0%/91.4%/92.4% across shifts s=0/1/2); per EVAL_RULES.md, XNLI primary metric is the 3-shift cyclic mean accuracy over all 5,010 items."
+    prompt_template: |
+      Read the premise and hypothesis, and choose the correct relation (A, B, or C).
+
+      Premise:
+      {premise}
+
+      Hypothesis:
+      {hypothesis}
+
+      Options:
+      A. {opt_0}
+      B. {opt_1}
+      C. {opt_2}
+
+      Answer:
+    source_parquet: "/data1/lixiaoyang/datasets/unified-language-cl-20261104/sources/facebook--xnli/all_languages/test-00000-of-00001.parquet"
+    languages: ["en", "es", "fr", "de", "vi", "tr", "ru", "zh", "el", "bg", "ar", "th", "hi", "ur", "sw"]
+
+  gmmlu:
+    choices: ["A", "B", "C", "D"]
+    primary_metric: "shift0_acc"
+    expected_n_samples: 14042
+    prompt_template: |
+      Choose the single best option (A, B, C, or D) for the question below.
+
+      {question}
+      A. {opt_0}
+      B. {opt_1}
+      C. {opt_2}
+      D. {opt_3}
+
+      Answer:
+    full_parquets:
+      en: "/data0/users/lixiaoyang/reproductions/s3_functional_space_20261116/inputs/sources/global_mmlu/en/test.parquet"
+      sw: "/data0/users/lixiaoyang/reproductions/s3_functional_space_20261116/inputs/sources/global_mmlu/sw/test.parquet"
+      fr: "/data0/users/lixiaoyang/reproductions/s3_functional_space_20261116/inputs/sources/global_mmlu/fr/test.parquet"
+      de: "/data0/users/lixiaoyang/reproductions/s3_functional_space_20261116/inputs/sources/global_mmlu/de/test.parquet"
+      zh: "/data0/users/lixiaoyang/reproductions/s3_functional_space_20261116/inputs/sources/global_mmlu/zh/test.parquet"
+      ar: "/data0/users/lixiaoyang/reproductions/qwen3_ar_mofo_8k_v1/inputs/gmmlu_test.parquet"
+      bn: "/data0/users/lixiaoyang/reproductions/sw_bn_p_8k_v1/inputs/bn_gmmlu_test.parquet"
+    matched_1k_jsonl: "/data0/users/lixiaoyang/reproductions/multilingual_geometry_20261119/inputs/mmlu.jsonl"
+    matched_1k_languages: ["en", "es", "fr", "id", "ar", "bn", "te", "sw", "ha"]
+
+  sib:
+    choices: ["A", "B", "C", "D", "E", "F", "G"]
+    primary_metric: "shift0_acc"
+    expected_n_samples: 204
+    default_option_texts:
+      - "science/technology"
+      - "travel"
+      - "politics"
+      - "sports"
+      - "health"
+      - "entertainment"
+      - "geography"
+    prompt_template: |
+      Classify the topic of the following text and choose the correct option (A, B, C, D, E, F, or G).
+
+      Text:
+      {text}
+
+      Options:
+      A. {opt_0}
+      B. {opt_1}
+      C. {opt_2}
+      D. {opt_3}
+      E. {opt_4}
+      F. {opt_5}
+      G. {opt_6}
+
+      Answer:
+    sources:
+      en: {type: "tsv", path: "/data1/lixiaoyang/datasets/unified-language-cl-20261104/sources/Davlan--sib200/data/eng_Latn/test.tsv"}
+      fr: {type: "tsv", path: "/data1/lixiaoyang/datasets/unified-language-cl-20261104/sources/Davlan--sib200/data/fra_Latn/test.tsv"}
+      es: {type: "tsv", path: "/data1/lixiaoyang/datasets/unified-language-cl-20261104/sources/Davlan--sib200/data/spa_Latn/test.tsv"}
+      th: {type: "tsv", path: "/data1/lixiaoyang/datasets/unified-language-cl-20261104/sources/Davlan--sib200/data/tha_Thai/test.tsv"}
+      ar: {type: "jsonl", path: "/data1/lixiaoyang/datasets/benchmark-5plus5-20261109/v1/ar.jsonl"}
+      ru: {type: "jsonl", path: "/data1/lixiaoyang/datasets/benchmark-5plus5-20261109/v1/ru.jsonl"}
+      sw: {type: "jsonl", path: "/data1/lixiaoyang/datasets/benchmark-5plus5-20261109/v1/sw.jsonl"}
+      bn: {type: "tsv", path: "/data0/users/lixiaoyang/reproductions/sw_bn_p_8k_v1/inputs/bn_sib.tsv"}
