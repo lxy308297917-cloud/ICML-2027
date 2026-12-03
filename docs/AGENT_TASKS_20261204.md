@@ -11,7 +11,19 @@
 
 ## R0：全参训练精度修复与探针（最高优先，分支 `rev1204/R0-fp32-master`）
 
-1. 修改全参训练路径，使其为 bf16 计算 + fp32 主权重：权重更新在 fp32 上完成，再拷回 bf16。单卡放不下时，首选 DeepSpeed ZeRO-2 + `offload_optimizer: cpu`；其次自写 CPU fp32 主权重。不要用 Kahan / 随机舍入，除非前两者在实测中每步慢 3 倍以上——此时停下来报告【需作者决定】。
+1. 修改全参训练路径，使其为 bf16 计算 + fp32 主权重：权重更新在 fp32 上完成，再拷回 bf16。**做法：在现有的手动分块 CPU-offload AdamW 里，为每个分块增加一份 CPU 上的 fp32 主权重**（初始化时从底座 bf16 权重转为 fp32 拷贝一次；常驻 CPU 内存，约 16 GB）。每步：
+   ```python
+   # 现在（错误）：after = w[sl].float() + update ;  w[sl].copy_(after.bfloat16())
+   # 改为：
+   master[k] += update                      # 在 fp32 主权重上累积（含 weight decay）
+   w[sl].copy_(master[k].bfloat16())        # 只把结果转成 bf16 给前向/反向用
+   ```
+   - 梯度仍由 bf16 前向/反向得到，转成 fp32 后再进 Adam，这部分不用改。
+   - NS-FFT：零空间投影作用在 fp32 的 update 上，再加到 master 上，不要在 bf16 权重上做差。
+   - MoFO：只更新被选中坐标的 master，其余 master 不变。
+   - EWC / L2 / LwF 的正则项梯度照常加入梯度，不用改。
+   - 7 个训练共用这一段优化器代码时，抽成一个公共函数，各脚本调用同一份实现。
+   - 不用 DeepSpeed 重写训练循环，也不用 Kahan / 随机舍入；若实测每步慢 1.5 倍以上，停下报告【需作者决定】。
 2. 涉及的 7 个训练：FFT、MoFO、LwF-KL FFT、Self-Replay FFT、EWC FFT、PD-GeoBA-Full、NS-FFT V1。确认它们共用的训练代码路径，逐个列出需要改的位置。
 3. 探针（FFT 配置，26 步，种子 42），三条都通过才能进入 R1：
    - (a) 与底座逐位相同的可训练参数比例 < 5%（修复前为 85.18%）；
