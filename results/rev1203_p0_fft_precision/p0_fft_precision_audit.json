@@ -1,0 +1,310 @@
+{
+  "date": "2026-12-04 00:11:03 CST",
+  "elapsed_sec": 519.6,
+  "run_specs": [
+    {
+      "name": "FFT",
+      "arm_id": "sw_fft",
+      "script": "/data0/users/lixiaoyang/reproductions/sw_fft8k_seed42/code/train_fft.py",
+      "ckpt": "/data0/users/lixiaoyang/models/checkpoint/sw_fft8k_seed42/FFT",
+      "model_load_dtype": "torch.bfloat16",
+      "fp32_master_weights": false,
+      "weight_precision": "pure_bf16",
+      "optimizer": "Custom chunked CPU-offload AdamW (betas=(0.9,0.999), eps=1e-8, wd=0.01)",
+      "optimizer_state_dtype": "torch.float32 (CPU m, v)",
+      "autocast": false,
+      "loss_fp32_cast": "lm_head(z).float() in CE",
+      "peak_lr": 5e-05,
+      "warmup_rule": "j/25 (step 1 lr=0; peak at step 26)",
+      "trainable_scope": "All 4,022,468,096 params (36 blocks + embed/lm_head/norms)"
+    },
+    {
+      "name": "MoFO",
+      "arm_id": "sw_mofo",
+      "script": "/data0/users/lixiaoyang/reproductions/qwen3_sw_sparse_8k_v1/code/train.py",
+      "ckpt": "/data0/users/lixiaoyang/models/checkpoint/qwen3_sw_sparse_8k_v1/MoFO",
+      "model_load_dtype": "torch.bfloat16",
+      "fp32_master_weights": false,
+      "weight_precision": "pure_bf16",
+      "optimizer": "Custom SparseUpdate CPU-offload AdamW (top-K |m| per tensor, wd=0.01)",
+      "optimizer_state_dtype": "torch.float32 (CPU m, v)",
+      "autocast": false,
+      "loss_fp32_cast": "lm_head(z).float() in CE",
+      "peak_lr": 5e-05,
+      "warmup_rule": "j/25 (step 1 lr=0; peak at step 26)",
+      "trainable_scope": "Top-K=605,552,640/step (15.05%) of 36-block 7-proj (3,633,315,840 eligible)"
+    },
+    {
+      "name": "LwF-KL FFT",
+      "arm_id": "clean_lwf_kl_fft",
+      "script": "scripts/step10_train_clean_baselines.py (--mode direct --method lwf_en)",
+      "ckpt": "/data1/lixiaoyang/checkpoints/icml27_step10_clean_baselines/clean_lwf_kl_fft",
+      "model_load_dtype": "torch.bfloat16",
+      "fp32_master_weights": false,
+      "weight_precision": "pure_bf16",
+      "optimizer": "Custom chunked CPU-offload AdamW (betas=(0.9,0.999), eps=1e-8, wd=0.01)",
+      "optimizer_state_dtype": "torch.float32 (CPU m, v)",
+      "autocast": false,
+      "loss_fp32_cast": "CE & KL logits cast to fp32",
+      "peak_lr": 5e-05,
+      "warmup_rule": "(j+1)/25 (step 1 lr=2e-6; peak at step 25)",
+      "trainable_scope": "36 blocks x 7 linear projs (3,633,315,840 params)"
+    },
+    {
+      "name": "Self-Replay FFT",
+      "arm_id": "clean_self_replay_fft",
+      "script": "scripts/step10_train_clean_baselines.py (--mode direct --method self_replay)",
+      "ckpt": "/data1/lixiaoyang/checkpoints/icml27_step10_clean_baselines/clean_self_replay_fft",
+      "model_load_dtype": "torch.bfloat16",
+      "fp32_master_weights": false,
+      "weight_precision": "pure_bf16",
+      "optimizer": "Custom chunked CPU-offload AdamW (betas=(0.9,0.999), eps=1e-8, wd=0.01)",
+      "optimizer_state_dtype": "torch.float32 (CPU m, v)",
+      "autocast": false,
+      "loss_fp32_cast": "CE logits cast to fp32",
+      "peak_lr": 5e-05,
+      "warmup_rule": "(j+1)/25 (step 1 lr=2e-6; peak at step 25)",
+      "trainable_scope": "36 blocks x 7 linear projs (3,633,315,840 params)"
+    },
+    {
+      "name": "EWC FFT",
+      "arm_id": "clean_ewc_fft",
+      "script": "scripts/step10_train_clean_baselines.py (--mode direct --method ewc)",
+      "ckpt": "/data1/lixiaoyang/checkpoints/icml27_step10_clean_baselines/clean_ewc_fft",
+      "model_load_dtype": "torch.bfloat16",
+      "fp32_master_weights": false,
+      "weight_precision": "pure_bf16",
+      "optimizer": "Custom chunked CPU-offload AdamW (betas=(0.9,0.999), eps=1e-8, wd=0.01)",
+      "optimizer_state_dtype": "torch.float32 (CPU m, v)",
+      "autocast": false,
+      "loss_fp32_cast": "CE logits fp32; EWC grad added to bf16 p.grad",
+      "peak_lr": 5e-05,
+      "warmup_rule": "(j+1)/25 (step 1 lr=2e-6; peak at step 25)",
+      "trainable_scope": "36 blocks x 7 linear projs (3,633,315,840 params)"
+    },
+    {
+      "name": "PD-GeoBA-Full",
+      "arm_id": "pd_geoba_full",
+      "script": "scripts/step2v1_train_geoba.py (--mode direct)",
+      "ckpt": "/data0/users/lixiaoyang/multilingual-cl-icml27/checkpoints/pd_geoba_full",
+      "model_load_dtype": "torch.bfloat16",
+      "fp32_master_weights": false,
+      "weight_precision": "pure_bf16",
+      "optimizer": "Custom chunked CPU-offload AdamW (betas=(0.9,0.999), eps=1e-8, wd=0.01)",
+      "optimizer_state_dtype": "torch.float32 (CPU m, v)",
+      "autocast": false,
+      "loss_fp32_cast": "CE & anchor drift cast to fp32",
+      "peak_lr": 5e-05,
+      "warmup_rule": "(j+1)/25 (step 1 lr=2e-6; peak at step 25)",
+      "trainable_scope": "26 outer blocks (B0-13, B24-35) x 7 projs (2,624,061,440 params; B14-23 frozen)"
+    },
+    {
+      "name": "NS-FFT V1",
+      "arm_id": "s9_ns_o32_whitened_fft",
+      "script": "scripts/step9c_train_nullspace.py (--mode direct --ns-mode o32_whitened)",
+      "ckpt": "/data1/lixiaoyang/checkpoints/icml27_step9/s9_ns_o32_whitened_fft",
+      "model_load_dtype": "torch.bfloat16",
+      "fp32_master_weights": false,
+      "weight_precision": "pure_bf16 (double BF16 round: AdamW->bf16, then w_prev+dW_proj->bf16)",
+      "optimizer": "Custom chunked CPU-offload AdamW + post-step right nullspace projection (wd=0.01)",
+      "optimizer_state_dtype": "torch.float32 (CPU m, v)",
+      "autocast": false,
+      "loss_fp32_cast": "CE & exit anchor cast to fp32",
+      "peak_lr": 5e-05,
+      "warmup_rule": "(j+1)/25 (step 1 lr=2e-6; peak at step 25)",
+      "trainable_scope": "36 blocks x 7 linear projs (3,633,315,840 params; all 252 projected)"
+    }
+  ],
+  "real_training_logs": {
+    "sw_fft_log": {
+      "n_steps": 500,
+      "step2_lr2e6_zero_pct": 97.61,
+      "step26_peak_lr5e5_lr": 5e-05,
+      "step26_peak_lr5e5_changed": 596215117,
+      "step26_peak_lr5e5_zero_pct": 85.18,
+      "steps25_35_mean_zero_pct": 86.09,
+      "all_499_nonzero_lr_steps_mean_zero_pct": 93.21
+    },
+    "sw_mofo_log": {
+      "n_steps": 500,
+      "budget_K": 605552640,
+      "step2_lr2e6_zero_pct": 96.56,
+      "step26_peak_lr5e5_lr": 5e-05,
+      "step26_peak_lr5e5_writes": 158824934,
+      "step26_peak_lr5e5_zero_pct": 73.77,
+      "steps25_35_mean_zero_pct": 75.25,
+      "all_499_nonzero_lr_steps_mean_zero_pct": 87.25
+    }
+  },
+  "final_checkpoint_diffs": {
+    "_base_bf16_ulp_stats": {
+      "all_bf16_params": 4022468096,
+      "all_half_ulp_gt_5e5_pct": 47.24,
+      "proj36_bf16_params": 3633315840,
+      "proj36_half_ulp_gt_5e5_pct": 47.35,
+      "proj36_half_ulp_gt_2e6_pct": 95.63
+    },
+    "sw_fft": {
+      "total_changed_all": 1442861085,
+      "eligible_params": 4022468096,
+      "changed_in_eligible": 1442861085,
+      "final_changed_pct": 35.87,
+      "final_unchanged_pct": 64.13
+    },
+    "sw_mofo": {
+      "total_changed_all": 1109662604,
+      "eligible_params": 3633315840,
+      "changed_in_eligible": 1109662604,
+      "final_changed_pct": 30.54,
+      "final_unchanged_pct": 69.46
+    },
+    "clean_lwf_kl_fft": {
+      "total_changed_all": 1369673191,
+      "eligible_params": 3633315840,
+      "changed_in_eligible": 1369673191,
+      "final_changed_pct": 37.7,
+      "final_unchanged_pct": 62.3
+    },
+    "clean_self_replay_fft": {
+      "total_changed_all": 1380438872,
+      "eligible_params": 3633315840,
+      "changed_in_eligible": 1380438872,
+      "final_changed_pct": 37.99,
+      "final_unchanged_pct": 62.01
+    },
+    "clean_ewc_fft": {
+      "total_changed_all": 1345594514,
+      "eligible_params": 3633315840,
+      "changed_in_eligible": 1345594514,
+      "final_changed_pct": 37.03,
+      "final_unchanged_pct": 62.97
+    },
+    "pd_geoba_full": {
+      "total_changed_all": 948538811,
+      "eligible_params": 2624061440,
+      "changed_in_eligible": 948538811,
+      "final_changed_pct": 36.15,
+      "final_unchanged_pct": 63.85
+    },
+    "s9_ns_o32_whitened_fft": {
+      "total_changed_all": 1345962167,
+      "eligible_params": 3633315840,
+      "changed_in_eligible": 1345962167,
+      "final_changed_pct": 37.05,
+      "final_unchanged_pct": 62.95
+    }
+  },
+  "single_step_probe": {
+    "device": "cpu",
+    "batch_index": 25,
+    "n_sequences": 2,
+    "batch_loss": 3.8553,
+    "batch_grad_norm": 68.5,
+    "at_peak_lr_5e5": {
+      "lr": 5e-05,
+      "wd": 0.01,
+      "scopes": {
+        "all_4b_fft": {
+          "total_params": 4022468096,
+          "nonzero_fp32_updates": 4018628886,
+          "zero_rounded_bf16": 2103838220,
+          "zero_rounded_pct_of_nonzero": 52.35,
+          "changed_pct_of_total": 47.6
+        },
+        "proj36_step10": {
+          "total_params": 3633315840,
+          "nonzero_fp32_updates": 3633315566,
+          "zero_rounded_bf16": 1725972440,
+          "zero_rounded_pct_of_nonzero": 47.5,
+          "changed_pct_of_total": 52.5
+        },
+        "proj26_geoba": {
+          "total_params": 2624061440,
+          "nonzero_fp32_updates": 2624061200,
+          "zero_rounded_bf16": 1253922673,
+          "zero_rounded_pct_of_nonzero": 47.79,
+          "changed_pct_of_total": 52.21
+        },
+        "mofo_topK": {
+          "total_params": 605552640,
+          "nonzero_fp32_updates": 605552640,
+          "zero_rounded_bf16": 281225172,
+          "zero_rounded_pct_of_nonzero": 46.44,
+          "changed_pct_of_total": 53.56
+        }
+      },
+      "ns_fft_v1_double_bf16": {
+        "pre_proj_zero_rounded_pct": 48.28,
+        "post_proj_nonzero_updates": 605552639,
+        "post_proj_zero_rounded": 301354618,
+        "post_proj_zero_rounded_pct": 49.77,
+        "post_proj_changed_pct_of_3_63b": 50.23,
+        "sampled_layers": [
+          0,
+          6,
+          12,
+          19,
+          23,
+          35
+        ],
+        "ideal_fp32_leakage_mean": 3.9e-05,
+        "actual_bf16_leakage_mean": 0.1763,
+        "actual_bf16_leakage_max": 0.2435,
+        "core_b12_23_actual_bf16_leakage_mean": 0.2074
+      }
+    },
+    "at_step1_lr_2e6": {
+      "lr": 2e-06,
+      "wd": 0.01,
+      "scopes": {
+        "all_4b_fft": {
+          "total_params": 4022468096,
+          "nonzero_fp32_updates": 3916465663,
+          "zero_rounded_bf16": 3781418882,
+          "zero_rounded_pct_of_nonzero": 96.55,
+          "changed_pct_of_total": 3.36
+        },
+        "proj36_step10": {
+          "total_params": 3633315840,
+          "nonzero_fp32_updates": 3633309250,
+          "zero_rounded_bf16": 3498589500,
+          "zero_rounded_pct_of_nonzero": 96.29,
+          "changed_pct_of_total": 3.71
+        },
+        "proj26_geoba": {
+          "total_params": 2624061440,
+          "nonzero_fp32_updates": 2624055698,
+          "zero_rounded_bf16": 2526084972,
+          "zero_rounded_pct_of_nonzero": 96.27,
+          "changed_pct_of_total": 3.73
+        },
+        "mofo_topK": {
+          "total_params": 605552640,
+          "nonzero_fp32_updates": 605552640,
+          "zero_rounded_bf16": 582602871,
+          "zero_rounded_pct_of_nonzero": 96.21,
+          "changed_pct_of_total": 3.79
+        }
+      },
+      "ns_fft_v1_double_bf16": {
+        "pre_proj_zero_rounded_pct": 96.52,
+        "post_proj_nonzero_updates": 605550080,
+        "post_proj_zero_rounded": 584589164,
+        "post_proj_zero_rounded_pct": 96.54,
+        "post_proj_changed_pct_of_3_63b": 3.46,
+        "sampled_layers": [
+          0,
+          6,
+          12,
+          19,
+          23,
+          35
+        ],
+        "ideal_fp32_leakage_mean": 2.7e-05,
+        "actual_bf16_leakage_mean": 0.1952,
+        "actual_bf16_leakage_max": 0.2866,
+        "core_b12_23_actual_bf16_leakage_mean": 0.235
+      }
+    }
+  }
+}
