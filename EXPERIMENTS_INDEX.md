@@ -116,3 +116,20 @@
 - 论文正文与附录：`paper/main.tex`、`paper/appendix.tex`、`paper/references.bib`
 - 6 张英文矢量 PDF + 300 DPI PNG 主图：`paper/figures/fig1`–`fig6`
 - 4 张自动核验 LaTeX 表：`paper/tables/tab1_sw_classic_cl.tex`, `tab3_multifamily_scaling.tex`, `tab4_sequential_cl.tex`, `tab_theorem1_audit.tex`
+
+
+---
+
+## Rev1203 阶段 0：地基审计（分支 `rev1203/T0.1`，2026-12-03）
+
+### T0.1 · 评测协议审计（Suite A vs Step 6B/7C vs 官方 lm-eval）
+- **登记时间（开跑前）**：2026-12-03 13:48 CST
+- **分支**：`rev1203/T0.1`
+- **命令**：`CUDA_VISIBLE_DEVICES=1 /data1/lixiaoyang/envs/qwen3-multilingual-20261031/bin/python scripts/rev1203_t01_eval_protocol_audit.py --gpu-idx 1 --gpu-uuid GPU-1a3a5c22-63f7-8edb-d112-4458bb5baa58`
+- **配置**：4 模型（`Qwen3-4B Base`、`FFT`、`LoRA-All36`、`PD-GeoBA-LoRA`）× 5 协议（Suite A `chat` 900 题、官方 `lm-eval` `nochat` 900 题、Step 6B `300@512`、Step 7C `300@1536`、全量 `900@1536`）+ Base 在 `XNLI`/`SIB` 的 `chat vs nochat` 对照 + 20 语截断率审计。
+- **GPU**：GPU 1（`GPU-1a3a5c22-63f7-8edb-d112-4458bb5baa58`，开跑前 0% / 14 MiB）
+- **输出路径**：`results/rev1203_eval_audit/t01_eval_protocol_audit_summary.json`、`results/rev1203_eval_audit/t01_step6b_bs_repro.json`、`docs/EVAL_PROTOCOL_AUDIT.md`
+- **状态 / 耗时 / 结论**：✅ DONE（主审计 `1475.8s` + 批大小核验 `~35s`）。
+  - 精准复现 `Qwen3-4B Base` SW Belebele 两个历史分数：Suite A (`chat`, 900) = **`27.33%`**，Step 6B (`300@512, bs=8`) = **`45.67%`**，Step 7C (`300@1536, bs=4`) = **`47.33%`**。
+  - 查明三大原因：(1) Suite A `--apply_chat_template` 导致 Base 825/900 (91.7%) 坍缩到选项 `A`（去 chat 后 `27.33% → 36.22%`, `+8.89 pp`；XNLI 亦有 4933/5010 = 98.5% 坍缩到 `A`）；(2) 简写无指令模板 vs 显式指令模板（900 题 `36.22% → 44.89%`, `+8.67 pp`，Base `A` 比例降至 38.6%）；(3) 前 300 题子集略容易（`44.89% → 47.33%`）及 `max_length=512` 截断（SW 2.33%，但 TE 98.33% / BN 89.33% / EL 88.33% / HI 77.00% 被严重截断，且附录 C 仍用 512 截断版）。
+  - 4 模型在全量 900 题无截断纯文本协议下排序不变：`FFT 63.11% > LoRA-All36 58.78% > PD-GeoBA-LoRA 56.78% > Base 44.89%`，但 Suite A 将 `FFT - Base` 虚增了 `+11.45 pp`（`+29.67` vs `+18.22 pp`）并严重扭曲 `Base=100` 归一化比值。已产出 `docs/EVAL_PROTOCOL_AUDIT.md` 供作者决定统一协议。

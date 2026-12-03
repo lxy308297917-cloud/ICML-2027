@@ -1,0 +1,862 @@
+{
+  "task_id": "T0.1",
+  "timestamp": "2026-12-03 14:13:31 CST",
+  "gpu_uuid": "GPU-1a3a5c22-63f7-8edb-d112-4458bb5baa58",
+  "elapsed_sec": 1475.8,
+  "lm_eval_belebele_sw": {
+    "qwen3_4b_base": {
+      "suite_a_chat_900": {
+        "task": "belebele_swh_Latn_study",
+        "n_samples": 900,
+        "acc": 27.33,
+        "acc_norm": 27.33,
+        "pred_dist": {
+          "0": 825,
+          "1": 32,
+          "2": 28,
+          "3": 15
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -5.1561,
+          -8.6924,
+          -8.3014,
+          -9.5978
+        ],
+        "sample0_arg0_tail": "o wako ukiwa umetulia\nD: Ongeza kasi unapotumia viriba ili kupata sauti ya ziada\nAnswer:<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "sample0_arg1": "A",
+        "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_belebele_swh_Latn_study_chat/__data0__users__lixiaoyang__models__Qwen3-4B/results_2026-12-03T13-50-07.657673.json",
+        "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_belebele_swh_Latn_study_chat/__data0__users__lixiaoyang__models__Qwen3-4B/samples_belebele_swh_Latn_study_2026-12-03T13-50-07.657673.jsonl"
+      },
+      "official_nochat_900": {
+        "task": "belebele_swh_Latn_study",
+        "n_samples": 900,
+        "acc": 36.22,
+        "acc_norm": 36.22,
+        "pred_dist": {
+          "0": 633,
+          "1": 70,
+          "2": 96,
+          "3": 101
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -0.9708,
+          -4.9035,
+          -4.3236,
+          -4.2801
+        ],
+        "sample0_arg0_tail": "abiti wako\nC: Kuwa makini unapocheza sauti huku mkono wako ukiwa umetulia\nD: Ongeza kasi unapotumia viriba ili kupata sauti ya ziada\nAnswer:",
+        "sample0_arg1": " A",
+        "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_belebele_swh_Latn_study_nochat/__data0__users__lixiaoyang__models__Qwen3-4B/results_2026-12-03T13-51-23.203957.json",
+        "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_belebele_swh_Latn_study_nochat/__data0__users__lixiaoyang__models__Qwen3-4B/samples_belebele_swh_Latn_study_2026-12-03T13-51-23.203957.jsonl"
+      }
+    },
+    "fft": {
+      "suite_a_chat_900": {
+        "task": "belebele_swh_Latn_study",
+        "n_samples": 900,
+        "acc": 57.0,
+        "acc_norm": 57.0,
+        "pred_dist": {
+          "0": 286,
+          "1": 206,
+          "2": 205,
+          "3": 203
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -5.9586,
+          -6.9369,
+          -7.2394,
+          -6.7995
+        ],
+        "sample0_arg0_tail": "o wako ukiwa umetulia\nD: Ongeza kasi unapotumia viriba ili kupata sauti ya ziada\nAnswer:<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "sample0_arg1": "A",
+        "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/fft_belebele_swh_Latn_study_chat/__data0__users__lixiaoyang__models__checkpoint__sw_fft8k_seed42__FFT/results_2026-12-03T13-52-59.493367.json",
+        "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/fft_belebele_swh_Latn_study_chat/__data0__users__lixiaoyang__models__checkpoint__sw_fft8k_seed42__FFT/samples_belebele_swh_Latn_study_2026-12-03T13-52-59.493367.jsonl"
+      },
+      "official_nochat_900": {
+        "task": "belebele_swh_Latn_study",
+        "n_samples": 900,
+        "acc": 57.0,
+        "acc_norm": 57.0,
+        "pred_dist": {
+          "0": 278,
+          "1": 243,
+          "2": 199,
+          "3": 180
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -1.8202,
+          -2.5779,
+          -3.1388,
+          -2.7811
+        ],
+        "sample0_arg0_tail": "abiti wako\nC: Kuwa makini unapocheza sauti huku mkono wako ukiwa umetulia\nD: Ongeza kasi unapotumia viriba ili kupata sauti ya ziada\nAnswer:",
+        "sample0_arg1": " A",
+        "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/fft_belebele_swh_Latn_study_nochat/__data0__users__lixiaoyang__models__checkpoint__sw_fft8k_seed42__FFT/results_2026-12-03T13-54-15.862911.json",
+        "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/fft_belebele_swh_Latn_study_nochat/__data0__users__lixiaoyang__models__checkpoint__sw_fft8k_seed42__FFT/samples_belebele_swh_Latn_study_2026-12-03T13-54-15.862911.jsonl"
+      }
+    },
+    "lora_all36": {
+      "suite_a_chat_900": {
+        "task": "belebele_swh_Latn_study",
+        "n_samples": 900,
+        "acc": 51.44,
+        "acc_norm": 51.44,
+        "pred_dist": {
+          "0": 362,
+          "1": 188,
+          "2": 174,
+          "3": 176
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -2.8846,
+          -4.1054,
+          -4.5328,
+          -4.2422
+        ],
+        "sample0_arg0_tail": "o wako ukiwa umetulia\nD: Ongeza kasi unapotumia viriba ili kupata sauti ya ziada\nAnswer:<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "sample0_arg1": "A",
+        "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/lora_all36_belebele_swh_Latn_study_chat/__data0__users__lixiaoyang__multilingual-cl-icml27__checkpoints__baseline_lora_r64_all36/results_2026-12-03T13-56-01.675454.json",
+        "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/lora_all36_belebele_swh_Latn_study_chat/__data0__users__lixiaoyang__multilingual-cl-icml27__checkpoints__baseline_lora_r64_all36/samples_belebele_swh_Latn_study_2026-12-03T13-56-01.675454.jsonl"
+      },
+      "official_nochat_900": {
+        "task": "belebele_swh_Latn_study",
+        "n_samples": 900,
+        "acc": 50.89,
+        "acc_norm": 50.89,
+        "pred_dist": {
+          "0": 359,
+          "1": 191,
+          "2": 175,
+          "3": 175
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -1.5048,
+          -2.6839,
+          -3.1487,
+          -2.8538
+        ],
+        "sample0_arg0_tail": "abiti wako\nC: Kuwa makini unapocheza sauti huku mkono wako ukiwa umetulia\nD: Ongeza kasi unapotumia viriba ili kupata sauti ya ziada\nAnswer:",
+        "sample0_arg1": " A",
+        "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/lora_all36_belebele_swh_Latn_study_nochat/__data0__users__lixiaoyang__multilingual-cl-icml27__checkpoints__baseline_lora_r64_all36/results_2026-12-03T13-57-43.597499.json",
+        "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/lora_all36_belebele_swh_Latn_study_nochat/__data0__users__lixiaoyang__multilingual-cl-icml27__checkpoints__baseline_lora_r64_all36/samples_belebele_swh_Latn_study_2026-12-03T13-57-43.597499.jsonl"
+      }
+    },
+    "pd_geoba_lora": {
+      "suite_a_chat_900": {
+        "task": "belebele_swh_Latn_study",
+        "n_samples": 900,
+        "acc": 49.89,
+        "acc_norm": 49.89,
+        "pred_dist": {
+          "0": 395,
+          "1": 184,
+          "2": 147,
+          "3": 174
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -1.6332,
+          -3.2676,
+          -4.1073,
+          -3.6442
+        ],
+        "sample0_arg0_tail": "o wako ukiwa umetulia\nD: Ongeza kasi unapotumia viriba ili kupata sauti ya ziada\nAnswer:<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "sample0_arg1": "A",
+        "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/pd_geoba_lora_belebele_swh_Latn_study_chat/__data0__users__lixiaoyang__multilingual-cl-icml27__checkpoints__pd_geoba_lora/results_2026-12-03T13-59-21.521747.json",
+        "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/pd_geoba_lora_belebele_swh_Latn_study_chat/__data0__users__lixiaoyang__multilingual-cl-icml27__checkpoints__pd_geoba_lora/samples_belebele_swh_Latn_study_2026-12-03T13-59-21.521747.jsonl"
+      },
+      "official_nochat_900": {
+        "task": "belebele_swh_Latn_study",
+        "n_samples": 900,
+        "acc": 47.67,
+        "acc_norm": 47.67,
+        "pred_dist": {
+          "0": 473,
+          "1": 157,
+          "2": 139,
+          "3": 131
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -1.3418,
+          -3.5065,
+          -3.998,
+          -3.6389
+        ],
+        "sample0_arg0_tail": "abiti wako\nC: Kuwa makini unapocheza sauti huku mkono wako ukiwa umetulia\nD: Ongeza kasi unapotumia viriba ili kupata sauti ya ziada\nAnswer:",
+        "sample0_arg1": " A",
+        "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/pd_geoba_lora_belebele_swh_Latn_study_nochat/__data0__users__lixiaoyang__multilingual-cl-icml27__checkpoints__pd_geoba_lora/results_2026-12-03T14-00-57.405996.json",
+        "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/pd_geoba_lora_belebele_swh_Latn_study_nochat/__data0__users__lixiaoyang__multilingual-cl-icml27__checkpoints__pd_geoba_lora/samples_belebele_swh_Latn_study_2026-12-03T14-00-57.405996.jsonl"
+      }
+    }
+  },
+  "step6b_belebele_sw": {
+    "qwen3_4b_base": {
+      "step6b_300_len512": {
+        "n_samples": 300,
+        "max_length": 512,
+        "n_clipped": 7,
+        "clipped_pct": 2.33,
+        "max_raw_tokens": 536,
+        "mean_raw_tokens": 309.4,
+        "acc": 46.67,
+        "pred_dist": {
+          "0": 127,
+          "1": 74,
+          "2": 45,
+          "3": 54
+        },
+        "gold_dist": {
+          "0": 79,
+          "1": 79,
+          "2": 79,
+          "3": 63
+        },
+        "mean_choice_logprob": [
+          -2.4423,
+          -4.4053,
+          -4.7372,
+          -4.6578
+        ]
+      },
+      "step7c_300_len1536": {
+        "n_samples": 300,
+        "max_length": 1536,
+        "n_clipped": 0,
+        "clipped_pct": 0.0,
+        "max_raw_tokens": 536,
+        "mean_raw_tokens": 309.4,
+        "acc": 47.33,
+        "pred_dist": {
+          "0": 125,
+          "1": 73,
+          "2": 46,
+          "3": 56
+        },
+        "gold_dist": {
+          "0": 79,
+          "1": 79,
+          "2": 79,
+          "3": 63
+        },
+        "mean_choice_logprob": [
+          -2.0745,
+          -4.0478,
+          -4.3511,
+          -4.2615
+        ]
+      },
+      "step7c_900_len1536": {
+        "n_samples": 900,
+        "max_length": 1536,
+        "n_clipped": 0,
+        "clipped_pct": 0.0,
+        "max_raw_tokens": 722,
+        "mean_raw_tokens": 307.4,
+        "acc": 44.89,
+        "pred_dist": {
+          "0": 347,
+          "1": 206,
+          "2": 179,
+          "3": 168
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -2.276,
+          -3.7865,
+          -3.9695,
+          -4.139
+        ]
+      }
+    },
+    "fft": {
+      "step6b_300_len512": {
+        "n_samples": 300,
+        "max_length": 512,
+        "n_clipped": 7,
+        "clipped_pct": 2.33,
+        "max_raw_tokens": 536,
+        "mean_raw_tokens": 309.4,
+        "acc": 63.67,
+        "pred_dist": {
+          "0": 88,
+          "1": 89,
+          "2": 61,
+          "3": 62
+        },
+        "gold_dist": {
+          "0": 79,
+          "1": 79,
+          "2": 79,
+          "3": 63
+        },
+        "mean_choice_logprob": [
+          -2.6211,
+          -3.2497,
+          -3.8637,
+          -3.4702
+        ]
+      },
+      "step7c_300_len1536": {
+        "n_samples": 300,
+        "max_length": 1536,
+        "n_clipped": 0,
+        "clipped_pct": 0.0,
+        "max_raw_tokens": 536,
+        "mean_raw_tokens": 309.4,
+        "acc": 63.67,
+        "pred_dist": {
+          "0": 86,
+          "1": 86,
+          "2": 62,
+          "3": 66
+        },
+        "gold_dist": {
+          "0": 79,
+          "1": 79,
+          "2": 79,
+          "3": 63
+        },
+        "mean_choice_logprob": [
+          -2.2825,
+          -2.9358,
+          -3.5269,
+          -3.0858
+        ]
+      },
+      "step7c_900_len1536": {
+        "n_samples": 900,
+        "max_length": 1536,
+        "n_clipped": 0,
+        "clipped_pct": 0.0,
+        "max_raw_tokens": 722,
+        "mean_raw_tokens": 307.4,
+        "acc": 63.11,
+        "pred_dist": {
+          "0": 234,
+          "1": 242,
+          "2": 218,
+          "3": 206
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -2.3874,
+          -2.8427,
+          -3.2874,
+          -2.9755
+        ]
+      }
+    },
+    "lora_all36": {
+      "step6b_300_len512": {
+        "n_samples": 300,
+        "max_length": 512,
+        "n_clipped": 7,
+        "clipped_pct": 2.33,
+        "max_raw_tokens": 536,
+        "mean_raw_tokens": 309.4,
+        "acc": 60.0,
+        "pred_dist": {
+          "0": 88,
+          "1": 81,
+          "2": 65,
+          "3": 66
+        },
+        "gold_dist": {
+          "0": 79,
+          "1": 79,
+          "2": 79,
+          "3": 63
+        },
+        "mean_choice_logprob": [
+          -2.4217,
+          -3.2663,
+          -3.7723,
+          -3.5769
+        ]
+      },
+      "step7c_300_len1536": {
+        "n_samples": 300,
+        "max_length": 1536,
+        "n_clipped": 0,
+        "clipped_pct": 0.0,
+        "max_raw_tokens": 536,
+        "mean_raw_tokens": 309.4,
+        "acc": 60.33,
+        "pred_dist": {
+          "0": 87,
+          "1": 80,
+          "2": 65,
+          "3": 68
+        },
+        "gold_dist": {
+          "0": 79,
+          "1": 79,
+          "2": 79,
+          "3": 63
+        },
+        "mean_choice_logprob": [
+          -2.0571,
+          -2.9329,
+          -3.3937,
+          -3.1833
+        ]
+      },
+      "step7c_900_len1536": {
+        "n_samples": 900,
+        "max_length": 1536,
+        "n_clipped": 0,
+        "clipped_pct": 0.0,
+        "max_raw_tokens": 722,
+        "mean_raw_tokens": 307.4,
+        "acc": 58.78,
+        "pred_dist": {
+          "0": 262,
+          "1": 238,
+          "2": 212,
+          "3": 188
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -2.1861,
+          -2.8334,
+          -3.1187,
+          -3.1165
+        ]
+      }
+    },
+    "pd_geoba_lora": {
+      "step6b_300_len512": {
+        "n_samples": 300,
+        "max_length": 512,
+        "n_clipped": 7,
+        "clipped_pct": 2.33,
+        "max_raw_tokens": 536,
+        "mean_raw_tokens": 309.4,
+        "acc": 56.33,
+        "pred_dist": {
+          "0": 106,
+          "1": 86,
+          "2": 61,
+          "3": 47
+        },
+        "gold_dist": {
+          "0": 79,
+          "1": 79,
+          "2": 79,
+          "3": 63
+        },
+        "mean_choice_logprob": [
+          -2.5333,
+          -3.7775,
+          -4.2321,
+          -4.2525
+        ]
+      },
+      "step7c_300_len1536": {
+        "n_samples": 300,
+        "max_length": 1536,
+        "n_clipped": 0,
+        "clipped_pct": 0.0,
+        "max_raw_tokens": 536,
+        "mean_raw_tokens": 309.4,
+        "acc": 56.67,
+        "pred_dist": {
+          "0": 105,
+          "1": 85,
+          "2": 61,
+          "3": 49
+        },
+        "gold_dist": {
+          "0": 79,
+          "1": 79,
+          "2": 79,
+          "3": 63
+        },
+        "mean_choice_logprob": [
+          -2.1743,
+          -3.4401,
+          -3.853,
+          -3.8585
+        ]
+      },
+      "step7c_900_len1536": {
+        "n_samples": 900,
+        "max_length": 1536,
+        "n_clipped": 0,
+        "clipped_pct": 0.0,
+        "max_raw_tokens": 722,
+        "mean_raw_tokens": 307.4,
+        "acc": 56.78,
+        "pred_dist": {
+          "0": 296,
+          "1": 236,
+          "2": 209,
+          "3": 159
+        },
+        "gold_dist": {
+          "0": 206,
+          "1": 251,
+          "2": 246,
+          "3": 197
+        },
+        "mean_choice_logprob": [
+          -2.3225,
+          -3.3193,
+          -3.5859,
+          -3.7868
+        ]
+      }
+    }
+  },
+  "base_extra_xnli_sib": {
+    "xnli_chat": {
+      "task": "s3fs_xnli_sw",
+      "n_samples": 5010,
+      "acc": 33.19,
+      "acc_norm": 33.19,
+      "pred_dist": {
+        "0": 4933,
+        "1": 77,
+        "2": 0
+      },
+      "gold_dist": {
+        "0": 1670,
+        "1": 1670,
+        "2": 1670
+      },
+      "mean_choice_logprob": [
+        -17.4725,
+        -19.4515,
+        -22.0062
+      ],
+      "sample0_arg0_tail": ".\nHypothesis: Sijaongea na yeye tena.\n\nA. Entailment\nB. Neutral\nC. Contradiction\nAnswer:<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "sample0_arg1": "A",
+      "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_s3fs_xnli_sw_chat/__data0__users__lixiaoyang__models__Qwen3-4B/results_2026-12-03T14-03-32.126247.json",
+      "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_s3fs_xnli_sw_chat/__data0__users__lixiaoyang__models__Qwen3-4B/samples_s3fs_xnli_sw_2026-12-03T14-03-32.126247.jsonl"
+    },
+    "xnli_nochat": {
+      "task": "s3fs_xnli_sw",
+      "n_samples": 5010,
+      "acc": 35.81,
+      "acc_norm": 35.81,
+      "pred_dist": {
+        "0": 4758,
+        "1": 214,
+        "2": 38
+      },
+      "gold_dist": {
+        "0": 1670,
+        "1": 1670,
+        "2": 1670
+      },
+      "mean_choice_logprob": [
+        -0.2162,
+        -3.0177,
+        -5.1947
+      ],
+      "sample0_arg0_tail": " sana, na, hatimaye nikaendelea kuzungumza naye tena.\nHypothesis: Sijaongea na yeye tena.\n\nA. Entailment\nB. Neutral\nC. Contradiction\nAnswer:",
+      "sample0_arg1": " A",
+      "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_s3fs_xnli_sw_nochat/__data0__users__lixiaoyang__models__Qwen3-4B/results_2026-12-03T14-05-47.881997.json",
+      "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_s3fs_xnli_sw_nochat/__data0__users__lixiaoyang__models__Qwen3-4B/samples_s3fs_xnli_sw_2026-12-03T14-05-47.881997.jsonl"
+    },
+    "sib_chat": {
+      "task": "s3fs_sib_sw",
+      "n_samples": 204,
+      "acc": 42.16,
+      "acc_norm": 40.2,
+      "pred_dist": {
+        "0": 29,
+        "1": 6,
+        "2": 11,
+        "3": 15,
+        "4": 46,
+        "5": 8,
+        "6": 89
+      },
+      "gold_dist": {
+        "0": 51,
+        "1": 40,
+        "2": 30,
+        "3": 25,
+        "4": 22,
+        "5": 19,
+        "6": 17
+      },
+      "mean_choice_logprob": [
+        -9.7485,
+        -16.129,
+        -17.5742,
+        -15.0091,
+        -7.1007,
+        -15.3779,
+        -5.7907
+      ],
+      "sample0_arg0_tail": "za kimaumbile, na uchaguzi huyaondoa katika mkusanyiko wa tofauti zilizoonyeshwa.\nTopic:<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "sample0_arg1": "science/technology",
+      "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_s3fs_sib_sw_chat/__data0__users__lixiaoyang__models__Qwen3-4B/results_2026-12-03T14-06-26.670836.json",
+      "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_s3fs_sib_sw_chat/__data0__users__lixiaoyang__models__Qwen3-4B/samples_s3fs_sib_sw_2026-12-03T14-06-26.670836.jsonl"
+    },
+    "sib_nochat": {
+      "task": "s3fs_sib_sw",
+      "n_samples": 204,
+      "acc": 37.75,
+      "acc_norm": 36.27,
+      "pred_dist": {
+        "0": 22,
+        "1": 8,
+        "2": 4,
+        "3": 22,
+        "4": 55,
+        "5": 1,
+        "6": 92
+      },
+      "gold_dist": {
+        "0": 51,
+        "1": 40,
+        "2": 30,
+        "3": 25,
+        "4": 22,
+        "5": 19,
+        "6": 17
+      },
+      "mean_choice_logprob": [
+        -6.7049,
+        -6.6761,
+        -10.222,
+        -7.5529,
+        -5.196,
+        -11.0362,
+        -4.5466
+      ],
+      "sample0_arg0_tail": "ment, geography.\n\nText: Mabadiliko huongeza tofauti za kimaumbile, na uchaguzi huyaondoa katika mkusanyiko wa tofauti zilizoonyeshwa.\nTopic:",
+      "sample0_arg1": " science/technology",
+      "results_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_s3fs_sib_sw_nochat/__data0__users__lixiaoyang__models__Qwen3-4B/results_2026-12-03T14-06-52.116389.json",
+      "samples_jsonl": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_eval_audit/lm_eval_raw/qwen3_4b_base_s3fs_sib_sw_nochat/__data0__users__lixiaoyang__models__Qwen3-4B/samples_s3fs_sib_sw_2026-12-03T14-06-52.116389.jsonl"
+    }
+  },
+  "all20_lang_truncation_audit": {
+    "en": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 295,
+      "mean_tokens": 178.8
+    },
+    "es": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 418,
+      "mean_tokens": 248.0
+    },
+    "fr": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 452,
+      "mean_tokens": 261.1
+    },
+    "de": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 482,
+      "mean_tokens": 253.8
+    },
+    "id": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 435,
+      "mean_tokens": 253.7
+    },
+    "vi": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 421,
+      "mean_tokens": 238.4
+    },
+    "tr": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 483,
+      "mean_tokens": 263.3
+    },
+    "ru": {
+      "n": 300,
+      "clipped_at_512": 1,
+      "clipped_pct_512": 0.33,
+      "clipped_at_1536": 0,
+      "max_tokens": 517,
+      "mean_tokens": 282.9
+    },
+    "zh": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 325,
+      "mean_tokens": 184.1
+    },
+    "el": {
+      "n": 300,
+      "clipped_at_512": 265,
+      "clipped_pct_512": 88.33,
+      "clipped_at_1536": 0,
+      "max_tokens": 1383,
+      "mean_tokens": 731.5
+    },
+    "bg": {
+      "n": 300,
+      "clipped_at_512": 11,
+      "clipped_pct_512": 3.67,
+      "clipped_at_1536": 0,
+      "max_tokens": 620,
+      "mean_tokens": 346.0
+    },
+    "ar": {
+      "n": 300,
+      "clipped_at_512": 0,
+      "clipped_pct_512": 0.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 444,
+      "mean_tokens": 260.5
+    },
+    "th": {
+      "n": 300,
+      "clipped_at_512": 25,
+      "clipped_pct_512": 8.33,
+      "clipped_at_1536": 0,
+      "max_tokens": 710,
+      "mean_tokens": 383.6
+    },
+    "hi": {
+      "n": 300,
+      "clipped_at_512": 231,
+      "clipped_pct_512": 77.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 1242,
+      "mean_tokens": 652.9
+    },
+    "ur": {
+      "n": 300,
+      "clipped_at_512": 105,
+      "clipped_pct_512": 35.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 908,
+      "mean_tokens": 474.7
+    },
+    "bn": {
+      "n": 300,
+      "clipped_at_512": 268,
+      "clipped_pct_512": 89.33,
+      "clipped_at_1536": 1,
+      "max_tokens": 1543,
+      "mean_tokens": 742.3
+    },
+    "te": {
+      "n": 300,
+      "clipped_at_512": 295,
+      "clipped_pct_512": 98.33,
+      "clipped_at_1536": 13,
+      "max_tokens": 2016,
+      "mean_tokens": 1014.1
+    },
+    "sw": {
+      "n": 300,
+      "clipped_at_512": 7,
+      "clipped_pct_512": 2.33,
+      "clipped_at_1536": 0,
+      "max_tokens": 536,
+      "mean_tokens": 309.4
+    },
+    "ha": {
+      "n": 300,
+      "clipped_at_512": 9,
+      "clipped_pct_512": 3.0,
+      "clipped_at_1536": 0,
+      "max_tokens": 584,
+      "mean_tokens": 311.8
+    },
+    "yo": {
+      "n": 300,
+      "clipped_at_512": 38,
+      "clipped_pct_512": 12.67,
+      "clipped_at_1536": 0,
+      "max_tokens": 797,
+      "mean_tokens": 393.4
+    }
+  }
+}
