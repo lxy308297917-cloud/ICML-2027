@@ -128,6 +128,8 @@ def precompute_symmetric_lwf_cache(
     device = next(inner.parameters()).device
     model.eval()
     cache = []
+    cov_sum = 0.0
+    cov_n = 0
     for row in rows:
         ids = row["input_ids"]
         pl = row["prefix_len"]
@@ -143,9 +145,19 @@ def precompute_symmetric_lwf_cache(
         ids_t = torch.tensor([ids], device=device, dtype=torch.long)
         h = inner(input_ids=ids_t, attention_mask=torch.ones_like(ids_t), use_cache=False).last_hidden_state[0, sel_pos, :]
         logits = lm_head(h).float() / temp
+        log_z_full = torch.logsumexp(logits, dim=-1, keepdim=True)
         top_vals, top_idx = torch.topk(logits, k=topk, dim=-1)
+        raw_top_mass = torch.exp(top_vals - log_z_full).sum(dim=-1)
+        cov_sum += float(raw_top_mass.sum().item())
+        cov_n += int(raw_top_mass.numel())
         p_t = F.softmax(top_vals, dim=-1).half().cpu()
         cache.append((sel_pos, top_idx.to(torch.int32).cpu(), p_t))
+    if cov_n > 0:
+        print(
+            f"[Step10] Teacher raw full-vocab top-{topk} mass coverage at T={temp}: "
+            f"{100.0 * cov_sum / cov_n:.3f}% (mean over {cov_n} positions; tail set to 0 & top-{topk} renormalized).",
+            flush=True,
+        )
     return cache
 
 
@@ -179,8 +191,8 @@ def compute_and_backward_symmetric_lwf_en(
             p_t = p_t_cpu.to(device=device, dtype=torch.float32)
 
             logits_full = lm_head(h).float() / temp
-            s_top = torch.gather(logits_full, dim=-1, index=top_idx)
-            log_p_s = F.log_softmax(s_top, dim=-1)
+            log_p_s_full = F.log_softmax(logits_full, dim=-1)
+            log_p_s = torch.gather(log_p_s_full, dim=-1, index=top_idx)
             log_p_t = torch.log(p_t.clamp_min(1e-12))
             kl = (temp * temp) * (p_t * (log_p_t - log_p_s)).sum(dim=-1).mean()
             kl_sum += float(kl.detach().item())
@@ -234,8 +246,8 @@ def compute_and_backward_sw_only_lwf_lora(
 
             h_s = inner(input_ids=ids_t, attention_mask=attn_m, use_cache=False).last_hidden_state[0, sel_pos, :]
             logits_s = lm_head(h_s).float() / temp
-            s_top = torch.gather(logits_s, dim=-1, index=top_idx)
-            log_p_s = F.log_softmax(s_top, dim=-1)
+            log_p_s_full = F.log_softmax(logits_s, dim=-1)
+            log_p_s = torch.gather(log_p_s_full, dim=-1, index=top_idx)
             log_p_t = torch.log(p_t.clamp_min(1e-12))
             kl = (temp * temp) * (p_t * (log_p_t - log_p_s)).sum(dim=-1).mean()
             kl_sum += float(kl.detach().item())
