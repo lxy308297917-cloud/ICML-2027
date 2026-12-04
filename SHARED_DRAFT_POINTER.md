@@ -1,5 +1,7 @@
 # ICML 2027 Shared Manuscript Workspace Pointer（多对话共享真源指南）
 
+> **2026-12-04 更新**：最新中文论文草稿为 `paper_zh/main.tex`（v2.3，预览 `paper_zh/main_preview.pdf`）；当前有效文档清单见 `docs/00_START_HERE.md`。下文列出的 `docs/icml27_full_manuscript_draft.md` 与 `paper/main.tex` 为旧版，不再维护。
+
 > **目的**：防止多个 Antigravity 对话或本地编辑器之间认错草稿、覆盖彼此修改。所有对话均以本仓库 `/data0/users/lixiaoyang/multilingual-cl-icml27/` 为**唯一真源（Single Source of Truth）**，切勿以各自对话隔离的 `.gemini/antigravity/brain/<conversation-id>/` Artifact 作为主稿真源。
 
 ---
