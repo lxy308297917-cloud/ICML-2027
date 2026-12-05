@@ -168,6 +168,10 @@ tasks:
       zh: "/data0/users/lixiaoyang/reproductions/s3_functional_space_20261116/inputs/sources/global_mmlu/zh/test.parquet"
       ar: "/data0/users/lixiaoyang/reproductions/qwen3_ar_mofo_8k_v1/inputs/gmmlu_test.parquet"
       bn: "/data0/users/lixiaoyang/reproductions/sw_bn_p_8k_v1/inputs/bn_gmmlu_test.parquet"
+      es: "/data1/lixiaoyang/datasets/global_mmlu_hf_full/es/test.parquet"
+      id: "/data1/lixiaoyang/datasets/global_mmlu_hf_full/id/test.parquet"
+      te: "/data1/lixiaoyang/datasets/global_mmlu_hf_full/te/test.parquet"
+      ha: "/data1/lixiaoyang/datasets/global_mmlu_hf_full/ha/test.parquet"
     matched_1k_jsonl: "/data0/users/lixiaoyang/reproductions/multilingual_geometry_20261119/inputs/mmlu.jsonl"
     matched_1k_languages: ["en", "es", "fr", "id", "ar", "bn", "te", "sw", "ha"]
 
