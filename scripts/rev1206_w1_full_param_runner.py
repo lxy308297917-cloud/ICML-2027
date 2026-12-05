@@ -239,7 +239,10 @@ def run_cmd(cmd: List[str], env: dict, log_path: Path) -> None:
 
 def eval_ckpt_v2_and_gen(tag: str, ckpt_dir: Path, gpu_uuid: str, env: dict) -> dict:
     v2_sum = OUT_ROOT / "v2_mc" / "runs" / tag / "summary.json"
-    if not v2_sum.exists():
+    need_v2 = not v2_sum.exists()
+    if not need_v2 and "xnli:sw" not in json.loads(v2_sum.read_text(encoding="utf-8")).get("cyclic", {}):
+        need_v2 = True
+    if need_v2:
         print(f"[W1] >>> V2 MC {tag} on {gpu_uuid}", flush=True)
         run_cmd(
             [
@@ -249,6 +252,7 @@ def eval_ckpt_v2_and_gen(tag: str, ckpt_dir: Path, gpu_uuid: str, env: dict) -> 
                 "--kind", "full",
                 "--checkpoint", str(ckpt_dir),
                 "--tasks", "belebele:sw,gmmlu:sw,sib:sw,xnli:sw",
+                "--cyclic-tasks", "xnli",
             ],
             env=env, log_path=OUT_ROOT / "logs" / f"{tag}_v2_mc.log",
         )
@@ -299,12 +303,13 @@ def eval_ckpt_v2_and_gen(tag: str, ckpt_dir: Path, gpu_uuid: str, env: dict) -> 
             })
             run_cmd(
                 [
-                    VLLM_PYTHON, HARNESS_PY, "run", "--model", "hf",
+                    TRAIN_PYTHON, "-m", "lm_eval", "run", "--model", "hf",
                     "--model_args",
-                    f"pretrained={ckpt_dir},tokenizer={BASE_MODEL},dtype=bfloat16,enable_thinking=False",
+                    f"pretrained={ckpt_dir},tokenizer={BASE_MODEL},dtype=bfloat16,enable_thinking=False,max_batch_size=4",
                     "--tasks", "transfer_goldp_sw",
                     "--include_path", TYDIQA_TASKS_DIR,
-                    "--apply_chat_template", "--batch_size", "8",
+                    "--num_fewshot", "0", "--apply_chat_template", "--batch_size", "4",
+                    "--device", "cuda:0",
                     "--output_path", str(gen_dir / "tydiqa" / "results"),
                     "--log_samples", "--seed", "42",
                 ],
@@ -359,7 +364,8 @@ def eval_ckpt_v2_and_gen(tag: str, ckpt_dir: Path, gpu_uuid: str, env: dict) -> 
         td = json.loads(sorted((gen_dir / "tydiqa" / "results").rglob("results_*.json"))[-1].read_text())["results"]
         gsm = round(100.0 * float(cd["sft_v1_gsm8k"]["exact_match,flexible-extract"]), 2)
         ife = round(100.0 * float(cd["sft_v1_ifeval"]["prompt_level_strict_acc,none"]), 2)
-        tydi = round(100.0 * float(td["transfer_goldp_sw"]["f1,none"]), 2)
+        tydi_r = float(td["transfer_goldp_sw"]["f1,none"])
+        tydi = round(tydi_r * 100.0 if tydi_r <= 1.5 else tydi_r, 2)
         he_r = float(json.loads((gen_dir / "humaneval" / "execution" / "scores.json").read_text())["plus_pass_at_1"])
         he = round(he_r * 100.0 if he_r <= 1.0 else he_r, 2)
         parsed = {"tydiqa": tydi, "gsm": gsm, "ife": ife, "he": he, "en3": round((gsm + ife + he) / 3.0, 2)}
@@ -367,12 +373,13 @@ def eval_ckpt_v2_and_gen(tag: str, ckpt_dir: Path, gpu_uuid: str, env: dict) -> 
 
     v2 = json.loads(v2_sum.read_text(encoding="utf-8"))
     gen = json.loads(parsed_p.read_text(encoding="utf-8"))
-    tm = v2["tasks"]
-    bel = round(100.0 * float(tm["belebele:sw"]["primary_acc"]), 2)
-    gml = round(100.0 * float(tm["gmmlu:sw"]["primary_acc"]), 2)
-    sib = round(100.0 * float(tm["sib:sw"]["primary_acc"]), 2)
-    xnli = round(100.0 * float(tm["xnli:sw"]["primary_acc"]), 2)
-    n_clip = int(v2.get("total_n_clipped", 0))
+    tm = v2.get("results", {})
+    cyc = v2.get("cyclic", {})
+    bel = round(float(tm["belebele:sw"]["acc"]), 2)
+    gml = round(float(tm["gmmlu:sw"]["acc"]), 2)
+    sib = round(float(tm["sib:sw"]["acc"]), 2)
+    xnli = round(float(cyc["xnli:sw"]["mean_acc"]), 2)
+    n_clip = sum(int(v.get("n_clipped", 0)) for v in tm.values())
     assert n_clip == 0, f"EVAL_RULES violation: n_clipped={n_clip} on {tag}"
     return {
         "tag": tag,
@@ -413,21 +420,19 @@ def run_arm(spec: dict, gpu_uuid: str) -> None:
             run_cmd(
                 [
                     TRAIN_PYTHON, SWEEP_EVAL_PY,
-                    "--ckpt", str(ckpt_dir),
-                    "--tag", f"{arm_id}_s{s}",
-                    "--out-json", str(dev_out),
-                    "--gpu-uuid", gpu_uuid,
+                    "--worker-dev-ckpt", str(ckpt_dir),
+                    "--worker-dev-out", str(dev_out),
                 ],
                 env=env, log_path=OUT_ROOT / "logs" / f"{arm_id}_s{s}_dev.log",
             )
         dev_by_step[s] = json.loads(dev_out.read_text(encoding="utf-8"))
 
     # 3. Target-language-only dev selection (FFT_DEV_PROTOCOL.md)
-    best_step = max(
+    best_step = sorted(
         SAVE_STEPS,
-        key=lambda s: (int(dev_by_step[s]["sib_dev"]["correct"]), -float(dev_by_step[s]["sw_heldout_loss"]["loss"])),
-    )
-    print(f"[W1] {arm_id} dev-selected: step_{best_step} (SIB-dev={dev_by_step[best_step]['sib_dev']['acc_pct']:.2f}%, loss={dev_by_step[best_step]['sw_heldout_loss']['loss']:.4f})", flush=True)
+        key=lambda s: (-int(dev_by_step[s]["sib_dev_correct"]), float(dev_by_step[s]["sw_heldout_loss"])),
+    )[0]
+    print(f"[W1] {arm_id} dev-selected: step_{best_step} (SIB-dev={dev_by_step[best_step]['sib_dev_acc']:.2f}%, loss={dev_by_step[best_step]['sw_heldout_loss']:.4f})", flush=True)
 
     # 4. Full V2 + Gen eval on dev-selected step AND step_500
     sel_eval = eval_ckpt_v2_and_gen(f"{arm_id}_s{best_step}", out_dir / f"step_{best_step}", gpu_uuid, env)
@@ -514,7 +519,7 @@ def rebuild_combined_report() -> None:
             st = d["selected_step"]
             dv = d["dev_by_step"][str(st)]
             ev = d["selected_eval"]
-            md.append(f"| {d['label']} | {st} | {dv['sib_dev']['acc_pct']:.2f} | {dv['sw_heldout_loss']['loss']:.4f} | {ev['belebele']:.2f} | {ev['gmmlu']:.2f} | {ev['sib']:.2f} | {ev['xnli']:.2f} | **{ev['sw3']:.2f}** | {ev['tydiqa']:.2f} | {ev['gsm8k']:.2f} | {ev['ifeval']:.2f} | {ev['he_plus']:.2f} | **{ev['en3']:.2f}** |")
+            md.append(f"| {d['label']} | {st} | {dv['sib_dev_acc']:.2f} | {dv['sw_heldout_loss']:.4f} | {ev['belebele']:.2f} | {ev['gmmlu']:.2f} | {ev['sib']:.2f} | {ev['xnli']:.2f} | **{ev['sw3']:.2f}** | {ev['tydiqa']:.2f} | {ev['gsm8k']:.2f} | {ev['ifeval']:.2f} | {ev['he_plus']:.2f} | **{ev['en3']:.2f}** |")
 
         md += [
             "",

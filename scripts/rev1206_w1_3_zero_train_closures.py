@@ -79,19 +79,23 @@ def eval_full_ckpt(arm_id: str, ckpt_dir: Path, gpu_uuid: str, tasks: str, inclu
     env["AYA_EXPECTED_GPU_UUID"] = gpu_uuid
 
     v2_sum = OUT_ROOT / "v2_mc" / "runs" / arm_id / "summary.json"
-    if not v2_sum.exists():
+    need_v2 = not v2_sum.exists()
+    if not need_v2 and "xnli:sw" in tasks:
+        if "xnli:sw" not in json.loads(v2_sum.read_text(encoding="utf-8")).get("cyclic", {}):
+            need_v2 = True
+    if need_v2:
         print(f"[W1-3] >>> V2 MC {arm_id} ({tasks}) on {gpu_uuid}", flush=True)
-        run_cmd(
-            [
-                TRAIN_PYTHON, EVAL_V2_PY,
-                "--out-dir", str(OUT_ROOT / "v2_mc"),
-                "--arm-id", arm_id,
-                "--kind", "full",
-                "--checkpoint", str(ckpt_dir),
-                "--tasks", tasks,
-            ],
-            env=env, log_path=OUT_ROOT / "logs" / f"{arm_id}_v2_mc.log",
-        )
+        v2_cmd = [
+            TRAIN_PYTHON, EVAL_V2_PY,
+            "--out-dir", str(OUT_ROOT / "v2_mc"),
+            "--arm-id", arm_id,
+            "--kind", "full",
+            "--checkpoint", str(ckpt_dir),
+            "--tasks", tasks,
+        ]
+        if "xnli:sw" in tasks:
+            v2_cmd += ["--cyclic-tasks", "xnli"]
+        run_cmd(v2_cmd, env=env, log_path=OUT_ROOT / "logs" / f"{arm_id}_v2_mc.log")
 
     gen_dir = OUT_ROOT / "gen_eval" / arm_id
     parsed_p = gen_dir / "parsed_gen.json"
@@ -141,12 +145,13 @@ def eval_full_ckpt(arm_id: str, ckpt_dir: Path, gpu_uuid: str, tasks: str, inclu
                 })
                 run_cmd(
                     [
-                        VLLM_PYTHON, HARNESS_PY, "run", "--model", "hf",
+                        TRAIN_PYTHON, "-m", "lm_eval", "run", "--model", "hf",
                         "--model_args",
-                        f"pretrained={ckpt_dir},tokenizer={BASE_MODEL},dtype=bfloat16,enable_thinking=False",
+                        f"pretrained={ckpt_dir},tokenizer={BASE_MODEL},dtype=bfloat16,enable_thinking=False,max_batch_size=4",
                         "--tasks", "transfer_goldp_sw",
                         "--include_path", TYDIQA_TASKS_DIR,
-                        "--apply_chat_template", "--batch_size", "8",
+                        "--num_fewshot", "0", "--apply_chat_template", "--batch_size", "4",
+                        "--device", "cuda:0",
                         "--output_path", str(gen_dir / "tydiqa" / "results"),
                         "--log_samples", "--seed", "42",
                     ],
@@ -154,7 +159,8 @@ def eval_full_ckpt(arm_id: str, ckpt_dir: Path, gpu_uuid: str, tasks: str, inclu
                 )
                 (gen_dir / "tydiqa" / "DONE.json").write_text(json.dumps({"arm_id": arm_id}))
             td = json.loads(sorted((gen_dir / "tydiqa" / "results").rglob("results_*.json"))[-1].read_text())["results"]
-            tydi = round(100.0 * float(td["transfer_goldp_sw"]["f1,none"]), 2)
+            tydi_r = float(td["transfer_goldp_sw"]["f1,none"])
+            tydi = round(tydi_r * 100.0 if tydi_r <= 1.5 else tydi_r, 2)
 
         # HumanEval+
         if not (gen_dir / "humaneval" / "DONE.json").exists():
@@ -209,13 +215,14 @@ def eval_full_ckpt(arm_id: str, ckpt_dir: Path, gpu_uuid: str, tasks: str, inclu
 
     v2 = json.loads(v2_sum.read_text(encoding="utf-8"))
     gen = json.loads(parsed_p.read_text(encoding="utf-8"))
-    res_map = v2["tasks"]
-    bel = round(100.0 * float(res_map["belebele:sw"]["primary_acc"]), 2)
-    gml = round(100.0 * float(res_map["gmmlu:sw"]["primary_acc"]), 2)
-    sib = round(100.0 * float(res_map["sib:sw"]["primary_acc"]), 2)
-    xnli = round(100.0 * float(res_map["xnli:sw"]["primary_acc"]), 2) if "xnli:sw" in res_map else None
+    res_map = v2.get("results", {})
+    cyc_map = v2.get("cyclic", {})
+    bel = round(float(res_map["belebele:sw"]["acc"]), 2)
+    gml = round(float(res_map["gmmlu:sw"]["acc"]), 2)
+    sib = round(float(res_map["sib:sw"]["acc"]), 2)
+    xnli = round(float(cyc_map["xnli:sw"]["mean_acc"]), 2) if "xnli:sw" in cyc_map else None
     sw3 = round((bel + gml + xnli) / 3.0, 2) if xnli is not None else None
-    n_clip = int(v2.get("total_n_clipped", 0))
+    n_clip = sum(int(v.get("n_clipped", 0)) for v in res_map.values())
     assert n_clip == 0, f"EVAL_RULES violation: n_clipped={n_clip} on {arm_id}"
     return {
         "arm_id": arm_id,

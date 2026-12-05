@@ -43,7 +43,7 @@ MBPP_DEV_JSONL = Path("/data1/lixiaoyang/datasets/rev1204_fft_dev/mbpp_nonplus_d
 HE_TEST_JSONL = Path("/data0/users/lixiaoyang/Documents/Codex/2026-11-10/new-chat/work/benchmark-expansion-20261113/code-assets-v1/humaneval_plus_v2/test.jsonl")
 SW_TRAIN_DIR = Path("/data0/users/lixiaoyang/reproductions/s3_functional_space_20261116/inputs/sft8k-v1/sw_train_tokenized/train")
 ORDER_JSON = Path("/data0/users/lixiaoyang/reproductions/qwen3_sw_sparse_8k_v1/order.json")
-STEP9_RESULTS_JSON = WT / "reports" / "step9_spectral_audit" / "results.json"
+STEP9_RESULTS_JSON = Path("/data0/users/lixiaoyang/multilingual-cl-icml27/reports/step9_spectral_audit/results.json")
 
 SELF_REPLAY_OUT = Path("/data1/lixiaoyang/checkpoints/icml27_step10_cache/qwen3_4b_self_replay_800_max768.jsonl")
 CALIB_OUT = Path("/data1/lixiaoyang/datasets/rev1206_calib/en_calib_256_balanced.jsonl")
@@ -312,8 +312,11 @@ def step_c_extract_subspaces_v2(model, calib_rows: List[dict], rank: int = 256, 
         return torch.load(str(NS_CACHE_V2), map_location="cpu", weights_only=False)
 
     t0 = time.monotonic()
-    s9 = json.loads(STEP9_RESULTS_JSON.read_text(encoding="utf-8"))
-    o32_curve = s9["Qwen3-4B"]["probe_details"]["sw"]["o32_curve"]
+    if STEP9_RESULTS_JSON.exists():
+        s9 = json.loads(STEP9_RESULTS_JSON.read_text(encoding="utf-8"))
+        o32_curve = s9["Qwen3-4B"]["probe_details"]["sw"]["o32_curve"]
+    else:
+        o32_curve = torch.load(str(NS_CACHE_V1), map_location="cpu", weights_only=False)["o32_curve"]
     L = model.config.num_hidden_layers
     assert len(o32_curve) == L
 
