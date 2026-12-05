@@ -65,3 +65,12 @@ All overnight P1 audits, fourth-family 8B controlled suites, motivation experime
   - `Step 7B`: Established honest Post-SFT $O_{32}$ regime boundary on AR (8 models) & BN (6 models).
   - `Lane 3`: Completed **`MoFO-OuterRollback`** (`Bel(900) 57.56 → 46.11 [-11.45 pp], EN3 70.54 → 70.60 [+0.06 pp]` vs. `MoFO-MidRollback +8.89 pp`) and filled `AR Base/FFT SIB_norm` (`66.18 / 29.41`).
 - **Deliverables Synced**: Updated `docs/icml27_full_manuscript_draft.{md,html}`, `paper/main.tex`, `paper/main_zh.tex`, `paper/tables/tab2_crosslang_triad.tex`, `docs/group_meeting_4slides.pptx`, and Overleaf zips.
+
+
+---
+
+## Rev1203 阶段 0 追踪记录（2026-12-03，遵循 `docs/REVISION_PLAN_FOR_AGENT_20261203.md`）
+
+| 任务 | 分支 | 状态 | GPU / 命令 | 输出路径 | 结论摘要 |
+|---|---|---|---|---|---|
+| **T0.1** 评测协议审计 | `rev1203/T0.1` | ✅ DONE (14:21 CST, `1475.8s`) | GPU 1 (`GPU-1a3a5c22-...`), `scripts/rev1203_t01_eval_protocol_audit.py` | `results/rev1203_eval_audit/t01_eval_protocol_audit_summary.json`, `results/rev1203_eval_audit/t01_step6b_bs_repro.json`, `docs/EVAL_PROTOCOL_AUDIT.md` | 精准复现 `27.33%` (Suite A) 与 `45.67%` (Step 6B `bs=8`) / `47.33%` (Step 7C)；定位三大原因（chat-template 致 Base 91.7% 坍缩 A `+8.89 pp`、显式指令 prompt `+8.67 pp`、300 题子集+512 截断）；确认 4 模型全量 900 题排序不变（`FFT 63.11 > LoRA 58.78 > PD-GeoBA 56.78 > Base 44.89`）但 Suite A 虚增增益 `+11.5 pp`；确认附录 C 仍用 512 截断数；待作者决定统一协议 |
