@@ -530,14 +530,29 @@ def aggregate_and_write_report() -> dict:
     p0_data = json.loads(P0_JSON.read_text(encoding="utf-8"))
     p0_diffs = p0_data.get("final_checkpoint_diffs", {})
 
-    base_row = tier1_by_id["base_qwen3_4b"]
+    def extract_tier1_flat(r: dict) -> dict:
+        mc = r.get("mc") or {}
+        gen = r.get("gen") or {}
+        return {
+            "belebele": mc.get("bel"),
+            "gmmlu": mc.get("gml"),
+            "sib": mc.get("sib_acc"),
+            "xnli": mc.get("xnli_3cyc"),
+            "tydi": gen.get("tydi"),
+            "gsm": gen.get("gsm"),
+            "ife": gen.get("ife"),
+            "he": gen.get("he"),
+            "en3": gen.get("en3"),
+        }
+
+    base_row = extract_tier1_flat(tier1_by_id["qwen3_4b_base"])
     specs = build_arm_specs()
 
     rows_out = []
     for sp in specs:
         aid = sp["arm_id"]
         old_id = sp["old_arm_id"]
-        old_r = tier1_by_id.get(old_id, {})
+        old_r = extract_tier1_flat(tier1_by_id.get(old_id, {}))
         old_unch = p0_diffs.get(old_id, {}).get("final_unchanged_pct")
 
         ckpt_done = CKPT_ROOT / aid / "DONE.json"
