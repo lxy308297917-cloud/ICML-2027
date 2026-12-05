@@ -1,0 +1,307 @@
+{
+  "audited_at": "2026-12-04 23:53:24 CST",
+  "dataset_path": "/data1/lixiaoyang/checkpoints/icml27_step10_cache/qwen3_4b_self_replay_800.jsonl",
+  "generator_script": "scripts/step10_build_self_replay_and_fisher.py",
+  "source_prompt_file": "/data0/users/lixiaoyang/reproductions/en_sw_paired_lora8k/inputs/en_train.jsonl",
+  "source_prompt_total_rows": 8000,
+  "n_rows": 800,
+  "n_kept_by_step10_loader": 788,
+  "n_dropped_by_step10_loader": 12,
+  "dropped_rows": [
+    {
+      "idx": 5,
+      "id": "alpaca-47973",
+      "prompt_tok": 26,
+      "ans_tok": 2,
+      "n_sup": 4
+    },
+    {
+      "idx": 81,
+      "id": "dolly-2422",
+      "prompt_tok": 519,
+      "ans_tok": 256,
+      "n_sup": 0
+    },
+    {
+      "idx": 85,
+      "id": "alpaca-41256",
+      "prompt_tok": 26,
+      "ans_tok": 5,
+      "n_sup": 7
+    },
+    {
+      "idx": 98,
+      "id": "dolly-10273",
+      "prompt_tok": 1847,
+      "ans_tok": 256,
+      "n_sup": 0
+    },
+    {
+      "idx": 145,
+      "id": "dolly-1575",
+      "prompt_tok": 737,
+      "ans_tok": 255,
+      "n_sup": 0
+    },
+    {
+      "idx": 300,
+      "id": "dolly-3101",
+      "prompt_tok": 728,
+      "ans_tok": 256,
+      "n_sup": 0
+    },
+    {
+      "idx": 505,
+      "id": "alpaca-45766",
+      "prompt_tok": 26,
+      "ans_tok": 3,
+      "n_sup": 5
+    },
+    {
+      "idx": 509,
+      "id": "alpaca-32471",
+      "prompt_tok": 18,
+      "ans_tok": 2,
+      "n_sup": 4
+    },
+    {
+      "idx": 587,
+      "id": "alpaca-910",
+      "prompt_tok": 38,
+      "ans_tok": 2,
+      "n_sup": 4
+    },
+    {
+      "idx": 630,
+      "id": "dolly-6006",
+      "prompt_tok": 575,
+      "ans_tok": 256,
+      "n_sup": 0
+    },
+    {
+      "idx": 637,
+      "id": "dolly-787",
+      "prompt_tok": 581,
+      "ans_tok": 257,
+      "n_sup": 0
+    },
+    {
+      "idx": 638,
+      "id": "dolly-10400",
+      "prompt_tok": 543,
+      "ans_tok": 256,
+      "n_sup": 0
+    }
+  ],
+  "generation_settings": {
+    "model": "/data0/users/lixiaoyang/models/Qwen3-4B",
+    "dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "chat_template": true,
+    "add_generation_prompt": true,
+    "enable_thinking": false,
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "prompt_truncation_max_length": 256,
+    "batch_size": 32,
+    "padding_side": "left",
+    "skip_special_tokens": true,
+    "base_generation_config_json": {
+      "bos_token_id": 151643,
+      "do_sample": true,
+      "eos_token_id": [
+        151645,
+        151643
+      ],
+      "pad_token_id": 151643,
+      "temperature": 0.6,
+      "top_k": 20,
+      "top_p": 0.95,
+      "transformers_version": "4.51.0"
+    },
+    "sampling_note": "do_sample=False (greedy decoding); temperature/top_p/top_k in base generation_config.json are ignored by Transformers during greedy decoding.",
+    "seed_explicitly_set_in_script": false,
+    "seed_note": "Greedy decoding (do_sample=False) is deterministic; no torch.manual_seed() call in step10_build_self_replay_and_fisher.py."
+  },
+  "answer_char_dist_all800": {
+    "n": 800,
+    "mean": 768.8,
+    "std": 420.51,
+    "min": 4,
+    "p10": 124.1,
+    "p25": 388.8,
+    "p50": 881.0,
+    "p75": 1123.2,
+    "p90": 1253.1,
+    "p95": 1314.2,
+    "p99": 1429.1,
+    "max": 1596
+  },
+  "answer_tok_dist_all800": {
+    "n": 800,
+    "mean": 178.41,
+    "std": 92.16,
+    "min": 2,
+    "p10": 28.0,
+    "p25": 91.5,
+    "p50": 254.0,
+    "p75": 256.0,
+    "p90": 256.0,
+    "p95": 256.0,
+    "p99": 256.0,
+    "max": 257
+  },
+  "answer_char_dist_kept788": {
+    "n": 788,
+    "mean": 771.54,
+    "std": 418.72,
+    "min": 18,
+    "p10": 129.7,
+    "p25": 399.2,
+    "p50": 881.0,
+    "p75": 1126.0,
+    "p90": 1254.3,
+    "p95": 1316.6,
+    "p99": 1430.2,
+    "max": 1596
+  },
+  "answer_tok_dist_kept788": {
+    "n": 788,
+    "mean": 178.84,
+    "std": 91.51,
+    "min": 6,
+    "p10": 29.0,
+    "p25": 92.0,
+    "p50": 254.0,
+    "p75": 256.0,
+    "p90": 256.0,
+    "p95": 256.0,
+    "p99": 256.0,
+    "max": 257
+  },
+  "prompt_char_dist_all800": {
+    "n": 800,
+    "mean": 139.13,
+    "std": 409.09,
+    "min": 14,
+    "p10": 38.0,
+    "p25": 52.0,
+    "p50": 66.0,
+    "p75": 97.2,
+    "p90": 147.1,
+    "p95": 303.2,
+    "p99": 1974.5,
+    "max": 8330
+  },
+  "prompt_tok_dist_all800": {
+    "n": 800,
+    "mean": 31.56,
+    "std": 94.8,
+    "min": 4,
+    "p10": 8.0,
+    "p25": 10.0,
+    "p50": 14.0,
+    "p75": 22.0,
+    "p90": 34.1,
+    "p95": 70.3,
+    "p99": 478.1,
+    "max": 1835
+  },
+  "full_chat_seq_tok_dist_all800": {
+    "n": 800,
+    "mean": 223.97,
+    "std": 138.48,
+    "min": 22,
+    "p10": 63.0,
+    "p25": 125.8,
+    "p50": 276.0,
+    "p75": 282.0,
+    "p90": 293.0,
+    "p95": 321.0,
+    "p99": 749.1,
+    "max": 2105
+  },
+  "orig_en_train_800_char_dist": {
+    "n": 800,
+    "mean": 643.85,
+    "std": 770.51,
+    "min": 3,
+    "p10": 43.0,
+    "p25": 103.0,
+    "p50": 381.5,
+    "p75": 989.2,
+    "p90": 1621.6,
+    "p95": 1901.9,
+    "p99": 2617.7,
+    "max": 9796
+  },
+  "orig_en_train_800_tok_dist": {
+    "n": 800,
+    "mean": 133.74,
+    "std": 157.85,
+    "min": 1,
+    "p10": 10.0,
+    "p25": 25.0,
+    "p50": 84.5,
+    "p75": 201.5,
+    "p90": 333.0,
+    "p95": 390.0,
+    "p99": 500.0,
+    "max": 2068
+  },
+  "truncation_and_format_stats": {
+    "tok_ge_250": 406,
+    "tok_ge_250_pct": 50.75,
+    "tok_ge_255": 398,
+    "tok_ge_255_pct": 49.75,
+    "tok_eq_256": 377,
+    "tok_eq_256_pct": 47.12,
+    "tok_gt_256": 3,
+    "ends_with_terminal_punct": 382,
+    "ends_without_terminal_punct": 418,
+    "ends_without_terminal_punct_pct": 52.25,
+    "empty_outputs": 0,
+    "exact_match_with_raw_en_output": 10,
+    "rows_containing_cjk": 1,
+    "full_seq_exceeds_512_toks": 21
+  },
+  "tag_counts": {
+    "<think>": 0,
+    "</think>": 0,
+    "think_word_tag": 0,
+    "<|im_start|>": 0,
+    "<|im_end|>": 0,
+    "<|endoftext|>": 0,
+    "markdown_bold_or_list": 642,
+    "code_fence": 40
+  },
+  "sample_examples": {
+    "shortest": {
+      "idx": 509,
+      "id": "alpaca-32471",
+      "char_len": 8,
+      "tok_len": 2,
+      "instruction_head": "Name one type of physical exercise",
+      "output_head": "Running.",
+      "output_tail": "Running."
+    },
+    "p50": {
+      "idx": 539,
+      "id": "alpaca-47468",
+      "char_len": 1298,
+      "tok_len": 254,
+      "instruction_head": "Identify two methods of preventing reinforcement learning that come with significant risks and disadvantages.",
+      "output_head": "Two methods of preventing reinforcement learning (RL) that come with significant risks and disadvantages are:\n\n1. **Reward Shaping**:  \n   - **Description**: Re",
+      "output_tail": "d Applicability**: The agent may not generalize well to real-world scenarios, leading to poor performance when deployed."
+    },
+    "longest": {
+      "idx": 637,
+      "id": "dolly-787",
+      "char_len": 999,
+      "tok_len": 257,
+      "instruction_head": "From this passage, tell me what was the highest grossing movie in 2022 and what was the second highest grossing movie?\n\n",
+      "output_head": "billion mark for the first time in its history.[10]\nThe film was the first to be released in 3D and IMAX in the United States, and the first to be released in 3",
+      "output_tail": " Way of Water became the highest-grossing film of 2022\" and also the highest-grossing film of the COVID-19 pandemic era."
+    }
+  }
+}
