@@ -1,0 +1,88 @@
+{
+  "task_id": "T0.2",
+  "timestamp": "2026-12-03 18:51:18 CST",
+  "gpu_uuid": "GPU-6f39cd66-8deb-a8bb-1b2e-8b96432fa573",
+  "elapsed_sec": 1247.0,
+  "dataset_note": "8,000 exact ID-matched pairs to SW 8k (6,250 alpaca + 1,750 dolly) in identical order.json order. Important caveat: EN Bactrian-X uses original Alpaca/Dolly answers rather than gpt-3.5-turbo responses used in SW.",
+  "train_meta": {
+    "en_fft_8k": {
+      "arm_name": "en_fft_8k",
+      "mode": "direct",
+      "seed": 42,
+      "steps": 500,
+      "peak_lr": 5e-05,
+      "weight_decay": 0.01,
+      "trainable_params": 3633315840,
+      "input_tokens": 1413657,
+      "supervised_tokens": 1029699,
+      "wall_seconds": 4350.91,
+      "finished_at": "2026-12-03 16:16:59 CST"
+    },
+    "en_lora_r64_all36_8k": {
+      "arm_name": "en_lora_r64_all36_8k",
+      "mode": "lora",
+      "seed": 42,
+      "steps": 500,
+      "peak_lr": 0.0001,
+      "weight_decay": 0.0,
+      "trainable_params": 132120576,
+      "input_tokens": 1413657,
+      "supervised_tokens": 1029699,
+      "wall_seconds": 2397.92,
+      "finished_at": "2026-12-03 16:56:57 CST"
+    }
+  },
+  "reference_en3": {
+    "qwen3_4b_base": {
+      "gsm8k": 84.08,
+      "ifeval": 79.11,
+      "humaneval_plus": 76.22,
+      "en3": 79.8
+    },
+    "sw_fft_8k": {
+      "gsm8k": 77.41,
+      "ifeval": 71.35,
+      "humaneval_plus": 65.24,
+      "en3": 71.33
+    },
+    "sw_lora_r64_all36_8k": {
+      "gsm8k": 78.62,
+      "ifeval": 70.79,
+      "humaneval_plus": 64.02,
+      "en3": 71.14
+    }
+  },
+  "en_control_en3": {
+    "en_fft_8k": {
+      "gsm8k": 77.79,
+      "ifeval": 61.92,
+      "humaneval_plus": 62.2,
+      "en3": 67.3,
+      "parsed_scores_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_en_control/eval/en_fft_8k/parsed_scores.json"
+    },
+    "en_lora_r64_all36_8k": {
+      "gsm8k": 77.26,
+      "ifeval": 62.11,
+      "humaneval_plus": 65.24,
+      "en3": 68.2,
+      "parsed_scores_json": "/data0/users/lixiaoyang/multilingual-cl-icml27/results/rev1203_en_control/eval/en_lora_r64_all36_8k/parsed_scores.json"
+    }
+  },
+  "belebele_en_v2": {
+    "qwen3_4b_base": {
+      "acc": 89.67,
+      "n_samples": 900,
+      "slot_a_pct": 25.44
+    },
+    "en_fft_8k": {
+      "acc": 90.67,
+      "n_samples": 900,
+      "slot_a_pct": 25.44
+    },
+    "en_lora_r64_all36_8k": {
+      "acc": 90.44,
+      "n_samples": 900,
+      "slot_a_pct": 25.67
+    }
+  }
+}
