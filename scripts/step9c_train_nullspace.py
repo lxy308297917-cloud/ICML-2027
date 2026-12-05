@@ -300,7 +300,7 @@ def run_training(args) -> None:
             fp32_master=True,
             fp32_grad_accum=True,
         )
-        projectors_by_pid = {pid: projectors[ns_key] for pid, ns_key in param_to_ns_key.items()}
+        projectors_by_pid = {pid: projectors[ns_key] for pid, ns_key in param_to_ns_key.items() if ns_key in projectors}
         lora_a_params: List[torch.nn.Parameter] = []
     else:
         from peft import LoraConfig, get_peft_model
