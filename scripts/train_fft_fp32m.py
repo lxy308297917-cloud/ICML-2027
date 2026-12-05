@@ -110,15 +110,18 @@ def main():
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--smoke-steps", type=int, default=0)
+    ap.add_argument("--save-steps", type=str, default="", help="Comma-separated steps to save intermediate checkpoints into out_dir/step_<S>")
+    ap.add_argument("--num-threads", type=int, default=24)
     ap.add_argument("--no-fp32-master", action="store_true", help="Disable FP32 master (legacy probe only)")
     ap.add_argument("--no-fp32-grad-accum", action="store_true", help="Disable FP32 grad accum (legacy probe only)")
     args = ap.parse_args()
 
+    save_steps = sorted({int(x.strip()) for x in args.save_steps.split(",") if x.strip()})
     t0 = time.monotonic()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    torch.set_num_threads(24)
+    torch.set_num_threads(args.num_threads)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
 
@@ -212,6 +215,28 @@ def main():
                     flush=True,
                 )
 
+            cur_step = step_idx + 1
+            if cur_step in save_steps and cur_step < steps_to_run:
+                ckpt_dir = out_dir / f"step_{cur_step}"
+                ckpt_dir.mkdir(parents=True, exist_ok=True)
+                t_sv = time.monotonic()
+                cpu_sd = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+                old_uc = model.config.use_cache
+                model.config.use_cache = True
+                model.save_pretrained(str(ckpt_dir), state_dict=cpu_sd, safe_serialization=True)
+                model.config.use_cache = old_uc
+                del cpu_sd
+                tokenizer.save_pretrained(str(ckpt_dir))
+                gen_cfg = Path(args.base_model) / "generation_config.json"
+                if gen_cfg.exists():
+                    shutil.copy2(gen_cfg, ckpt_dir / "generation_config.json")
+                (ckpt_dir / "CKPT_DONE.json").write_text(json.dumps({
+                    "arm_name": args.arm_name, "step": cur_step, "lr_peak": args.lr, "lr_cur": lr,
+                    "loss": round(loss_val, 5), "save_sec": round(time.monotonic() - t_sv, 1),
+                    "saved_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S CST"),
+                }, indent=2), encoding="utf-8")
+                print(f"  [FFT-FP32M] Saved checkpoint step_{cur_step} -> {ckpt_dir} ({time.monotonic()-t_sv:.1f}s)", flush=True)
+
     cpu_opt.sync_master_to_model()
     cpu_opt.remove_hooks()
     unchanged_vs_base, total_checked = count_bitwise_unchanged_vs_base(model, Path(args.base_model))
@@ -219,12 +244,20 @@ def main():
 
     if args.smoke_steps == 0:
         assert (n_in, n_sup) == (2324271, 1729678), f"Token lock mismatch: {(n_in, n_sup)}"
+        final_dir = (out_dir / f"step_{steps_to_run}") if (steps_to_run in save_steps) else out_dir
+        final_dir.mkdir(parents=True, exist_ok=True)
         model.config.use_cache = True
-        model.cpu().save_pretrained(str(out_dir), safe_serialization=True)
-        tokenizer.save_pretrained(str(out_dir))
+        model.cpu().save_pretrained(str(final_dir), safe_serialization=True)
+        tokenizer.save_pretrained(str(final_dir))
         gen_cfg = Path(args.base_model) / "generation_config.json"
         if gen_cfg.exists():
-            shutil.copy2(gen_cfg, out_dir / "generation_config.json")
+            shutil.copy2(gen_cfg, final_dir / "generation_config.json")
+        if steps_to_run in save_steps:
+            (final_dir / "CKPT_DONE.json").write_text(json.dumps({
+                "arm_name": args.arm_name, "step": steps_to_run, "lr_peak": args.lr,
+                "bitwise_unchanged_pct": unchanged_pct,
+                "saved_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S CST"),
+            }, indent=2), encoding="utf-8")
 
     done_meta = {
         "arm_name": args.arm_name,

@@ -185,15 +185,22 @@ def build_projectors(cache: dict, args) -> Tuple[Dict[tuple, Tuple[torch.Tensor,
 
     projectors: Dict[tuple, Tuple[torch.Tensor, torch.Tensor]] = {}
     meta_per_layer = []
+    k_o32_ref = [max(0, min(int(round(args.k_min + (args.k_max - args.k_min) * float(s_norm[j]))), cache["rank"])) for j in range(L)]
+    k_uniform_bar = int(round(sum(k_o32_ref) / float(L)))
     for b in range(L):
-        if args.ns_mode == "o32_whitened":
-            k_l = int(round(args.k_min + (args.k_max - args.k_min) * float(s_norm[b])))
-            k_l = max(1, min(k_l, cache["rank"]))
+        if args.ns_mode in ("o32_whitened", "uniform_whitened", "inverted_o32"):
+            if args.ns_mode == "o32_whitened":
+                k_l = k_o32_ref[b]
+            elif args.ns_mode == "uniform_whitened":
+                k_l = k_uniform_bar
+            else:
+                k_l = max(0, min(int(round(args.k_min + (args.k_max - args.k_min) * (1.0 - float(s_norm[b])))), cache["rank"]))
             meta_per_layer.append({"layer": b, "o32": round(float(o32[b]), 4), "s_norm": round(float(s_norm[b]), 4), "k_l": k_l})
-            for grp in ("qkv_in", "o_in", "mlp_in", "down_in"):
-                V = cache["bases"][(b, grp)][:, :k_l].contiguous()  # (D, k_l) fp16 on CPU
-                w = torch.ones((k_l,), dtype=torch.float32) * float(args.ns_alpha)
-                projectors[(b, grp)] = (V, w)
+            if k_l > 0:
+                for grp in ("qkv_in", "o_in", "mlp_in", "down_in"):
+                    V = cache["bases"][(b, grp)][:, :k_l].contiguous()  # (D, k_l) fp16 on CPU
+                    w = torch.ones((k_l,), dtype=torch.float32) * float(args.ns_alpha)
+                    projectors[(b, grp)] = (V, w)
         elif args.ns_mode == "uniform_ridge":
             r_use = min(args.ridge_rank, cache["rank"])
             meta_per_layer.append({"layer": b, "ridge_beta": args.ridge_beta, "ridge_rank": r_use})
@@ -366,6 +373,7 @@ def run_training(args) -> None:
     }
     (out_dir / "run_config.json").write_text(json.dumps(run_config, indent=2, ensure_ascii=False))
 
+    save_steps_set = {int(x.strip()) for x in getattr(args, "save_steps", "").split(",") if x.strip()}
     trace_path = out_dir / "train_trace.jsonl"
     with trace_path.open("w", encoding="utf-8") as trace_f:
         for step_idx in range(steps_to_run):
@@ -443,13 +451,27 @@ def run_training(args) -> None:
                     flush=True,
                 )
 
+            cur_step = step_idx + 1
+            if args.mode == "direct" and cur_step in save_steps_set and cur_step < steps_to_run:
+                from fp32_master_adamw import save_step_checkpoint_cpu
+                save_step_checkpoint_cpu(model, tokenizer, args.base_model, out_dir, cur_step, args.arm_name, peak_lr, loss_val)
+
     # Sync FP32 master & save checkpoint
     if args.mode == "direct" and cpu_opt is not None:
         cpu_opt.sync_master_to_model()
         cpu_opt.remove_hooks()
     if args.mode == "direct":
-        model.save_pretrained(str(out_dir), safe_serialization=True)
-        tokenizer.save_pretrained(str(out_dir))
+        final_dir = (out_dir / f"step_{steps_to_run}") if (steps_to_run in save_steps_set) else out_dir
+        final_dir.mkdir(parents=True, exist_ok=True)
+        model.config.use_cache = True
+        model.save_pretrained(str(final_dir), safe_serialization=True)
+        tokenizer.save_pretrained(str(final_dir))
+        gen_cfg = Path(args.base_model) / "generation_config.json"
+        if gen_cfg.exists():
+            import shutil as _shutil
+            _shutil.copy2(gen_cfg, final_dir / "generation_config.json")
+        if steps_to_run in save_steps_set:
+            (final_dir / "CKPT_DONE.json").write_text(json.dumps({"arm_name": args.arm_name, "step": steps_to_run, "lr_peak": peak_lr}, indent=2))
     else:
         model.save_pretrained(str(out_dir), safe_serialization=True)
 
@@ -477,7 +499,7 @@ def main():
     ap.add_argument("--mode", choices=["direct", "lora"], required=True)
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--ns-cache", default=str(DEFAULT_NS_CACHE))
-    ap.add_argument("--ns-mode", choices=["none", "uniform_ridge", "o32_whitened"], required=True)
+    ap.add_argument("--ns-mode", choices=["none", "uniform_ridge", "o32_whitened", "uniform_whitened", "inverted_o32"], required=True)
     ap.add_argument("--k-min", type=int, default=32)
     ap.add_argument("--k-max", type=int, default=192)
     ap.add_argument("--ns-alpha", type=float, default=1.0)
@@ -504,6 +526,7 @@ def main():
     ap.add_argument("--lora-alpha", type=int, default=128)
     ap.add_argument("--lora-dropout", type=float, default=0.05)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--save-steps", type=str, default="")
     args = ap.parse_args()
     run_training(args)
 

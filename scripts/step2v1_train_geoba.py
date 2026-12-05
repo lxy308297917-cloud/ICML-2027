@@ -816,6 +816,7 @@ def run_training(args) -> None:
 
     n_in_tokens = 0
     n_sup_tokens = 0
+    save_steps_set = {int(x.strip()) for x in getattr(args, "save_steps", "").split(",") if x.strip()}
     trace_path = out_dir / "train_trace.jsonl"
 
     with trace_path.open("w", encoding="utf-8") as trace_f:
@@ -937,6 +938,11 @@ def run_training(args) -> None:
             if (step_idx + 1) in (1, 2, 10, 25, 50) or (step_idx + 1) % 50 == 0 or (step_idx + 1) == steps_to_run:
                 print(json.dumps(rec), flush=True)
 
+            cur_step = step_idx + 1
+            if args.mode == "direct" and cur_step in save_steps_set and cur_step < steps_to_run:
+                from fp32_master_adamw import save_step_checkpoint_cpu
+                save_step_checkpoint_cpu(model, tokenizer, base_model_dir, out_dir, cur_step, args.arm_name, peak_lr, loss_val)
+
     # Cleanup optimizer state
     if cpu_opt is not None:
         cpu_opt.sync_master_to_model()
@@ -965,12 +971,16 @@ def run_training(args) -> None:
                         raise AssertionError(f"FROZEN TENSOR MODIFIED: {k} ({diff_cnt} elems)")
         print(f"[GeoBA] Bitwise frozen audit PASSED! Modified BF16 elems: {final_changed_elements:,}", flush=True)
         if not args.smoke:
+            final_dir = (out_dir / f"step_{steps_to_run}") if (steps_to_run in save_steps_set) else out_dir
+            final_dir.mkdir(parents=True, exist_ok=True)
             model.config.use_cache = True
-            model.save_pretrained(str(out_dir), safe_serialization=True)
+            model.save_pretrained(str(final_dir), safe_serialization=True)
             for fname in ("tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt", "generation_config.json"):
                 src = base_model_dir / fname
                 if src.exists():
-                    shutil.copy2(src, out_dir / fname)
+                    shutil.copy2(src, final_dir / fname)
+            if steps_to_run in save_steps_set:
+                (final_dir / "CKPT_DONE.json").write_text(json.dumps({"arm_name": args.arm_name, "step": steps_to_run, "lr_peak": peak_lr}, indent=2))
     else:
         if not args.smoke:
             model.save_pretrained(str(out_dir), safe_serialization=True)
@@ -1054,6 +1064,7 @@ def main():
     ap.add_argument("--en-replay-weight", type=float, default=0.0, help="Classic Experience Replay SFT weight using exact same 128 EN rows")
 
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--save-steps", type=str, default="")
     args = ap.parse_args()
     run_training(args)
 
