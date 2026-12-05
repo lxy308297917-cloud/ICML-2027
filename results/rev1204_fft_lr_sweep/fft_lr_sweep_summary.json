@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05 00:08:14 CST",
+  "updated_at": "2026-12-05 08:23:17 CST",
   "protocol_doc": "docs/FFT_DEV_PROTOCOL.md",
   "base_dev": {
     "ckpt_dir": "/data0/users/lixiaoyang/models/Qwen3-4B",
@@ -165,7 +165,12 @@
         "belebele": 57.0,
         "gmmlu": 36.98,
         "sib": 75.98,
-        "xnli": 49.68
+        "xnli": 49.68,
+        "tydi": 35.06,
+        "gsm": 80.06,
+        "ife": 75.23,
+        "he": 67.68,
+        "en3": 74.32
       }
     },
     {
@@ -284,7 +289,12 @@
         "belebele": 62.78,
         "gmmlu": 38.91,
         "sib": 75.49,
-        "xnli": null
+        "xnli": 52.94,
+        "tydi": 41.09,
+        "gsm": 78.92,
+        "ife": 70.79,
+        "he": 66.46,
+        "en3": 72.06
       }
     },
     {
@@ -465,7 +475,12 @@
         "belebele": 66.22,
         "gmmlu": 40.54,
         "sib": 79.41,
-        "xnli": 51.34
+        "xnli": 51.34,
+        "tydi": 35.14,
+        "gsm": 74.83,
+        "ife": 66.73,
+        "he": 66.46,
+        "en3": 69.34
       }
     },
     {
@@ -519,10 +534,15 @@
         "evaluated_at": "2026-12-04 23:51:39 CST"
       },
       "test": {
-        "belebele": null,
-        "gmmlu": null,
-        "sib": null,
-        "xnli": null
+        "belebele": 53.33,
+        "gmmlu": 35.61,
+        "sib": 75.49,
+        "xnli": 46.27,
+        "tydi": 37.97,
+        "gsm": 58.76,
+        "ife": 54.16,
+        "he": 49.39,
+        "en3": 54.1
       }
     },
     {
@@ -545,10 +565,15 @@
         "evaluated_at": "2026-12-04 23:57:32 CST"
       },
       "test": {
-        "belebele": null,
-        "gmmlu": null,
-        "sib": null,
-        "xnli": null
+        "belebele": 60.89,
+        "gmmlu": 36.74,
+        "sib": 72.55,
+        "xnli": 50.77,
+        "tydi": 33.51,
+        "gsm": 59.89,
+        "ife": 48.24,
+        "he": 47.56,
+        "en3": 51.9
       }
     },
     {
@@ -571,10 +596,15 @@
         "evaluated_at": "2026-12-05 00:03:18 CST"
       },
       "test": {
-        "belebele": null,
-        "gmmlu": null,
-        "sib": null,
-        "xnli": null
+        "belebele": 61.67,
+        "gmmlu": 38.26,
+        "sib": 75.49,
+        "xnli": 48.45,
+        "tydi": 31.63,
+        "gsm": 60.58,
+        "ife": 44.92,
+        "he": 45.12,
+        "en3": 50.21
       }
     },
     {
@@ -597,10 +627,15 @@
         "evaluated_at": "2026-12-05 00:08:13 CST"
       },
       "test": {
-        "belebele": null,
-        "gmmlu": null,
-        "sib": null,
-        "xnli": null
+        "belebele": 64.11,
+        "gmmlu": 39.56,
+        "sib": 79.9,
+        "xnli": 49.02,
+        "tydi": 32.93,
+        "gsm": 63.31,
+        "ife": 50.65,
+        "he": 52.44,
+        "en3": 55.47
       }
     },
     {
