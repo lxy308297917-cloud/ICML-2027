@@ -27,10 +27,18 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Set
+
+# Set CUDA_VISIBLE_DEVICES BEFORE importing torch so E3 runs strictly on the assigned idle GPU!
+for _i, _a in enumerate(sys.argv):
+    if _a == "--gpu-uuid" and _i + 1 < len(sys.argv):
+        os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+        os.environ["CUDA_VISIBLE_DEVICES"] = sys.argv[_i + 1]
+        break
 
 import numpy as np
 import torch
