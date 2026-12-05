@@ -1,0 +1,133 @@
+{
+  "updated_at": "2026-12-06 05:36:27 CST",
+  "completed_arms": [
+    "geons_fft_v2_k32_192"
+  ],
+  "arms": {
+    "geons_fft_v2_k32_192": {
+      "arm_id": "geons_fft_v2_k32_192",
+      "group": "W1-2",
+      "label": "**GeoNS-FFT V2 (`k=32..192`, 256bal)**",
+      "selected_step": 500,
+      "dev_by_step": {
+        "100": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/geons_fft_v2_k32_192/step_100",
+          "sib_dev_acc": 66.67,
+          "sib_dev_correct": 66,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.72696,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 59.5,
+          "gsm8k_dev200_correct": 119,
+          "mbpp_dev100_pass1": 56.0,
+          "mbpp_dev100_pass": 56,
+          "elapsed_sec": 486.6,
+          "evaluated_at": "2026-12-06 04:19:23 CST"
+        },
+        "200": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/geons_fft_v2_k32_192/step_200",
+          "sib_dev_acc": 67.68,
+          "sib_dev_correct": 67,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.54985,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 62.5,
+          "gsm8k_dev200_correct": 125,
+          "mbpp_dev100_pass1": 53.0,
+          "mbpp_dev100_pass": 53,
+          "elapsed_sec": 391.2,
+          "evaluated_at": "2026-12-06 04:26:00 CST"
+        },
+        "300": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/geons_fft_v2_k32_192/step_300",
+          "sib_dev_acc": 67.68,
+          "sib_dev_correct": 67,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.4599,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 63.5,
+          "gsm8k_dev200_correct": 127,
+          "mbpp_dev100_pass1": 55.0,
+          "mbpp_dev100_pass": 55,
+          "elapsed_sec": 364.8,
+          "evaluated_at": "2026-12-06 04:32:11 CST"
+        },
+        "400": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/geons_fft_v2_k32_192/step_400",
+          "sib_dev_acc": 67.68,
+          "sib_dev_correct": 67,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.4131,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 58.5,
+          "gsm8k_dev200_correct": 117,
+          "mbpp_dev100_pass1": 53.0,
+          "mbpp_dev100_pass": 53,
+          "elapsed_sec": 364.5,
+          "evaluated_at": "2026-12-06 04:38:22 CST"
+        },
+        "500": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/geons_fft_v2_k32_192/step_500",
+          "sib_dev_acc": 68.69,
+          "sib_dev_correct": 68,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.40357,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 58.0,
+          "gsm8k_dev200_correct": 116,
+          "mbpp_dev100_pass1": 54.0,
+          "mbpp_dev100_pass": 54,
+          "elapsed_sec": 363.7,
+          "evaluated_at": "2026-12-06 04:44:32 CST"
+        }
+      },
+      "selected_eval": {
+        "tag": "geons_fft_v2_k32_192_s500",
+        "belebele": 62.33,
+        "gmmlu": 38.25,
+        "sib": 79.41,
+        "xnli": 47.57,
+        "sw3": 49.38,
+        "tydiqa": 35.79,
+        "gsm8k": 84.38,
+        "ifeval": 81.52,
+        "he_plus": 75.61,
+        "en3": 80.5,
+        "n_clipped": 0
+      },
+      "step500_eval": {
+        "tag": "geons_fft_v2_k32_192_s500",
+        "belebele": 62.33,
+        "gmmlu": 38.25,
+        "sib": 79.41,
+        "xnli": 47.57,
+        "sw3": 49.38,
+        "tydiqa": 35.79,
+        "gsm8k": 84.38,
+        "ifeval": 81.52,
+        "he_plus": 75.61,
+        "en3": 80.5,
+        "n_clipped": 0
+      },
+      "train_meta": {
+        "arm_name": "geons_fft_v2_k32_192",
+        "mode": "direct",
+        "fp32_master": true,
+        "fp32_grad_accum": true,
+        "ns_mode": "o32_whitened",
+        "subspace_anchor_exit": false,
+        "trainable_params": 3633315840,
+        "steps": 500,
+        "wall_seconds": 20935.09,
+        "peak_vram_gb": 17.632,
+        "finished_at": "2026-12-06 04:10:49 CST"
+      },
+      "completed_at": "2026-12-06 05:36:27 CST"
+    }
+  }
+}
