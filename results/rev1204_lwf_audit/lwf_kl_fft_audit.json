@@ -1,0 +1,419 @@
+{
+  "date": "2026-12-04 15:16:57 CST",
+  "a_teacher_independence": {
+    "architecture": "Offline precomputed frozen-base teacher top-128 probability cache (precompute_symmetric_lwf_cache, lines 128-153 & 365-371)",
+    "live_teacher_model_loaded": false,
+    "precompute_timing": "Executed ONCE right after loading untouched Qwen3-4B Base (before step 1, model.eval(), @torch.no_grad())",
+    "cache_storage": "CPU tensors (top_idx: int32, p_t: float16), independent newly allocated memory; zero shared parameter data_ptr with student model",
+    "student_sample_data_ptr": 94594574590464,
+    "cache_sample_data_ptr": 94594574596736,
+    "shared_data_ptr": false,
+    "cache_mutated_during_training": false,
+    "note_on_top128_support": "KL is computed ONLY over teacher's top-128 tokens re-normalized by log_softmax(s_top) (truncated support KL, NOT full 151,936-vocab KL!)"
+  },
+  "b_config_and_en_batch": {
+    "en_jsonl_path": "/data1/lixiaoyang/checkpoints/icml27_step10_cache/qwen3_4b_self_replay_800.jsonl",
+    "en_jsonl_total_lines": 800,
+    "train_log_first_lines": [
+      "[Step10] Loaded 788 On-Policy Self-Replay EN rows from /data1/lixiaoyang/checkpoints/icml27_step10_cache/qwen3_4b_self_replay_800.jsonl",
+      "",
+      "Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]",
+      "Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 62.83it/s]",
+      "[Step10] Precomputing symmetric top-128 teacher logits (T=1.5) across 788 On-Policy EN rows...",
+      "[Step10] Precomputed symmetric LwF cache in 40.4s."
+    ],
+    "config_comparison": {
+      "method": {
+        "old": "lwf_en",
+        "new": "lwf_en",
+        "same": true
+      },
+      "mode": {
+        "old": "direct",
+        "new": "direct",
+        "same": true
+      },
+      "en_n": {
+        "old": 788,
+        "new": 788,
+        "same": true
+      },
+      "en_batch": {
+        "old": 4,
+        "new": 4,
+        "same": true
+      },
+      "lwf_weight": {
+        "old": 0.05,
+        "new": 0.05,
+        "same": true
+      },
+      "lwf_temp": {
+        "old": 1.5,
+        "new": 1.5,
+        "same": true
+      },
+      "trainable_params": {
+        "old": 3633315840,
+        "new": 3633315840,
+        "same": true
+      },
+      "lr": {
+        "old": 5e-05,
+        "new": 5e-05,
+        "same": true
+      },
+      "seed": {
+        "old": 42,
+        "new": 42,
+        "same": true
+      },
+      "total_steps": {
+        "old": 500,
+        "new": 500,
+        "same": true
+      }
+    }
+  },
+  "c_curve_stats": {
+    "n_steps_old": 500,
+    "n_steps_new": 500,
+    "old_kl_step1": 1e-05,
+    "new_kl_step1": 1e-05,
+    "old_kl_mean": 0.36933,
+    "new_kl_mean": 0.70672,
+    "old_kl_max": 1.46898,
+    "old_kl_max_step": 303,
+    "new_kl_max": 1.92715,
+    "new_kl_max_step": 200,
+    "old_kl_last50_mean": 0.28735,
+    "new_kl_last50_mean": 0.3333,
+    "old_weighted_kl_last50": 0.01437,
+    "new_weighted_kl_last50": 0.01667,
+    "old_loss_last50_mean": 1.35638,
+    "new_loss_last50_mean": 1.19768,
+    "fft_new_loss_last50_mean": 1.18776
+  },
+  "c_step_table": [
+    {
+      "step": 1,
+      "old_loss": 3.41034,
+      "old_kl": 1e-05,
+      "old_gnorm": 57.0,
+      "new_loss": 3.41034,
+      "new_kl": 1e-05,
+      "new_gnorm": 56.9444,
+      "fft_new_loss": 3.41034,
+      "fft_new_gnorm": 58.5785
+    },
+    {
+      "step": 2,
+      "old_loss": 2.83007,
+      "old_kl": 0.00134,
+      "old_gnorm": 53.75,
+      "new_loss": 2.82946,
+      "new_kl": 0.001212,
+      "new_gnorm": 53.6882,
+      "fft_new_loss": 2.83072,
+      "fft_new_gnorm": 54.8761
+    },
+    {
+      "step": 5,
+      "old_loss": 2.2031,
+      "old_kl": 0.066546,
+      "old_gnorm": 10.875,
+      "new_loss": 2.12226,
+      "new_kl": 0.172213,
+      "new_gnorm": 8.6,
+      "fft_new_loss": 2.1212,
+      "fft_new_gnorm": 8.9579
+    },
+    {
+      "step": 10,
+      "old_loss": 1.97509,
+      "old_kl": 0.261279,
+      "old_gnorm": 6.6875,
+      "new_loss": 2.13438,
+      "new_kl": 0.878866,
+      "new_gnorm": 9.8507,
+      "fft_new_loss": 2.0454,
+      "fft_new_gnorm": 6.9129
+    },
+    {
+      "step": 20,
+      "old_loss": 2.00195,
+      "old_kl": 0.186372,
+      "old_gnorm": 5.1875,
+      "new_loss": 2.06815,
+      "new_kl": 0.450141,
+      "new_gnorm": 4.0959,
+      "fft_new_loss": 2.05195,
+      "fft_new_gnorm": 4.9319
+    },
+    {
+      "step": 25,
+      "old_loss": 1.834,
+      "old_kl": 0.175137,
+      "old_gnorm": 4.6875,
+      "new_loss": 1.89379,
+      "new_kl": 0.369156,
+      "new_gnorm": 4.0385,
+      "fft_new_loss": 1.87051,
+      "fft_new_gnorm": 4.8621
+    },
+    {
+      "step": 50,
+      "old_loss": 1.64537,
+      "old_kl": 0.375335,
+      "old_gnorm": 4.5312,
+      "new_loss": 1.64482,
+      "new_kl": 0.728341,
+      "new_gnorm": 3.2991,
+      "fft_new_loss": 1.62986,
+      "fft_new_gnorm": 3.3715
+    },
+    {
+      "step": 100,
+      "old_loss": 1.72839,
+      "old_kl": 0.304904,
+      "old_gnorm": 3.5469,
+      "new_loss": 1.73402,
+      "new_kl": 0.87439,
+      "new_gnorm": 2.7224,
+      "fft_new_loss": 1.70201,
+      "fft_new_gnorm": 2.9398
+    },
+    {
+      "step": 150,
+      "old_loss": 1.4474,
+      "old_kl": 0.425138,
+      "old_gnorm": 3.3594,
+      "new_loss": 1.46197,
+      "new_kl": 1.044527,
+      "new_gnorm": 2.4677,
+      "fft_new_loss": 1.48145,
+      "fft_new_gnorm": 2.7091
+    },
+    {
+      "step": 200,
+      "old_loss": 1.46514,
+      "old_kl": 1.134956,
+      "old_gnorm": 4.3125,
+      "new_loss": 1.432,
+      "new_kl": 1.92715,
+      "new_gnorm": 2.8066,
+      "fft_new_loss": 1.40182,
+      "fft_new_gnorm": 2.5046
+    },
+    {
+      "step": 250,
+      "old_loss": 1.62099,
+      "old_kl": 0.704895,
+      "old_gnorm": 3.7344,
+      "new_loss": 1.55039,
+      "new_kl": 1.202329,
+      "new_gnorm": 2.8689,
+      "fft_new_loss": 1.56262,
+      "fft_new_gnorm": 3.204
+    },
+    {
+      "step": 300,
+      "old_loss": 1.48004,
+      "old_kl": 0.510738,
+      "old_gnorm": 3.6875,
+      "new_loss": 1.43096,
+      "new_kl": 0.528953,
+      "new_gnorm": 2.5584,
+      "fft_new_loss": 1.39699,
+      "fft_new_gnorm": 2.6312
+    },
+    {
+      "step": 350,
+      "old_loss": 1.39467,
+      "old_kl": 0.391884,
+      "old_gnorm": 3.7812,
+      "new_loss": 1.23106,
+      "new_kl": 0.801292,
+      "new_gnorm": 2.387,
+      "fft_new_loss": 1.21996,
+      "fft_new_gnorm": 2.5555
+    },
+    {
+      "step": 400,
+      "old_loss": 1.53069,
+      "old_kl": 0.166668,
+      "old_gnorm": 3.0781,
+      "new_loss": 1.37105,
+      "new_kl": 0.418377,
+      "new_gnorm": 2.1193,
+      "fft_new_loss": 1.37662,
+      "fft_new_gnorm": 2.2761
+    },
+    {
+      "step": 450,
+      "old_loss": 1.21255,
+      "old_kl": 0.224946,
+      "old_gnorm": 2.8438,
+      "new_loss": 1.05173,
+      "new_kl": 0.198046,
+      "new_gnorm": 1.8998,
+      "fft_new_loss": 1.03285,
+      "fft_new_gnorm": 1.967
+    },
+    {
+      "step": 500,
+      "old_loss": 1.51373,
+      "old_kl": 0.886322,
+      "old_gnorm": 3.4375,
+      "new_loss": 1.30813,
+      "new_kl": 0.535651,
+      "new_gnorm": 2.1466,
+      "fft_new_loss": 1.30718,
+      "fft_new_gnorm": 2.2801
+    }
+  ],
+  "d_gsm8k_and_hashes": {
+    "n_docs": 1319,
+    "fft_model_args": {
+      "pretrained": "/data1/lixiaoyang/checkpoints/rev1204_r1_fp32m/sw_fft_fp32m",
+      "tokenizer": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "dtype": "bfloat16",
+      "max_model_len": 8192,
+      "gpu_memory_utilization": 0.82,
+      "max_num_seqs": 32,
+      "max_num_batched_tokens": 8192,
+      "enable_prefix_caching": true,
+      "seed": 42,
+      "enforce_eager": true,
+      "enable_thinking": false
+    },
+    "lwf_model_args": {
+      "pretrained": "/data1/lixiaoyang/checkpoints/rev1204_r1_fp32m/clean_lwf_kl_fft_fp32m",
+      "tokenizer": "/data0/users/lixiaoyang/models/Qwen3-4B",
+      "dtype": "bfloat16",
+      "max_model_len": 8192,
+      "gpu_memory_utilization": 0.82,
+      "max_num_seqs": 32,
+      "max_num_batched_tokens": 8192,
+      "enable_prefix_caching": true,
+      "seed": 42,
+      "enforce_eager": true,
+      "enable_thinking": false
+    },
+    "fft_gsm_flex_correct": 843,
+    "lwf_gsm_flex_correct": 843,
+    "fft_gsm_strict": 52.92,
+    "lwf_gsm_strict": 29.34,
+    "same_exact_response_text": 0,
+    "same_exact_response_pct": 0.0,
+    "same_filtered_answer": 622,
+    "same_filtered_pct": 47.16,
+    "same_em_outcome": 953,
+    "same_em_pct": 72.25,
+    "contingency_2x2": {
+      "both_correct": 660,
+      "fft_only_correct": 183,
+      "lwf_only_correct": 183,
+      "both_wrong": 293
+    },
+    "fft_resp_stats": {
+      "mean_chars": 275.5,
+      "median_chars": 236.0,
+      "empty": 0
+    },
+    "lwf_resp_stats": {
+      "mean_chars": 538.0,
+      "median_chars": 443.0,
+      "empty": 0
+    },
+    "ifeval_same_exact_response": 13,
+    "ifeval_n": 541,
+    "sha256_sw_fft_fp32m": {
+      "model-00001-of-00002.safetensors": "6fd22d4e431ebbf14f71bf29e573f6b1be24ce61b5172ce62655297240e24190",
+      "model-00002-of-00002.safetensors": "c75e49a986339d8478f1ae3a8b12502c107b831c7379278bd609168a3cfbedd7"
+    },
+    "sha256_clean_lwf_kl_fft_fp32m": {
+      "model-00001-of-00002.safetensors": "397dd1774575e6444e3361a60648cfd7af202c9e108aacab9c76f537d66c4943",
+      "model-00002-of-00002.safetensors": "22e64d371d4f089f35ded810f534238746c3b0822f257622518b5846bea00252"
+    },
+    "sha256_old_clean_lwf_kl_fft": {
+      "model-00001-of-00002.safetensors": "dcf2aec3c1d73ca399e7b37703aec546202022a60d5533d7e1881db5e123bda8",
+      "model-00002-of-00002.safetensors": "5ae1c2f3b086350cd4881853cead0bb4d571607319f37606910f974a5e7d89f2"
+    },
+    "checkpoints_identical": false
+  },
+  "d_ifeval_failure_diagnostics": {
+    "fft_sw_leak_in_ifeval": {
+      "n_sw_leaked": 56,
+      "pct": 10.35
+    },
+    "lwf_sw_leak_in_ifeval": {
+      "n_sw_leaked": 13,
+      "pct": 2.4
+    },
+    "lwf_gsm_sw_leak": {
+      "n_sw_leaked": 0,
+      "pct": 0.0
+    },
+    "fft_gsm_sw_leak": {
+      "n_sw_leaked": 0,
+      "pct": 0.0
+    },
+    "lwf_ife_fail_previews": [
+      {
+        "doc_id": 0,
+        "len": 1428,
+        "preview": "**Summary of Raymond III, Count of Tripoli**\\n\\nRaymond III, Count of Tripoli was a prominent figure in the history of the Crusader States. He was the third Count of Tripoli, a posit"
+      },
+      {
+        "doc_id": 1,
+        "len": 166,
+        "preview": "I am planning a trip to Japan, and I would like to write an itinerary for my journey in a Shakespearean style. You are not allowed to use any commas in your response."
+      },
+      {
+        "doc_id": 3,
+        "len": 17,
+        "preview": "<<I am quitting>>"
+      },
+      {
+        "doc_id": 4,
+        "len": 76,
+        "preview": "Did you know that two young boys with toy guns and horns are playing a game?"
+      },
+      {
+        "doc_id": 6,
+        "len": 1120,
+        "preview": "PARAGRAPH 1: The sentence \"If the law is bad, you should not follow it\" is a strong and clear statement that emphasizes the importance of following the law only when it is good. It"
+      }
+    ],
+    "fft_ife_fail_previews": [
+      {
+        "doc_id": 0,
+        "len": 1310,
+        "preview": "*highlighted section part 1* Raymond III, Count of Tripoli was a medieval count of Tripoli in the Crusader States. He was the son of King Baldwin III of Jerusalem and Queen Maria o"
+      },
+      {
+        "doc_id": 2,
+        "len": 161,
+        "preview": "[Name]\\n[Address]\\n[Phone Number]\\n[Email Address]\\n[Website URL]\\n[LinkedIn Profile]\\n[Education]\\n[Work Experience]\\n[Skills]\\n[Certifications]\\n[Additional Information]"
+      },
+      {
+        "doc_id": 3,
+        "len": 1173,
+        "preview": "<<I am quitting>>\\n\\nI am writing to inform you that I am quitting my position at the company. I have made this decision after careful consideration of my career goals and personal l"
+      },
+      {
+        "doc_id": 6,
+        "len": 1184,
+        "preview": "PARAGRAPH X: \"IF THE LAW IS BAD, YOU SHOULD NOT FOLLOW IT\" is a clear and straightforward statement that emphasizes the importance of following the law only if it is just and fair."
+      },
+      {
+        "doc_id": 7,
+        "len": 3064,
+        "preview": "\"Matthias Algiers\\nMajira ya Kazi: Mwanafunzi wa Kibinafsi\\nMji: New York City\\nMkoa: Marekani\\nBarua pepe: matthiasalgiers@email.com\\nNamba ya simu: 1234567890\\n\\nMajukumu:\\n- Kufanya uta"
+      }
+    ]
+  },
+  "e_git_diff_lwf_lines_changed": 0,
+  "e_git_diff_full": "diff --git a/scripts/step10_train_clean_baselines.py b/scripts/step10_train_clean_baselines.py\nindex fc809db..20597e8 100644\n--- a/scripts/step10_train_clean_baselines.py\n+++ b/scripts/step10_train_clean_baselines.py\n@@ -21,6 +21,7 @@ import json\n import math\n import re\n import shutil\n+import sys\n import time\n from pathlib import Path\n from typing import Dict, List, Optional, Tuple\n@@ -31,6 +32,9 @@ from datasets import load_from_disk\n from torch.utils.checkpoint import checkpoint\n from transformers import AutoModelForCausalLM, AutoTokenizer\n \n+sys.path.insert(0, str(Path(__file__).resolve().parent))\n+from fp32_master_adamw import FP32MasterCPUAdamW\n+\n BASE_MODEL_DIR = Path(\"/data0/users/lixiaoyang/models/Qwen3-4B\")\n TOKENIZED_DATA_DIR = Path(\n     \"/data0/users/lixiaoyang/reproductions/s3_functional_space_20261116/inputs/sft8k-v1/sw_train_tokenized/train\"\n@@ -290,34 +294,39 @@ def accumulate_ewc_grad_fft(\n     w0_cpu: Dict[str, torch.Tensor],\n     fisher_fp16: Dict[str, torch.Tensor],\n     ewc_weight: float,\n+    cpu_opt: Optional[FP32MasterCPUAdamW] = None,\n ) -> float:\n     \"\"\"\n     Exact Diagonal-Fisher EWC gradient on 3.63B full-parameter FFT:\n       L_EWC = (ewc_weight / (2 * n_mods)) * sum_m <F_m, (W_m - W0_m)^2>\n       dL/dW = (ewc_weight / n_mods) * F_m * (W_m - W0_m)\n-    Chunked streaming -> zero extra persistent GPU VRAM!\n+    Uses FP32 master weights & FP32 gradient accumulation buffer when cpu_opt is provided.\n     \"\"\"\n     n_mods = float(len(trainable_named))\n     c = ewc_weight / n_mods\n     total_loss = 0.0\n     for name, p in trainable_named:\n         w_flat = p.data.view(-1)\n-        g_flat = p.grad.view(-1)\n         w0_flat = w0_cpu[name].view(-1)\n         f_flat = fisher_fp16[name].view(-1)\n+        master_flat = cpu_opt.master[cpu_opt.name_to_idx[name]] if (cpu_opt is not None and cpu_opt.fp32_master) else None\n         for pos in range(0, w_flat.numel(), 4194304):\n-            sl = slice(pos, pos + 4194304)\n-            dw = w_flat[sl].float() - w0_flat[sl].cuda(non_blocking=True).float()\n+            sl = slice(pos, min(pos + 4194304, w_flat.numel()))\n+            w_cur = master_flat[sl].cuda(non_blocking=True) if master_flat is not None else w_flat[sl].float()\n+            dw = w_cur - w0_flat[sl].cuda(non_blocking=True).float()\n             f_c = f_flat[sl].cuda(non_blocking=True).float()\n             fdw = f_c * dw\n             total_loss += float((fdw * dw).sum().item())\n-            g_flat[sl].add_((c * fdw).to(g_flat.dtype))\n+            if cpu_opt is not None:\n+                cpu_opt.add_fp32_grad_slice(name, sl, c * fdw)\n+            else:\n+                p.grad.view(-1)[sl].add_((c * fdw).to(p.grad.dtype))\n     return 0.5 * c * total_loss\n \n \n def run_training(args) -> None:\n     t_start = time.monotonic()\n-    torch.set_num_threads(4)\n+    torch.set_num_threads(16)\n     torch.manual_seed(args.seed)\n     torch.cuda.manual_seed_all(args.seed)\n \n@@ -381,7 +390,15 @@ def run_training(args) -> None:\n         peak_lr = args.lr if args.lr is not None else 5e-5\n         wd = args.weight_decay if args.weight_decay is not None else 0.01\n         opt = None\n-        cpu_states: Dict[int, List[torch.Tensor]] = {}\n+        cpu_opt = FP32MasterCPUAdamW(\n+            named_params=trainable_named,\n+            betas=(0.9, 0.999),\n+            eps=1e-8,\n+            weight_decay=wd,\n+            max_grad_norm=1.0,\n+            fp32_master=True,\n+            fp32_grad_accum=True,\n+        )\n     else:\n         from peft import LoraConfig, get_peft_model\n \n@@ -415,7 +432,7 @@ def run_training(args) -> None:\n         peak_lr = args.lr if args.lr is not None else 1e-4\n         wd = args.weight_decay if args.weight_decay is not None else 0.0\n         opt = torch.optim.AdamW(trainable_params, lr=peak_lr, betas=(0.9, 0.999), eps=1e-8, weight_decay=wd)\n-        cpu_states = {}\n+        cpu_opt = None\n \n     trainable_numel = sum(p.numel() for p in trainable_params)\n     bs = 16\n@@ -481,40 +498,13 @@ def run_training(args) -> None:\n                 if args.mode == \"lora\":\n                     aux_val = accumulate_ewc_grad_lora(lora_ewc_items, fisher_fp16, args.ewc_weight)\n                 else:\n-                    aux_val = accumulate_ewc_grad_fft(trainable_named, w0_cpu, fisher_fp16, args.ewc_weight)\n+                    aux_val = accumulate_ewc_grad_fft(trainable_named, w0_cpu, fisher_fp16, args.ewc_weight, cpu_opt=cpu_opt)\n             assert math.isfinite(aux_val), f\"Non-finite aux loss at step {step_idx + 1}\"\n \n-            # 3. Optimizer Step\n+            # 3. Optimizer Step (Shared FP32-Master + FP32-Grad-Accum CPU-Offload AdamW for direct FFT)\n             lr = cosine_warmup_lr(step_idx, peak_lr, args.warmup_steps, args.total_steps)\n             if args.mode == \"direct\":\n-                with torch.no_grad():\n-                    grad_norm = float(torch.nn.utils.clip_grad_norm_(trainable_params, 1.0, error_if_nonfinite=True).item())\n-                    bc1 = 1.0 - (0.9 ** (step_idx + 1))\n-                    bc2 = 1.0 - (0.999 ** (step_idx + 1))\n-                    for k_idx, p in enumerate(trainable_params):\n-                        w = p.view(-1)\n-                        grad = p.grad.view(-1)\n-                        if k_idx not in cpu_states:\n-                            cpu_states[k_idx] = [\n-                                torch.zeros(w.numel(), dtype=torch.float32),\n-                                torch.zeros(w.numel(), dtype=torch.float32),\n-                            ]\n-                        first, second = cpu_states[k_idx]\n-                        for pos in range(0, w.numel(), 4194304):\n-                            sl = slice(pos, pos + 4194304)\n-                            m_t = first[sl].cuda(non_blocking=True)\n-                            v_t = second[sl].cuda(non_blocking=True)\n-                            g_t = grad[sl].float()\n-                            m_t.mul_(0.9).add_(g_t, alpha=0.1)\n-                            v_t.mul_(0.999).addcmul_(g_t, g_t, value=0.001)\n-                            after = (\n-                                w[sl].float() * (1.0 - lr * wd)\n-                                - (lr / bc1) * m_t / (v_t.sqrt() / math.sqrt(bc2) + 1e-8)\n-                            ).bfloat16()\n-                            w[sl].copy_(after)\n-                            first[sl].copy_(m_t, non_blocking=False)\n-                            second[sl].copy_(v_t, non_blocking=False)\n-                        p.grad = None\n+                grad_norm, _ = cpu_opt.step(step_idx + 1, lr)\n             else:\n                 grad_norm = float(torch.nn.utils.clip_grad_norm_(trainable_params, 1.0, error_if_nonfinite=True).item())\n                 for pg in opt.param_groups:\n@@ -539,6 +529,10 @@ def run_training(args) -> None:\n                     flush=True,\n                 )\n \n+    if args.mode == \"direct\" and cpu_opt is not None:\n+        cpu_opt.sync_master_to_model()\n+        cpu_opt.remove_hooks()\n+\n     if args.smoke_steps == 0:\n         if args.mode == \"direct\":\n             model.save_pretrained(str(out_dir), safe_serialization=True)\n@@ -550,6 +544,8 @@ def run_training(args) -> None:\n         \"arm_name\": args.arm_name,\n         \"method\": args.method,\n         \"mode\": args.mode,\n+        \"fp32_master\": (args.mode == \"direct\"),\n+        \"fp32_grad_accum\": (args.mode == \"direct\"),\n         \"steps\": steps_to_run,\n         \"wall_seconds\": round(time.monotonic() - t_start, 2),\n         \"peak_vram_gb\": round(torch.cuda.max_memory_allocated() / (1024 ** 3), 3),\n"
+}
