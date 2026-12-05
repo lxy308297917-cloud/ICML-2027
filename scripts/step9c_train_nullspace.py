@@ -23,6 +23,7 @@ import json
 import math
 import re
 import shutil
+import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -33,6 +34,9 @@ import torch.nn.functional as F
 from datasets import load_from_disk
 from torch.utils.checkpoint import checkpoint
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fp32_master_adamw import FP32MasterCPUAdamW
 
 PROJECT_ROOT = Path("/data0/users/lixiaoyang/multilingual-cl-icml27")
 BASE_MODEL_DIR = Path("/data0/users/lixiaoyang/models/Qwen3-4B")
@@ -216,7 +220,7 @@ def project_rows_right(mat_fp32: torch.Tensor, V_cpu_fp16: torch.Tensor, w_cpu_f
 
 def run_training(args) -> None:
     t_start = time.monotonic()
-    torch.set_num_threads(4)
+    torch.set_num_threads(16)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
 
@@ -266,11 +270,13 @@ def run_training(args) -> None:
     if args.mode == "direct":
         model.requires_grad_(False)
         trainable_params: List[torch.nn.Parameter] = []
+        trainable_named: List[Tuple[str, torch.nn.Parameter]] = []
         for name, param in model.named_parameters():
             m = DIRECT_PROJ_RE.fullmatch(name)
             if m and m.group(3) in TARGET_PROJS:
                 param.requires_grad_(True)
                 trainable_params.append(param)
+                trainable_named.append((name, param))
                 if args.ns_mode != "none":
                     param_to_ns_key[id(param)] = (int(m.group(1)), PROJ_TO_INPUT[m.group(3)])
         model.train()
@@ -278,7 +284,16 @@ def run_training(args) -> None:
         peak_lr = args.lr if args.lr is not None else 5e-5
         wd = args.weight_decay if args.weight_decay is not None else 0.01
         opt = None
-        cpu_states: Dict[int, List[torch.Tensor]] = {}
+        cpu_opt = FP32MasterCPUAdamW(
+            named_params=trainable_named,
+            betas=(0.9, 0.999),
+            eps=1e-8,
+            weight_decay=wd,
+            max_grad_norm=1.0,
+            fp32_master=True,
+            fp32_grad_accum=True,
+        )
+        projectors_by_pid = {pid: projectors[ns_key] for pid, ns_key in param_to_ns_key.items()}
         lora_a_params: List[torch.nn.Parameter] = []
     else:
         from peft import LoraConfig, get_peft_model
@@ -316,7 +331,8 @@ def run_training(args) -> None:
         peak_lr = args.lr if args.lr is not None else 1e-4
         wd = args.weight_decay if args.weight_decay is not None else 0.0
         opt = torch.optim.AdamW(trainable_params, lr=peak_lr, betas=(0.9, 0.999), eps=1e-8, weight_decay=wd)
-        cpu_states = {}
+        cpu_opt = None
+        projectors_by_pid = {}
 
     trainable_numel = sum(p.numel() for p in trainable_params)
     print(
@@ -382,45 +398,15 @@ def run_training(args) -> None:
                 rel_err = (ema_d_sub - args.pd_eps) / max(args.pd_eps, 1e-8)
                 lam_exit = float(min(args.pd_lam_max, max(args.pd_lam_min, lam_exit + args.pd_eta * rel_err)))
 
-            # 3. Exact Projected Optimizer Step (immune to AdamW coordinate-wise rotation!)
+            # 3. Exact Projected Optimizer Step (FP32-master + FP32-grad-accum; projects FP32 update before master+=)
             lr = cosine_warmup_lr(step_idx, peak_lr, args.warmup_steps, args.total_steps)
             if args.mode == "direct":
-                with torch.no_grad():
-                    grad_norm = float(torch.nn.utils.clip_grad_norm_(trainable_params, 1.0, error_if_nonfinite=True).item())
-                    bc1 = 1.0 - (0.9 ** (step_idx + 1))
-                    bc2 = 1.0 - (0.999 ** (step_idx + 1))
-                    for k_idx, p in enumerate(trainable_params):
-                        ns_key = param_to_ns_key.get(id(p))
-                        w_prev = p.data.float().clone() if ns_key is not None else None
-                        w = p.view(-1)
-                        grad = p.grad.view(-1)
-                        if k_idx not in cpu_states:
-                            cpu_states[k_idx] = [
-                                torch.zeros(w.numel(), dtype=torch.float32),
-                                torch.zeros(w.numel(), dtype=torch.float32),
-                            ]
-                        first, second = cpu_states[k_idx]
-                        for pos in range(0, w.numel(), 4194304):
-                            sl = slice(pos, pos + 4194304)
-                            m_t = first[sl].cuda(non_blocking=True)
-                            v_t = second[sl].cuda(non_blocking=True)
-                            g_t = grad[sl].float()
-                            m_t.mul_(0.9).add_(g_t, alpha=0.1)
-                            v_t.mul_(0.999).addcmul_(g_t, g_t, value=0.001)
-                            after = (
-                                w[sl].float() * (1.0 - lr * wd)
-                                - (lr / bc1) * m_t / (v_t.sqrt() / math.sqrt(bc2) + 1e-8)
-                            ).bfloat16()
-                            w[sl].copy_(after)
-                            first[sl].copy_(m_t, non_blocking=False)
-                            second[sl].copy_(v_t, non_blocking=False)
-                        p.grad = None
-                        if ns_key is not None:
-                            V_cpu, w_cpu = projectors[ns_key]
-                            dW = p.data.float() - w_prev
-                            dW_proj = project_rows_right(dW, V_cpu, w_cpu)
-                            p.data.copy_((w_prev + dW_proj).bfloat16())
-                            del w_prev, dW, dW_proj
+                grad_norm, _ = cpu_opt.step(
+                    step_idx + 1,
+                    lr,
+                    projectors=projectors_by_pid if projectors_by_pid else None,
+                    project_fn=project_rows_right if projectors_by_pid else None,
+                )
             else:
                 grad_norm = float(torch.nn.utils.clip_grad_norm_(trainable_params, 1.0, error_if_nonfinite=True).item())
                 for pg in opt.param_groups:
@@ -457,7 +443,10 @@ def run_training(args) -> None:
                     flush=True,
                 )
 
-    # Save checkpoint
+    # Sync FP32 master & save checkpoint
+    if args.mode == "direct" and cpu_opt is not None:
+        cpu_opt.sync_master_to_model()
+        cpu_opt.remove_hooks()
     if args.mode == "direct":
         model.save_pretrained(str(out_dir), safe_serialization=True)
         tokenizer.save_pretrained(str(out_dir))
@@ -467,6 +456,8 @@ def run_training(args) -> None:
     done_meta = {
         "arm_name": args.arm_name,
         "mode": args.mode,
+        "fp32_master": (args.mode == "direct"),
+        "fp32_grad_accum": (args.mode == "direct"),
         "ns_mode": args.ns_mode,
         "subspace_anchor_exit": args.subspace_anchor_exit,
         "trainable_params": trainable_numel,

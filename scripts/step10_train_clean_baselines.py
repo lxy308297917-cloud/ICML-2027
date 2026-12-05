@@ -21,6 +21,7 @@ import json
 import math
 import re
 import shutil
+import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -30,6 +31,9 @@ import torch.nn.functional as F
 from datasets import load_from_disk
 from torch.utils.checkpoint import checkpoint
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fp32_master_adamw import FP32MasterCPUAdamW
 
 BASE_MODEL_DIR = Path("/data0/users/lixiaoyang/models/Qwen3-4B")
 TOKENIZED_DATA_DIR = Path(
@@ -290,34 +294,39 @@ def accumulate_ewc_grad_fft(
     w0_cpu: Dict[str, torch.Tensor],
     fisher_fp16: Dict[str, torch.Tensor],
     ewc_weight: float,
+    cpu_opt: Optional[FP32MasterCPUAdamW] = None,
 ) -> float:
     """
     Exact Diagonal-Fisher EWC gradient on 3.63B full-parameter FFT:
       L_EWC = (ewc_weight / (2 * n_mods)) * sum_m <F_m, (W_m - W0_m)^2>
       dL/dW = (ewc_weight / n_mods) * F_m * (W_m - W0_m)
-    Chunked streaming -> zero extra persistent GPU VRAM!
+    Uses FP32 master weights & FP32 gradient accumulation buffer when cpu_opt is provided.
     """
     n_mods = float(len(trainable_named))
     c = ewc_weight / n_mods
     total_loss = 0.0
     for name, p in trainable_named:
         w_flat = p.data.view(-1)
-        g_flat = p.grad.view(-1)
         w0_flat = w0_cpu[name].view(-1)
         f_flat = fisher_fp16[name].view(-1)
+        master_flat = cpu_opt.master[cpu_opt.name_to_idx[name]] if (cpu_opt is not None and cpu_opt.fp32_master) else None
         for pos in range(0, w_flat.numel(), 4194304):
-            sl = slice(pos, pos + 4194304)
-            dw = w_flat[sl].float() - w0_flat[sl].cuda(non_blocking=True).float()
+            sl = slice(pos, min(pos + 4194304, w_flat.numel()))
+            w_cur = master_flat[sl].cuda(non_blocking=True) if master_flat is not None else w_flat[sl].float()
+            dw = w_cur - w0_flat[sl].cuda(non_blocking=True).float()
             f_c = f_flat[sl].cuda(non_blocking=True).float()
             fdw = f_c * dw
             total_loss += float((fdw * dw).sum().item())
-            g_flat[sl].add_((c * fdw).to(g_flat.dtype))
+            if cpu_opt is not None:
+                cpu_opt.add_fp32_grad_slice(name, sl, c * fdw)
+            else:
+                p.grad.view(-1)[sl].add_((c * fdw).to(p.grad.dtype))
     return 0.5 * c * total_loss
 
 
 def run_training(args) -> None:
     t_start = time.monotonic()
-    torch.set_num_threads(4)
+    torch.set_num_threads(16)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
 
@@ -381,7 +390,15 @@ def run_training(args) -> None:
         peak_lr = args.lr if args.lr is not None else 5e-5
         wd = args.weight_decay if args.weight_decay is not None else 0.01
         opt = None
-        cpu_states: Dict[int, List[torch.Tensor]] = {}
+        cpu_opt = FP32MasterCPUAdamW(
+            named_params=trainable_named,
+            betas=(0.9, 0.999),
+            eps=1e-8,
+            weight_decay=wd,
+            max_grad_norm=1.0,
+            fp32_master=True,
+            fp32_grad_accum=True,
+        )
     else:
         from peft import LoraConfig, get_peft_model
 
@@ -415,7 +432,7 @@ def run_training(args) -> None:
         peak_lr = args.lr if args.lr is not None else 1e-4
         wd = args.weight_decay if args.weight_decay is not None else 0.0
         opt = torch.optim.AdamW(trainable_params, lr=peak_lr, betas=(0.9, 0.999), eps=1e-8, weight_decay=wd)
-        cpu_states = {}
+        cpu_opt = None
 
     trainable_numel = sum(p.numel() for p in trainable_params)
     bs = 16
@@ -481,40 +498,13 @@ def run_training(args) -> None:
                 if args.mode == "lora":
                     aux_val = accumulate_ewc_grad_lora(lora_ewc_items, fisher_fp16, args.ewc_weight)
                 else:
-                    aux_val = accumulate_ewc_grad_fft(trainable_named, w0_cpu, fisher_fp16, args.ewc_weight)
+                    aux_val = accumulate_ewc_grad_fft(trainable_named, w0_cpu, fisher_fp16, args.ewc_weight, cpu_opt=cpu_opt)
             assert math.isfinite(aux_val), f"Non-finite aux loss at step {step_idx + 1}"
 
-            # 3. Optimizer Step
+            # 3. Optimizer Step (Shared FP32-Master + FP32-Grad-Accum CPU-Offload AdamW for direct FFT)
             lr = cosine_warmup_lr(step_idx, peak_lr, args.warmup_steps, args.total_steps)
             if args.mode == "direct":
-                with torch.no_grad():
-                    grad_norm = float(torch.nn.utils.clip_grad_norm_(trainable_params, 1.0, error_if_nonfinite=True).item())
-                    bc1 = 1.0 - (0.9 ** (step_idx + 1))
-                    bc2 = 1.0 - (0.999 ** (step_idx + 1))
-                    for k_idx, p in enumerate(trainable_params):
-                        w = p.view(-1)
-                        grad = p.grad.view(-1)
-                        if k_idx not in cpu_states:
-                            cpu_states[k_idx] = [
-                                torch.zeros(w.numel(), dtype=torch.float32),
-                                torch.zeros(w.numel(), dtype=torch.float32),
-                            ]
-                        first, second = cpu_states[k_idx]
-                        for pos in range(0, w.numel(), 4194304):
-                            sl = slice(pos, pos + 4194304)
-                            m_t = first[sl].cuda(non_blocking=True)
-                            v_t = second[sl].cuda(non_blocking=True)
-                            g_t = grad[sl].float()
-                            m_t.mul_(0.9).add_(g_t, alpha=0.1)
-                            v_t.mul_(0.999).addcmul_(g_t, g_t, value=0.001)
-                            after = (
-                                w[sl].float() * (1.0 - lr * wd)
-                                - (lr / bc1) * m_t / (v_t.sqrt() / math.sqrt(bc2) + 1e-8)
-                            ).bfloat16()
-                            w[sl].copy_(after)
-                            first[sl].copy_(m_t, non_blocking=False)
-                            second[sl].copy_(v_t, non_blocking=False)
-                        p.grad = None
+                grad_norm, _ = cpu_opt.step(step_idx + 1, lr)
             else:
                 grad_norm = float(torch.nn.utils.clip_grad_norm_(trainable_params, 1.0, error_if_nonfinite=True).item())
                 for pg in opt.param_groups:
@@ -539,6 +529,10 @@ def run_training(args) -> None:
                     flush=True,
                 )
 
+    if args.mode == "direct" and cpu_opt is not None:
+        cpu_opt.sync_master_to_model()
+        cpu_opt.remove_hooks()
+
     if args.smoke_steps == 0:
         if args.mode == "direct":
             model.save_pretrained(str(out_dir), safe_serialization=True)
@@ -550,6 +544,8 @@ def run_training(args) -> None:
         "arm_name": args.arm_name,
         "method": args.method,
         "mode": args.mode,
+        "fp32_master": (args.mode == "direct"),
+        "fp32_grad_accum": (args.mode == "direct"),
         "steps": steps_to_run,
         "wall_seconds": round(time.monotonic() - t_start, 2),
         "peak_vram_gb": round(torch.cuda.max_memory_allocated() / (1024 ** 3), 3),
