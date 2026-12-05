@@ -1,0 +1,18 @@
+{
+  "path": "/data1/lixiaoyang/checkpoints/icml27_step10_cache/qwen3_4b_self_replay_800_max768.jsonl",
+  "n_rows": 800,
+  "max_new_tokens": 768,
+  "tok_mean": 344.84,
+  "tok_p50": 257.0,
+  "tok_p90": 768.0,
+  "tok_p95": 768.0,
+  "tok_max": 770,
+  "char_mean": 1485.9,
+  "n_ge_760": 156,
+  "pct_ge_760": 19.5,
+  "n_ge_768": 145,
+  "pct_ge_768": 18.12,
+  "n_think_tags": 2,
+  "n_full_gt_1024": 19,
+  "n_valid_at_max_len_1024": 794
+}

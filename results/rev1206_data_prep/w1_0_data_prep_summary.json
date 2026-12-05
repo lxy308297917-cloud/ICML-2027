@@ -1,0 +1,81 @@
+{
+  "created_at": "2026-12-05 22:20:37 CST",
+  "self_replay_max768": {
+    "path": "/data1/lixiaoyang/checkpoints/icml27_step10_cache/qwen3_4b_self_replay_800_max768.jsonl",
+    "n_rows": 800,
+    "max_new_tokens": 768,
+    "tok_mean": 344.84,
+    "tok_p50": 257.0,
+    "tok_p90": 768.0,
+    "tok_p95": 768.0,
+    "tok_max": 770,
+    "char_mean": 1485.9,
+    "n_ge_760": 156,
+    "pct_ge_760": 19.5,
+    "n_ge_768": 145,
+    "pct_ge_768": 18.12,
+    "n_think_tags": 2,
+    "n_full_gt_1024": 19,
+    "n_valid_at_max_len_1024": 794
+  },
+  "calib_256_balanced": {
+    "reused": true,
+    "counts": {
+      "math": 85,
+      "instruction": 85,
+      "code": 86
+    },
+    "path": "/data1/lixiaoyang/datasets/rev1206_calib/en_calib_256_balanced.jsonl"
+  },
+  "ns_cache_v2": "/data1/lixiaoyang/checkpoints/icml27_step9_cache/qwen3_4b_en_subspaces_v2_256bal.pt",
+  "coverage_comparison_core_b12_23": {
+    "gsm8k_test_64": {
+      "v1_spacev3": {
+        "qkv_in": 0.7895,
+        "o_in": 0.6677,
+        "mlp_in": 0.5647,
+        "down_in": 0.3751,
+        "core_4grp_mean": 0.5992
+      },
+      "v2_256bal": {
+        "qkv_in": 0.7839,
+        "o_in": 0.6676,
+        "mlp_in": 0.5506,
+        "down_in": 0.356,
+        "core_4grp_mean": 0.5895
+      }
+    },
+    "humaneval_plus_64": {
+      "v1_spacev3": {
+        "qkv_in": 0.7177,
+        "o_in": 0.5063,
+        "mlp_in": 0.3816,
+        "down_in": 0.264,
+        "core_4grp_mean": 0.4674
+      },
+      "v2_256bal": {
+        "qkv_in": 0.7979,
+        "o_in": 0.6464,
+        "mlp_in": 0.5578,
+        "down_in": 0.4145,
+        "core_4grp_mean": 0.6041
+      }
+    },
+    "sw_train_64": {
+      "v1_spacev3": {
+        "qkv_in": 0.6604,
+        "o_in": 0.4487,
+        "mlp_in": 0.3527,
+        "down_in": 0.2275,
+        "core_4grp_mean": 0.4223
+      },
+      "v2_256bal": {
+        "qkv_in": 0.6855,
+        "o_in": 0.4982,
+        "mlp_in": 0.3963,
+        "down_in": 0.2346,
+        "core_4grp_mean": 0.4536
+      }
+    }
+  }
+}
