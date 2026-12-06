@@ -1,10 +1,11 @@
 {
-  "updated_at": "2026-12-06 13:35:42 CST",
+  "updated_at": "2026-12-06 14:22:55 CST",
   "completed_arms": [
     "geons_fft_v2_k0_192",
     "geons_fft_v2_k32_192",
     "lwf_kl_fullvocab_fft_lr1e5_w0p05",
-    "self_replay_fft_lr1e5_max768"
+    "self_replay_fft_lr1e5_max768",
+    "uniform_ns_gpm_fft"
   ],
   "arms": {
     "geons_fft_v2_k0_192": {
@@ -502,6 +503,131 @@
         "finished_at": "2026-12-06 04:14:49 CST"
       },
       "completed_at": "2026-12-06 06:36:51 CST"
+    },
+    "uniform_ns_gpm_fft": {
+      "arm_id": "uniform_ns_gpm_fft",
+      "group": "W1-2",
+      "label": "Uniform-NS / GPM FFT (equal rank)",
+      "selected_step": 500,
+      "dev_by_step": {
+        "100": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/uniform_ns_gpm_fft/step_100",
+          "sib_dev_acc": 64.65,
+          "sib_dev_correct": 64,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.73326,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 51.0,
+          "gsm8k_dev200_correct": 102,
+          "mbpp_dev100_pass1": 57.0,
+          "mbpp_dev100_pass": 57,
+          "elapsed_sec": 521.1,
+          "evaluated_at": "2026-12-06 12:57:15 CST"
+        },
+        "200": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/uniform_ns_gpm_fft/step_200",
+          "sib_dev_acc": 64.65,
+          "sib_dev_correct": 64,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.55489,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 60.0,
+          "gsm8k_dev200_correct": 120,
+          "mbpp_dev100_pass1": 52.0,
+          "mbpp_dev100_pass": 52,
+          "elapsed_sec": 417.1,
+          "evaluated_at": "2026-12-06 13:04:19 CST"
+        },
+        "300": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/uniform_ns_gpm_fft/step_300",
+          "sib_dev_acc": 67.68,
+          "sib_dev_correct": 67,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.46419,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 53.0,
+          "gsm8k_dev200_correct": 106,
+          "mbpp_dev100_pass1": 52.0,
+          "mbpp_dev100_pass": 52,
+          "elapsed_sec": 376.5,
+          "evaluated_at": "2026-12-06 13:10:42 CST"
+        },
+        "400": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/uniform_ns_gpm_fft/step_400",
+          "sib_dev_acc": 69.7,
+          "sib_dev_correct": 69,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.4175,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 53.5,
+          "gsm8k_dev200_correct": 107,
+          "mbpp_dev100_pass1": 54.0,
+          "mbpp_dev100_pass": 54,
+          "elapsed_sec": 387.5,
+          "evaluated_at": "2026-12-06 13:17:16 CST"
+        },
+        "500": {
+          "ckpt_dir": "/data1/lixiaoyang/checkpoints/rev1206_week1/uniform_ns_gpm_fft/step_500",
+          "sib_dev_acc": 70.71,
+          "sib_dev_correct": 70,
+          "sib_dev_n": 99,
+          "sib_dev_clipped": 0,
+          "sw_heldout_loss": 1.40766,
+          "sw_heldout_tokens": 42256,
+          "gsm8k_dev200_acc": 55.0,
+          "gsm8k_dev200_correct": 110,
+          "mbpp_dev100_pass1": 54.0,
+          "mbpp_dev100_pass": 54,
+          "elapsed_sec": 391.4,
+          "evaluated_at": "2026-12-06 13:23:54 CST"
+        }
+      },
+      "selected_eval": {
+        "tag": "uniform_ns_gpm_fft_s500",
+        "belebele": 62.56,
+        "gmmlu": 37.89,
+        "sib": 76.96,
+        "xnli": 47.95,
+        "sw3": 49.47,
+        "tydiqa": 35.09,
+        "gsm8k": 84.53,
+        "ifeval": 79.67,
+        "he_plus": 75.61,
+        "en3": 79.94,
+        "n_clipped": 0
+      },
+      "step500_eval": {
+        "tag": "uniform_ns_gpm_fft_s500",
+        "belebele": 62.56,
+        "gmmlu": 37.89,
+        "sib": 76.96,
+        "xnli": 47.95,
+        "sw3": 49.47,
+        "tydiqa": 35.09,
+        "gsm8k": 84.53,
+        "ifeval": 79.67,
+        "he_plus": 75.61,
+        "en3": 79.94,
+        "n_clipped": 0
+      },
+      "train_meta": {
+        "arm_name": "uniform_ns_gpm_fft",
+        "mode": "direct",
+        "fp32_master": true,
+        "fp32_grad_accum": true,
+        "ns_mode": "uniform_whitened",
+        "subspace_anchor_exit": false,
+        "trainable_params": 3633315840,
+        "steps": 500,
+        "wall_seconds": 22286.24,
+        "peak_vram_gb": 17.632,
+        "finished_at": "2026-12-06 12:48:23 CST"
+      },
+      "completed_at": "2026-12-06 14:22:55 CST"
     }
   }
 }
