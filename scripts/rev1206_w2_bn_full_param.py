@@ -390,12 +390,17 @@ def main():
     ap.add_argument("--arms", type=str, default=",".join(ARM_ORDER))
     ap.add_argument("--gpu-uuid", type=str, required=True)
     ap.add_argument("--skip-base", action="store_true")
+    ap.add_argument("--train-only", type=str, default=None, help="Internal subprocess mode: train one arm and exit so CUDA context is 100% freed.")
     args = ap.parse_args()
 
     os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
     os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu_uuid
     os.environ["HF_HUB_OFFLINE"] = "1"
     ARMS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if args.train_only:
+        train_bn_arm(args.train_only)
+        return
 
     # Evaluate Base BN V2 once (skip when running parallel Lane B)
     base_json = ARMS_DIR / "bn_base.json"
@@ -409,7 +414,12 @@ def main():
         if arm_json.exists():
             print(f"[W2-BN] SKIP {aid} (already complete)", flush=True)
             continue
-        t_meta = train_bn_arm(aid)
+        if not (CKPT_ROOT / aid / "DONE.json").exists():
+            subprocess.run([
+                PY_TRAIN, "-u", str(Path(__file__).resolve()),
+                "--train-only", aid, "--gpu-uuid", args.gpu_uuid,
+            ], check=True)
+        t_meta = json.loads((CKPT_ROOT / aid / "DONE.json").read_text(encoding="utf-8"))
         ev = eval_bn_arm(aid, str(CKPT_ROOT / aid), "full", args.gpu_uuid)
         ev["train_meta"] = t_meta
         ev["completed_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S CST")

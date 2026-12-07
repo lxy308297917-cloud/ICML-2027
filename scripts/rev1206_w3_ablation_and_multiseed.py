@@ -293,8 +293,9 @@ def render_report():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arms", type=str, required=True)
+    ap.add_argument("--arms", type=str, default="")
     ap.add_argument("--gpu-uuid", type=str, required=True)
+    ap.add_argument("--train-only", type=str, default=None, help="Internal subprocess mode: train one arm and exit so CUDA context is 100% freed.")
     args = ap.parse_args()
 
     os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
@@ -302,13 +303,23 @@ def main():
     os.environ["HF_HUB_OFFLINE"] = "1"
     ARMS_DIR.mkdir(parents=True, exist_ok=True)
 
+    if args.train_only:
+        assert args.train_only in ARM_SPECS, f"Unknown arm: {args.train_only}"
+        train_w3_arm(args.train_only)
+        return
+
     for aid in [x.strip() for x in args.arms.split(",") if x.strip()]:
         assert aid in ARM_SPECS, f"Unknown arm: {aid}"
         arm_json = ARMS_DIR / f"{aid}.json"
         if arm_json.exists():
             print(f"[W3] SKIP {aid} (already complete)", flush=True)
             continue
-        t_meta = train_w3_arm(aid)
+        if not (CKPT_ROOT / aid / "DONE.json").exists():
+            subprocess.run([
+                PY_TRAIN, "-u", str(Path(__file__).resolve()),
+                "--train-only", aid, "--gpu-uuid", args.gpu_uuid,
+            ], check=True)
+        t_meta = json.loads((CKPT_ROOT / aid / "DONE.json").read_text(encoding="utf-8"))
         ev = eval_w3_arm(aid, str(CKPT_ROOT / aid), args.gpu_uuid)
         ev["train_meta"] = t_meta
         ev["completed_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S CST")

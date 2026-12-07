@@ -1,0 +1,13 @@
+{
+  "arm_id": "bn_base",
+  "belebele_bn": 68.56,
+  "gmmlu_bn": 43.53,
+  "bn2": 56.05,
+  "sib_bn": 83.33,
+  "tydiqa_bn": 31.8,
+  "gsm8k": 84.08,
+  "ifeval": 79.11,
+  "he_plus": 76.22,
+  "en3": 79.8,
+  "n_clipped": 0
+}

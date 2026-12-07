@@ -1,0 +1,43 @@
+{
+  "updated_at": "2026-12-07 17:48:22 CST",
+  "arms": {
+    "bn_base": {
+      "arm_id": "bn_base",
+      "belebele_bn": 68.56,
+      "gmmlu_bn": 43.53,
+      "bn2": 56.05,
+      "sib_bn": 83.33,
+      "tydiqa_bn": 31.8,
+      "gsm8k": 84.08,
+      "ifeval": 79.11,
+      "he_plus": 76.22,
+      "en3": 79.8,
+      "n_clipped": 0
+    },
+    "bn_fft_lr1e5": {
+      "arm_id": "bn_fft_lr1e5",
+      "belebele_bn": 65.78,
+      "gmmlu_bn": 41.91,
+      "bn2": 53.84,
+      "sib_bn": 82.84,
+      "tydiqa_bn": 44.16,
+      "gsm8k": 80.52,
+      "ifeval": 68.21,
+      "he_plus": 60.98,
+      "en3": 69.9,
+      "n_clipped": 0,
+      "train_meta": {
+        "arm_id": "bn_fft_lr1e5",
+        "lang": "bn",
+        "fp32_master": true,
+        "lr": 1e-05,
+        "steps": 500,
+        "seed": 42,
+        "trainable_params": 4022468096,
+        "wall_seconds": 18869.1,
+        "finished_at": "2026-12-07 16:57:25 CST"
+      },
+      "completed_at": "2026-12-07 17:48:22 CST"
+    }
+  }
+}
