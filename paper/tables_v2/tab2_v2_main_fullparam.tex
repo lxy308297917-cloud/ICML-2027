@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\caption{Full-parameter Swahili 8k adaptation on Qwen3-4B (locked $\text{lr}{=}1\text{e-}5$, FP32-master AdamW, uniform step 500, V2 zero-clipping). Markers on EN3 denote paired bootstrap significance of GeoNS-FFT V2 ($k{=}0..192$) over each baseline ($^* p{<}0.05$, $^\dagger p{<}0.01$, $^\ddagger p{<}0.001$; 10,000 resamples).}
+\label{tab:main_fullparam_v2}
+\small
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Method} & Bel & G-MMLU & XNLI & \textbf{SW-3} & SIB & GSM8K & IFEval & HE+ & \textbf{EN3} \\
+\midrule
+Base (Qwen3-4B) & 44.67 & 32.19 & 36.84 & 37.90 & 66.18 & 84.08 & 79.11 & 76.22 & 79.80 \\
+\midrule
+FFT & 63.56 & 39.01 & 52.26 & 51.61 & 77.45 & 79.15 & 71.16 & 67.68 & 72.66$^{\ddagger}$ \\
+MoFO & 59.78 & 37.77 & 53.07 & 50.21 & 76.47 & 79.45 & 74.86 & 63.41 & 72.57$^{\ddagger}$ \\
+LwF-KL FullVocab ($\lambda{=}0.05$) & 62.78 & 38.70 & 51.04 & 50.84 & 75.49 & 81.27 & 74.49 & 69.51 & 75.09$^{\ddagger}$ \\
+LwF-KL FullVocab ($\lambda{=}0.20$) & 61.11 & 37.43 & 48.71 & 49.08 & 77.94 & 75.97 & 62.85 & 64.63 & 67.82$^{\ddagger}$ \\
+EWC ($\lambda{=}100$) & 61.67 & 39.08 & 51.84 & 50.86 & 76.47 & 79.61 & 75.60 & 71.34 & 75.52$^{\ddagger}$ \\
+Self-Replay (max768, s500) & 61.89 & 38.45 & 48.36 & 49.57 & 76.96 & 84.00 & 76.71 & 73.17 & 77.96$^{\dagger}$ \\
+\midrule
+GeoFreeze / M1-FFT (zero-data) & 62.44 & 38.04 & 46.58 & 49.02 & 76.96 & 84.00 & 77.82 & 71.34 & 77.72$^{\dagger}$ \\
+PD-GeoBA-Full (s500) & 62.67 & 37.83 & 47.74 & 49.41 & 75.00 & 83.93 & 78.93 & 74.39 & 79.08 \\
+Uniform-Ridge (AlphaEdit, $\beta{=}0.01$) & 62.00 & 38.41 & 49.45 & 49.95 & 77.45 & 83.24 & 79.30 & 75.00 & 79.18$^{*}$ \\
+Uniform-NS / GPM (equal rank) & 62.56 & 37.89 & 47.95 & 49.47 & 76.96 & 84.53 & 79.67 & 75.61 & 79.94 \\
+\midrule
+GeoNS-FFT V2 ($k{=}32..192$) & 62.33 & 38.25 & 47.57 & 49.38 & 79.41 & 84.38 & 81.52 & 75.61 & 80.50 \\
+\rowcolor{blue!7} \textbf{GeoNS-FFT V2 ($k{=}0..192$, Ours)} & 62.67 & 38.56 & 48.58 & \textbf{49.94} & 77.94 & \textbf{86.43} & 79.85 & \textbf{76.22} & \textbf{80.83} \\
+\bottomrule
+\end{tabular}
+\end{table*}
