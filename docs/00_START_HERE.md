@@ -8,6 +8,7 @@
 |---|---|
 | `EVAL_RULES.md` + `configs/eval_protocol_v2.yaml` | 唯一评测协议 V2（全部题目、0 截断、bs=1） |
 | `docs/FFT_DEV_PROTOCOL.md` | 全参选步规则：只看目标语言 dev（SIB-dev 为主，SW 留出 loss 并列裁决） |
+| `docs/REVIEW_20261207.md` | 12/07 全局审查：必须先处理的 6 条问题、可靠结论、待作者决定事项 |
 | `docs/DECISION_LOG.md` | 历次决定。最新：12/05 主线定为“测量 + 机制为主”；全参主设置 lr=1e-5、500 步、fp32 主权重；方法为 O_32 定位核心 + 核心内英语输入子空间零空间投影 |
 
 ## 2. 论文稿（注意：目前有两条线，尚未统一）
