@@ -157,7 +157,7 @@ def train_bn_arm(arm_id: str) -> dict:
     elif arm_id == "bn_geons_v2_k0_192_lr1e5":
         cache = torch.load(str(NS_CACHE_V2), map_location="cpu", weights_only=False)
         cache["o32_curve"] = load_bn_o32_curve()
-        ns_args = argparse.Namespace(ns_mode="o32_whitened", k_min=0, k_max=192, ridge_beta=0.01)
+        ns_args = argparse.Namespace(ns_mode="o32_whitened", k_min=0, k_max=192, ns_alpha=1.0, ridge_beta=0.01, ridge_rank=192)
         projectors, ns_meta = s9c.build_projectors(cache, ns_args)
         projectors_by_pid = {pid: projectors[k] for pid, k in param_to_ns_key.items() if k in projectors}
         del cache
@@ -217,7 +217,9 @@ def train_bn_arm(arm_id: str) -> dict:
 
             lr = s9c.cosine_warmup_lr(step_idx, peak_lr, warmup_steps, total_steps)
             if arm_id == "bn_geons_v2_k0_192_lr1e5":
-                grad_norm, changed = cpu_opt.step(step_idx + 1, lr, projectors_by_pid=projectors_by_pid)
+                grad_norm, changed = cpu_opt.step(
+                    step_idx + 1, lr, projectors=projectors_by_pid, project_fn=s9c.project_rows_right
+                )
             else:
                 grad_norm, changed = cpu_opt.step(step_idx + 1, lr)
 
@@ -272,7 +274,12 @@ def eval_bn_arm(arm_id: str, ckpt_path: str, kind: str, gpu_uuid: str) -> dict:
     # 1. V2 MC (Belebele-BN 900, Global-MMLU-BN 14,042, SIB-BN 204, clip=0)
     v2_out = OUT_ROOT / "v2_mc"
     v2_sum = v2_out / "runs" / arm_id / "summary.json"
-    if not v2_sum.exists():
+    need_v2 = True
+    if v2_sum.exists():
+        _chk = json.loads(v2_sum.read_text(encoding="utf-8"))
+        if all(t in _chk.get("results", {}) for t in ("belebele:bn", "gmmlu:bn", "sib:bn")):
+            need_v2 = False
+    if need_v2:
         print(f"[W2-BN] >>> V2 MC {arm_id} ...", flush=True)
         cmd = [
             PY_TRAIN, "-u", str(WORKTREE_ROOT / "scripts" / "eval_unified_v2.py"),
@@ -382,6 +389,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arms", type=str, default=",".join(ARM_ORDER))
     ap.add_argument("--gpu-uuid", type=str, required=True)
+    ap.add_argument("--skip-base", action="store_true")
     args = ap.parse_args()
 
     os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
@@ -389,9 +397,9 @@ def main():
     os.environ["HF_HUB_OFFLINE"] = "1"
     ARMS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Always ensure Base BN V2 is evaluated once
+    # Evaluate Base BN V2 once (skip when running parallel Lane B)
     base_json = ARMS_DIR / "bn_base.json"
-    if not base_json.exists():
+    if not args.skip_base and not base_json.exists():
         b_res = eval_bn_arm("bn_base", str(BASE_MODEL), "base", args.gpu_uuid)
         base_json.write_text(json.dumps(b_res, indent=2), encoding="utf-8")
         render_report()

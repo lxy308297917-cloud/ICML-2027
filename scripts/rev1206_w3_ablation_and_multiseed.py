@@ -133,7 +133,8 @@ def train_w3_arm(arm_id: str) -> dict:
     if spec["method"] == "ns":
         cache = torch.load(str(NS_CACHE_V2), map_location="cpu", weights_only=False)
         ns_args = argparse.Namespace(
-            ns_mode=spec["ns_mode"], k_min=spec["k_min"], k_max=spec["k_max"], ridge_beta=0.01
+            ns_mode=spec["ns_mode"], k_min=spec["k_min"], k_max=spec["k_max"],
+            ns_alpha=1.0, ridge_beta=0.01, ridge_rank=192
         )
         projectors, ns_meta = s9c.build_projectors(cache, ns_args)
         projectors_by_pid = {pid: projectors[k] for pid, k in param_to_ns_key.items() if k in projectors}
@@ -171,7 +172,9 @@ def train_w3_arm(arm_id: str) -> dict:
 
             lr = s9c.cosine_warmup_lr(step_idx, peak_lr, warmup_steps, total_steps)
             if projectors_by_pid is not None:
-                grad_norm, _ = cpu_opt.step(step_idx + 1, lr, projectors_by_pid=projectors_by_pid)
+                grad_norm, _ = cpu_opt.step(
+                    step_idx + 1, lr, projectors=projectors_by_pid, project_fn=s9c.project_rows_right
+                )
             else:
                 grad_norm, _ = cpu_opt.step(step_idx + 1, lr)
             rec = {"step": step_idx + 1, "loss": round(loss_val, 5), "lr": lr, "grad_norm": round(grad_norm, 4), "step_sec": round(time.monotonic() - t_step, 3)}
