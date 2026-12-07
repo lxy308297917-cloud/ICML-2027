@@ -394,3 +394,51 @@ class FP32MasterCPUAdamW:
         for h in self._hook_handles:
             h.remove()
         self._hook_handles.clear()
+
+
+def save_step_checkpoint_cpu(
+    model,
+    tokenizer,
+    base_model_dir,
+    out_dir,
+    cur_step: int,
+    arm_name: str,
+    lr_peak: float = 0.0,
+    loss_val: float = 0.0,
+) -> None:
+    """Save an intermediate full checkpoint from GPU model via CPU state_dict copy without disturbing hooks."""
+    import json
+    import shutil
+    import time
+    from datetime import datetime
+    from pathlib import Path
+
+    ckpt_dir = Path(out_dir) / f"step_{cur_step}"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    t_sv = time.monotonic()
+    cpu_sd = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+    old_uc = getattr(model.config, "use_cache", False)
+    model.config.use_cache = True
+    model.save_pretrained(str(ckpt_dir), state_dict=cpu_sd, safe_serialization=True)
+    model.config.use_cache = old_uc
+    del cpu_sd
+    if tokenizer is not None:
+        tokenizer.save_pretrained(str(ckpt_dir))
+    gen_cfg = Path(base_model_dir) / "generation_config.json"
+    if gen_cfg.exists():
+        shutil.copy2(gen_cfg, ckpt_dir / "generation_config.json")
+    (ckpt_dir / "CKPT_DONE.json").write_text(
+        json.dumps(
+            {
+                "arm_name": arm_name,
+                "step": int(cur_step),
+                "lr_peak": float(lr_peak),
+                "loss": round(float(loss_val), 5),
+                "save_sec": round(time.monotonic() - t_sv, 1),
+                "saved_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S CST"),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    print(f"  [CKPT] Saved {arm_name} step_{cur_step} -> {ckpt_dir} ({time.monotonic() - t_sv:.1f}s)", flush=True)

@@ -128,6 +128,13 @@ def compute_chunked_ce_loss(model, batch: List[dict], denom_tokens: int, pad_tok
 def precompute_symmetric_lwf_cache(
     model, rows: List[dict], topk: int = 128, temp: float = 1.5, max_tokens_per_row: int = 64
 ) -> List[Tuple[List[int], torch.Tensor, torch.Tensor]]:
+    """Precompute frozen-teacher top-k distribution on CPU.
+
+    Teacher probabilities outside top-k are treated as 0 and the top-k support is
+    normalized to sum to 1 (proper probability distribution supported on top-k).
+    Student KL evaluates log_softmax over the FULL vocabulary so probability mass
+    leaking outside the teacher's top-k is directly penalized.
+    """
     inner, lm_head = _get_inner_transformer(model)
     device = next(inner.parameters()).device
     model.eval()
@@ -195,6 +202,7 @@ def compute_and_backward_symmetric_lwf_en(
             p_t = p_t_cpu.to(device=device, dtype=torch.float32)
 
             logits_full = lm_head(h).float() / temp
+            # Full-vocabulary log_softmax so any probability mass leaking outside teacher top-k is penalized
             log_p_s_full = F.log_softmax(logits_full, dim=-1)
             log_p_s = torch.gather(log_p_s_full, dim=-1, index=top_idx)
             log_p_t = torch.log(p_t.clamp_min(1e-12))
@@ -358,7 +366,7 @@ def run_training(args) -> None:
 
     en_rows: List[dict] = []
     if args.method in ("self_replay", "lwf_en"):
-        en_rows = load_self_replay_en(tokenizer, Path(args.en_jsonl), n_rows=args.en_n, max_len=512)
+        en_rows = load_self_replay_en(tokenizer, Path(args.en_jsonl), n_rows=args.en_n, max_len=args.en_max_len)
         print(f"[Step10] Loaded {len(en_rows)} On-Policy Self-Replay EN rows from {args.en_jsonl}", flush=True)
 
     fisher_fp16: Dict[str, torch.Tensor] = {}
@@ -469,6 +477,7 @@ def run_training(args) -> None:
     (out_dir / "run_config.json").write_text(json.dumps(run_config, indent=2, ensure_ascii=False))
     print(f"[Step10] Starting {args.arm_name} | method={args.method} | mode={args.mode} | params={trainable_numel:,} | lr={peak_lr}", flush=True)
 
+    save_steps_set = {int(x.strip()) for x in getattr(args, "save_steps", "").split(",") if x.strip()}
     trace_path = out_dir / "train_trace.jsonl"
     with trace_path.open("w", encoding="utf-8") as trace_f:
         for step_idx in range(steps_to_run):
@@ -541,14 +550,28 @@ def run_training(args) -> None:
                     flush=True,
                 )
 
+            cur_step = step_idx + 1
+            if args.mode == "direct" and cur_step in save_steps_set and cur_step < steps_to_run:
+                from fp32_master_adamw import save_step_checkpoint_cpu
+                save_step_checkpoint_cpu(model, tokenizer, args.base_model, out_dir, cur_step, args.arm_name, peak_lr, loss_val)
+
     if args.mode == "direct" and cpu_opt is not None:
         cpu_opt.sync_master_to_model()
         cpu_opt.remove_hooks()
 
     if args.smoke_steps == 0:
         if args.mode == "direct":
-            model.save_pretrained(str(out_dir), safe_serialization=True)
-            tokenizer.save_pretrained(str(out_dir))
+            final_dir = (out_dir / f"step_{steps_to_run}") if (steps_to_run in save_steps_set) else out_dir
+            final_dir.mkdir(parents=True, exist_ok=True)
+            model.config.use_cache = True
+            model.save_pretrained(str(final_dir), safe_serialization=True)
+            tokenizer.save_pretrained(str(final_dir))
+            gen_cfg = Path(args.base_model) / "generation_config.json"
+            if gen_cfg.exists():
+                import shutil as _shutil
+                _shutil.copy2(gen_cfg, final_dir / "generation_config.json")
+            if steps_to_run in save_steps_set:
+                (final_dir / "CKPT_DONE.json").write_text(json.dumps({"arm_name": args.arm_name, "step": steps_to_run, "lr_peak": peak_lr}, indent=2))
         else:
             model.save_pretrained(str(out_dir), safe_serialization=True)
 
@@ -577,6 +600,7 @@ def main():
     ap.add_argument("--en-jsonl", default=str(SELF_REPLAY_JSONL))
     ap.add_argument("--fisher-cache", default=str(FISHER_CACHE_PT))
     ap.add_argument("--en-n", type=int, default=800)
+    ap.add_argument("--en-max-len", type=int, default=512)
     ap.add_argument("--en-batch", type=int, default=2)
     ap.add_argument("--replay-weight", type=float, default=0.125)
     ap.add_argument("--lwf-weight", type=float, default=0.05)
@@ -594,6 +618,7 @@ def main():
     ap.add_argument("--warmup-steps", type=int, default=20)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--smoke-steps", type=int, default=0)
+    ap.add_argument("--save-steps", type=str, default="")
     args = ap.parse_args()
     run_training(args)
 

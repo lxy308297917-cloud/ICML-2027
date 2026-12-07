@@ -109,13 +109,16 @@ def main():
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--smoke-steps", type=int, default=0)
+    ap.add_argument("--save-steps", type=str, default="")
+    ap.add_argument("--num-threads", type=int, default=16)
     args = ap.parse_args()
 
+    save_steps_set = {int(x.strip()) for x in args.save_steps.split(",") if x.strip()}
     t0 = time.monotonic()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    torch.set_num_threads(24)
+    torch.set_num_threads(args.num_threads)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
 
@@ -211,6 +214,11 @@ def main():
                     flush=True,
                 )
 
+            cur_step = step_idx + 1
+            if cur_step in save_steps_set and cur_step < steps_to_run:
+                from fp32_master_adamw import save_step_checkpoint_cpu
+                save_step_checkpoint_cpu(model, tokenizer, args.base_model, out_dir, cur_step, args.arm_name, args.lr, loss_val)
+
     union_cnt = cpu_opt.get_mofo_union_count()
     cpu_opt.sync_master_to_model()
     cpu_opt.remove_hooks()
@@ -218,12 +226,16 @@ def main():
     unchanged_pct = round(100.0 * unchanged_vs_base / max(1, total_checked), 3)
 
     if args.smoke_steps == 0:
+        final_dir = (out_dir / f"step_{steps_to_run}") if (steps_to_run in save_steps_set) else out_dir
+        final_dir.mkdir(parents=True, exist_ok=True)
         model.config.use_cache = True
-        model.cpu().save_pretrained(str(out_dir), safe_serialization=True)
-        tokenizer.save_pretrained(str(out_dir))
+        model.cpu().save_pretrained(str(final_dir), safe_serialization=True)
+        tokenizer.save_pretrained(str(final_dir))
         gen_cfg = Path(args.base_model) / "generation_config.json"
         if gen_cfg.exists():
-            shutil.copy2(gen_cfg, out_dir / "generation_config.json")
+            shutil.copy2(gen_cfg, final_dir / "generation_config.json")
+        if steps_to_run in save_steps_set:
+            (final_dir / "CKPT_DONE.json").write_text(json.dumps({"arm_name": args.arm_name, "step": steps_to_run, "lr_peak": args.lr}, indent=2))
 
     done_meta = {
         "arm_name": args.arm_name,
