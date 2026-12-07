@@ -1,0 +1,602 @@
+\documentclass[10.5pt, a4paper]{article}
+\usepackage[UTF8]{ctex}
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true, linkcolor=blue!55!black, urlcolor=blue!55!black, citecolor=blue!55!black,
+  pdftitle={Shared Input Subspaces Govern Interference (Chinese working draft v2)}}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.6em, itemsep=0.25em, topsep=0.3em}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=0.25em, topsep=0.3em}
+\captionsetup{font=small, labelformat=empty}
+\titleformat{\section}{\Large\bfseries\color{blue!35!black}}{}{0em}{}[\vspace{-0.4em}\rule{\textwidth}{0.5pt}]
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{}{0em}{}
+\newtheorem{proposition}{命题}
+\newtheorem{definition}{定义}
+
+% ---------------- 修订标记 ----------------
+% \TBD{...}   ：实验尚未完成，结果出来后填写（红色）
+% \legacy     ：旧评测协议（套件 A 或 Step 6B）下的选择题数字，必须按 V2 重测后替换（橙色 †）
+% \revnote{...}：需要作者核实或决定的事项（红色方括号）
+% 定稿时把 \draftmarkstrue 改为 \draftmarksfalse 可隐藏 \revnote（\TBD 和 \legacy 必须先全部替换）。
+\newif\ifdraftmarks
+\draftmarkstrue
+\newcommand{\TBD}[1]{\textcolor{red}{\textbf{［TBD：#1］}}}
+\newcommand{\legacy}{\textsuperscript{\textcolor{orange!80!black}{\dag}}}
+\newcommand{\revnote}[1]{\ifdraftmarks\textcolor{red!70!black}{\small［待核实：#1］}\fi}
+
+\begin{document}
+\sloppy
+
+\begin{center}
+{\LARGE\bfseries 收益在外层，代价在核心：\\[0.2em]多语言微调中的表示测量与遗忘机制}\\[0.6em]
+{\large Learn the Language, Spare the Core: Measuring and Localizing Forgetting in Multilingual Fine-Tuning}\\[0.6em]
+{\small\color{black!70} ICML 2027 中文工作稿 v2.3（2026-12-04）。按 \texttt{docs/PAPER\_NARRATIVE\_CH1-4\_20261203.md} 的叙事重写。}\\
+{\small\color{black!70} 评测遵守 \texttt{EVAL\_RULES.md}（V2 协议）。红色 \TBD{} 为尚未完成的实验；带 \legacy{} 的数字来自旧协议或待复核的训练，需替换。}
+\end{center}
+
+\begin{abstract}
+后训练大语言模型在英语上能力很强，但在许多低资源语言上仍明显落后。用少量目标语言指令数据微调可以提升这些语言的能力，却会明显损害模型已有的推理、指令遵循与代码能力。已有方法常冻结或回滚模型的中间层，其依据是“各语言在中间层共享表示”这一判断，而该判断主要来自逐层相似度分析。本文首先指出，这类分析在 decoder 大语言模型中会被 attention sink 误导：少数 token 上数值极大且与输入无关的激活主导了句子表示，使原始余弦在几乎所有中间层、几乎所有语言上都高于 0.95，其剩余差异主要反映分词长度。去除这一方向后，原有的平台完全消失。我们进而说明，对主方向的加权方式决定了逐层度量的成败：按奇异值加权的度量（如 CKA）被 sink 主导，而去均值、各主方向等权的子空间重合度在 19 种语言、4 个基准上与语言能力的相关达到 0.958，并揭示 sink 同样影响已发表的对齐度量。在此基础上，我们分析微调的收益与代价：将核心层回滚到底座后，目标语言的提升基本保留而英语能力完全恢复；回滚外层则相反。收益与代价分处不同层，这为在学习新语言的同时保住已有能力提供了明确的结构性依据。\TBD{基于这一发现的方法及其与经典持续学习方法、子空间类持续学习方法的比较}
+\end{abstract}
+
+% =====================================================================
+\section*{1. 引言（Introduction）}
+\addcontentsline{toc}{section}{1. 引言}
+
+后训练大语言模型在英语的数学推理、指令遵循和代码生成上已有很强的能力，但在许多低资源语言上仍有明显差距。一个常见的需求是：不重新预训练，只用几千条目标语言指令数据适配已有模型。然而这样的微调往往会损害模型已有的能力。以 \texttt{Qwen3-4B} 为例，用 8,000 条斯瓦希里语指令做全层 LoRA 后，三项英语基准（GSM8K、IFEval、HumanEval+）的均值（EN3）从 79.80 降到 71.14。用同源的英文数据做同样的训练，EN3 降到 68.20，掉得更多。可见这种下降主要来自在外部模型生成的数据上微调本身，而不是多语言特有的现象。本文关心的问题因此是：\textbf{学一门新语言时，如何保住模型已有的能力。}
+
+多语言场景的特殊之处在于，目标语言与英语在模型内部只是部分共享表示。已有工作据此提出冻结或回滚中间层（Owodunni \& Kumar, 2025；Ahuja \& Blevins, 2026；Bandarkar \& Peng, 2025），其依据是多语言模型“浅层处理语言、中层共享语义、深层生成语言”的分层结构。这一结构主要来自逐层相似度分析：把平行句在每层的表示做余弦或 CKA 比较，观察到中间层相似度很高（Tamo et al.；Zhao et al., 2024）。
+
+我们发现，这类分析在 decoder 大语言模型中会被 attention sink 误导。少数 token 上数值极大、与输入无关的激活主导了句子表示，使原始余弦在 5 个模型、19 种语言上的 94/95 个组合中高于 0.95；去掉这一个方向后，平台完全消失。换言之，“该保护哪些层”的经验依据本身并不可靠。
+
+本文从测量出发，依次回答三个问题：
+\begin{itemize}
+\item \textbf{逐层相似度为什么失真，怎样度量才可靠？}（\S3）我们复现了逐层余弦与基于检索的对齐度量，给出 sink 失真的因果证据和句长机制，并说明对主方向的加权方式决定成败：去均值、等权的子空间重合度对 sink 稳健，与语言能力高度相关。
+\item \textbf{微调的收益与代价分别在哪里？}（\S4）回滚实验显示，目标语言的提升主要来自核心层之外，英语能力的损失则主要来自核心层被改动；一阶分析解释了为什么高重合的层更容易产生干扰，并标明了其适用范围。
+\item \textbf{如何利用这一结构？}（\S5）\TBD{方法}
+\end{itemize}
+
+\textbf{贡献：}
+\begin{enumerate}
+\item 在 decoder 大语言模型中，给出逐层跨语言相似度被 attention sink 主导的因果证据与机制解释，并说明 sink 同样影响已发表的对齐度量（\S3.1–3.2）。
+\item 说明加权方式决定度量的成败，去均值、等权的子空间重合度在统一协议下稳定地反映语言能力；该结论与已有的负面结果一致（\S3.3–3.4）。
+\item 用回滚实验在多种训练方式上分离出微调的收益与代价，并以一阶分析解释其成因（\S4）；\TBD{据此提出的方法与实验结果}（\S5–6）。
+\end{enumerate}
+
+% =====================================================================
+
+\section*{2. 相关工作（Related Work）}
+\addcontentsline{toc}{section}{2. 相关工作}
+
+\subsection*{大语言模型的灾难性遗忘与持续学习}
+神经网络在学习新任务时会显著损害此前习得的能力，这一现象称为灾难性遗忘（McCloskey \& Cohen, 1989；Kirkpatrick et al., 2017）。在大语言模型上，针对新领域、新任务或新语言的微调同样会削弱模型原有的通用能力（Luo et al., 2023）；对后训练模型而言，这意味着推理、指令遵循与代码生成等经过对齐得到的能力可能随之退化。按照持续学习综述的通行分类（De Lange et al., 2021；Wang et al., 2024；Shi et al., 2024），已有的防遗忘方法可归纳为以下四类。
+
+\textbf{回放类方法}在新任务训练中混入旧分布的样本，以维持模型在旧分布上的行为。样本可以来自保存的真实数据（经验回放，Rolnick et al., 2019），也可以由生成模型或被训练模型自身合成（生成式回放，Shin et al., 2017；Huang et al., 2024）。这类方法需要在训练中持续处理旧分布的数据，其效果对回放比例较为敏感，回放过少时缓解有限，回放过多则挤占新任务的学习。
+
+\textbf{正则化类方法}在损失函数中加入约束以限制关键知识的流失，可细分为两种。参数空间正则化直接约束参数偏离原模型，如按 Fisher 信息加权的 EWC（Kirkpatrick et al., 2017）、SI（Zenke et al., 2017）以及按 $\ell_2$ 距离约束的 L2-SP（Li et al., 2018）；函数空间正则化则约束模型输出，如以原模型为教师进行蒸馏的 LwF（Li \& Hoiem, 2017）。前者依赖对参数重要性的近似估计，后者在训练中需要常驻一个教师模型，带来额外的显存与计算开销。
+
+\textbf{架构与参数隔离类方法}为新任务分配独立的容量，或在固定网络内隔离出一部分参数用于学习。前者包括为每个任务增加适配模块、LoRA 或专家；后者包括冻结部分层或使用稀疏掩码，例如在大模型上随机冻结一半参数矩阵的 HFT（Hui et al., 2025）、用英语校准数据估计参数重要性并按列冻结的 SSU（Yamaguchi et al., 2026）、按动量大小动态选择更新参数的 MoFO（Chen et al., 2024），以及在单语指令持续学习中冻结底层的策略（Zheng et al., 2025）。此外，Biderman et al.（2024）发现低秩适配本身就比全参微调遗忘更少。多语言研究中冻结或回滚中层的方法也属于这一类，我们在下一小节讨论。
+
+\textbf{优化约束类方法}直接约束参数更新的方向。GEM 与 A-GEM（Lopez-Paz \& Ranzato, 2017；Chaudhry et al., 2019）要求新任务的梯度不增加旧任务的损失；OWM（Zeng et al., 2019）、GPM（Saha et al., 2021）与 Adam-NSCL（Wang et al., 2021）进一步把每层的更新投影到旧任务输入子空间的正交补上，使旧任务的输入在一阶上不受影响。在大语言模型上，O-LoRA（Wang et al., 2023）与 InfLoRA（Liang \& Li, 2024）约束不同任务的低秩更新相互正交，AlphaEdit（Fang et al., 2025）把知识编辑的更新投影到保留知识的零空间，CorDA（Yang et al., 2024）与 LoRA-Null（AAAI 2026）则利用激活协方差构造 LoRA 的初始化。
+
+本文关心的设定与上述工作有一点不同：模型只经历一次“从底座学习一门新语言”的适配，需要保护的旧能力没有对应的旧任务数据或适配器，只能借助少量通用英语文本来刻画。在这一设定中，回放与蒸馏需要额外的英语数据与前向计算；优化约束类方法通常在所有层上统一保护，而不区分收益与代价所在的层。\S4 的分析为这种区分提供了依据。
+
+\subsection*{多语言大模型的内部机制与多语言微调}
+大量研究表明，多语言模型会在中间层把不同语言映射到共享的表示空间（Chi et al., 2020；Muller et al., 2021）。在大语言模型上，Wendler et al.（2024）发现中间层的表示更接近英语的概念空间；Zhao et al.（2024）提出“理解—以英语为中心的任务处理—目标语言生成”的三阶段工作流程；Tang et al.（2024）发现语言特异的神经元主要集中在首尾若干层。
+
+\textbf{跨语言表示的度量。} 逐层分析通常借助平行句表示之间的余弦相似度或 CKA（Kornblith et al., 2019；Tamo et al.）。另一类工作用检索式的对齐程度估计模型在各语言上的能力，如 MEXA（Kargaran et al., 2025）、DALI（Ravisankar et al., 2025）、NeuronXA（Huang et al., 2025）与 Al Ali et al.（2026）。在子空间层面，SVCCA（Raghu et al., 2017）与 PWCCA（Morcos et al., 2018）比较两组表示经线性变换后的相关，已用于多语言翻译模型（Kudugunta et al., 2019）；Chang et al.（2022）用去均值后的 SVD 刻画 encoder 中每种语言的子空间，发现各语言在去均值后占据相似的子空间；Shah et al.（2024）进一步用协方差之间的子空间距离等几何量预测零样本迁移，发现相关只到中等甚至没有。另一方面，表示相似度本身可能失真：余弦相似度容易被少数离群维度主导（Timkey \& van Schijndel, 2021），而大语言模型中普遍存在数值巨大的 massive activations 与 attention sink（Xiao et al., 2024；Sun et al., 2024）。本文把这一现象与多语言逐层分析联系起来，并说明加权方式是几何度量成败的关键。
+
+\textbf{多语言适配与遗忘。} 无论是继续预训练还是多语言指令微调（Li et al., 2023；Shaham et al., 2024；Chen et al., 2024），提升目标语言能力常伴随源语言能力的下降。缓解方法包括模型合并（Alexandrov et al., 2024）、用源语言数据估计参数重要性并按列冻结（Yamaguchi et al., 2026），以及利用分层结构的局部微调：LinguaMap（Tamo et al.）只微调最后几层；LayRA（Owodunni \& Kumar, 2025）只在首尾层加 LoRA；Ahuja \& Blevins（2026）与 Bandarkar \& Peng（2025）比较了冻结中层与训练后回滚中层；Layer Swapping（Bandarkar et al., 2025）在模型之间交换首尾层。另有工作直接在训练中加入跨语言对齐目标，如在中间层做平行句对比对齐（Liu \& Niehues, 2025），或在语言无关与语言特定子空间中操纵表示（Lens，Zhao et al., 2024）。这些方法多依赖经验确定的层划分；本文给出层划分的测量依据，并用回滚实验分离出收益与代价所在的层。
+
+% =====================================================================
+
+\section*{3. 逐层跨语言相似度：复现、诊断与改进}
+\addcontentsline{toc}{section}{3. 逐层跨语言相似度}
+
+判断“两种语言在哪些层共享表示”是分层微调方法的共同出发点，而这一判断取决于如何度量逐层的跨语言相似度。本节首先在统一设置下复现两类已有度量：逐层余弦相似度与基于检索的对齐度量（\S3.1）；然后分析原始余弦失效的原因，用因果实验与句长分析加以验证（\S3.2）；接着从加权方式的角度比较一族几何度量，说明去均值、等权的子空间重合度为何稳健（\S3.3）；最后在 19 种语言、4 个基准上比较各度量与语言能力的关系（\S3.4）。
+
+{\sloppy\textbf{记号与设置。} 设模型共 $L$ 层。对语言 $a$ 的第 $i$ 个句子，记第 $\ell$ 层残差流在各 token 上的平均为句子表示 $h^{a}_{\ell,i}=\frac{1}{T_i}\sum_{t=1}^{T_i}x^{a}_{\ell,i,t}\in\mathbb R^{d}$，其中 $T_i$ 为该句的 token 数；把 $N$ 个句子的表示按行堆叠为 $H^{a}_\ell\in\mathbb R^{N\times d}$。除特别说明外，我们使用 FLORES-200 dev 集中的 $N=256$ 条平行句，目标语言共 19 种，覆盖 11 种文字与 4 档资源层级（附录 C）。诊断实验（\S3.1–3.2）使用 5 个模型，来自 4 个家族：\texttt{Qwen3-4B}、\texttt{Qwen3-8B}、\texttt{Qwen2.5-1.5B-Instruct}、\texttt{Mistral-7B-v0.1} 与 \texttt{Llama-3.1-8B-Instruct}。语言能力用模型在 Belebele（19 种语言）、Global-MMLU（8 种）、SIB-200（7 种）与 XNLI（14 种）上的准确率衡量，评测协议见附录 A。\par}
+
+% ---------------------------------------------------------------
+\subsection*{3.1 已有度量及其复现}
+
+\textbf{逐层余弦相似度与“三段式”结构。} 最直接的度量是平行句表示之间的平均余弦相似度：
+\[
+\mathrm{Cos}_\ell=\frac1N\sum_{i=1}^N\cos\big(h^{\text{en}}_{\ell,i},\,h^{\text{tgt}}_{\ell,i}\big).
+\]
+LinguaMap（Tamo et al.）等工作逐层绘制这一曲线，观察到相似度在浅层迅速上升、在中间层保持高位、在最后几层下降，并据此提出多语言大模型的“三段式”结构：浅层把不同语言的输入对齐到共享语义空间，中间层完成与语言无关的任务推理，深层负责目标语言的生成。这一图景与基于 logit lens 和神经元分析的研究（Wendler et al., 2024；Zhao et al., 2024）相互印证，也构成了“冻结或回滚中层”类方法的经验依据。
+
+我们在 5 个模型、19 种语言上复现了这一曲线（图 1 红线，表 1“原始”行），得到与已有报告一致的形状：相似度在某一浅层陡然升至 0.95 以上，并在很宽的层范围内保持平坦。进一步考察发现三个问题：
+\begin{enumerate}
+\item \textbf{无法区分语言。} 在每个模型上，19 种语言的峰值几乎相同：峰值之间的最大差距只有 0.008（\texttt{Mistral}）到 0.052（\texttt{Qwen3-4B}），94/95 个“模型–语言”组合的峰值都在 0.95 以上，高资源与低资源语言的曲线几乎重合。
+\item \textbf{与语言能力的相关较弱。} 在 \texttt{Qwen3-4B} 上，原始余弦与 Belebele、Global-MMLU 准确率的 Pearson 相关分别只有 0.411 与 0.394，四个基准平均为 0.414（表 3）。
+\item \textbf{峰值位置由模型结构决定。} 19 种语言的峰值几乎全部落在同一层：\texttt{Qwen3} 在 B6，\texttt{Qwen2.5} 在 B2，\texttt{Mistral} 与 \texttt{Llama} 在 B1。这些层都位于网络的浅部，而不是通常认为的语义共享区。
+\end{enumerate}
+因此，原始余弦曲线虽然呈现出“三段式”的外形，却既不能解释各语言的能力差距，也无法据此确定两种语言在哪些层共享表示。\S3.2 将说明，这三个问题有同一个来源。
+
+\textbf{基于检索的对齐度量。} 另一类工作不直接使用余弦的数值，而是判断平行句能否被正确检索出来。以 MEXA（Kargaran et al., 2025）为例，它在第 $\ell$ 层计算
+\[
+\mathrm{MEXA}_\ell=\frac1N\sum_{i=1}^N\mathbb 1\Big[\cos\big(h^{\text{en}}_{\ell,i},h^{\text{tgt}}_{\ell,i}\big)>\max_{j\neq i}\cos\big(h^{\text{en}}_{\ell,i},h^{\text{tgt}}_{\ell,j}\big)\Big],
+\]
+即英语句子与其译文的相似度是否高于它与所有其他目标语言句子的相似度，再按原论文在各层之间取平均或最大值，作为该语言的对齐分数。NeuronXA（Huang et al., 2025）把句子表示换成 FFN 神经元的激活模式，分别以二值激活重合（NASCA）和激活值（NAVCA）做同样的检索判断，并在各层之间取平均。这些度量在原论文中与多语言基准的相关很高。
+
+我们按原论文的做法在相同的 19 种语言与平行句上复现了 MEXA 与 NeuronXA（表 3）。在 \texttt{Qwen3-4B} 上，它们与能力的四基准平均相关为 0.795（MEXA，各层平均）、0.846（MEXA，各层最大）、0.895（NASCA）与 0.824（NAVCA），明显高于原始余弦。检索式度量只比较相对大小，同一层中所有句子共享的分量会同时抬高分子与分母两侧的余弦，因此能部分抵消原始余弦的问题。但它们并非不受影响：\S3.2 的分析同样适用于它们所用的表示，若先对各语言的表示去均值再做检索，MEXA 与 NeuronXA 的四基准平均相关分别升至 0.957 与 0.967（附录 C）。也就是说，导致原始余弦失效的因素同样压低了已发表的对齐度量。
+
+% ---------------------------------------------------------------
+\subsection*{3.2 原始余弦为什么失效：attention sink}
+
+\textbf{Massive activation 与 attention sink。} Sun et al.（2024）发现，大语言模型从某一浅层开始，少数 token（通常是句首 token，在 Qwen 中还包括部分标点）会在几个固定的通道上出现极大的激活，其数值比普通 token 高出两到三个数量级，并在之后的各层持续存在。这些 token 充当注意力的“汇点”（attention sink，Xiao et al., 2024）：当一个注意力头没有需要关注的内容时，它把大部分注意力权重放在这些 token 上。由于这一机制与输入内容无关，sink token 的表示对任何句子、任何语言都指向几乎相同的方向。表 1 第一列给出了 5 个模型上句首 token 与其余 token 的范数之比，在 223 到 646 倍之间；该现象出现的层与 \S3.1 中原始余弦的峰值层完全一致。
+
+\textbf{对句子表示的影响。} 设 sink 分量为 $m\,\mathbf v$（$\mathbf v$ 为单位方向，$m$ 为其范数），则平均池化得到的句子表示可以写成
+\[
+h_i\;\approx\;\frac{m}{T_i}\,\mathbf v\;+\;r_i ,
+\]
+其中 $r_i$ 为其余 token 的平均，承载句子的语义内容。设 $r_i\perp\mathbf v$，并记 $a_i=m/(T_i\lVert r_i\rVert)$ 为 sink 分量与内容分量的相对大小。即使两种语言的内容分量完全正交，二者的余弦也满足
+\[
+\cos\big(h^{\text{en}}_i,h^{\text{tgt}}_i\big)\;\ge\;\frac{a^{\text{en}}_i a^{\text{tgt}}_i}{\sqrt{\big((a^{\text{en}}_i)^2+1\big)\big((a^{\text{tgt}}_i)^2+1\big)}} .
+\]
+以 \texttt{Qwen3-4B} 为例，范数比约为 223；对一个约 30 个 token 的句子，由于内容分量的范数不超过单个普通 token 的范数，$a_i$ 至少约为 7，上式给出的下界已达 0.98。也就是说，在 sink 出现之后的各层，无论两句话的含义是否相同，原始余弦都会接近 1；剩余的差异主要由 $a_i$ 决定，即由句长 $T_i$ 决定，而句长又取决于该语言的分词粒度。
+
+同样的分析也适用于其他常用度量。\textbf{去均值余弦}减去各语言的均值后，$\mathbf v$ 方向上仍残留 $m^2\,\mathrm{Var}(1/T_i)$ 的方差；由于 $m$ 极大，第一主成分往往仍是 $\mathbf v$。对\textbf{线性 CKA}，设 $\tilde H^{\text{en}}=\sum_i\sigma_iu_iv_i^\top$，$\tilde H^{\text{tgt}}=\sum_j\lambda_jw_jz_j^\top$，则（Kornblith et al., 2019）
+\[
+\mathrm{CKA}=\frac{\sum_{i,j}\sigma_i^2\lambda_j^2(u_i^\top w_j)^2}{\sqrt{\sum_i\sigma_i^4\sum_j\lambda_j^4}},
+\]
+每对方向按奇异值的四次方量级加权。当 $\sigma_1$ 与 $\lambda_1$ 远大于其余奇异值时，$\mathrm{CKA}\approx(u_1^\top w_1)^2$，即只比较两种语言在 sink 方向上的得分是否同步变化。
+
+\textbf{因果检验。} 为验证上述机制，我们用三种方式去除 sink 分量，再重新计算原始余弦：(a) 在平均池化时去掉句首 token；(b) 把激活尖峰所在的 3 个坐标维度置零；(c) 减去每个句子表示在 sink 方向上的投影，其中 sink 方向取英语句首 token 表示的单位均值方向。结果见表 1 与图 1。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{表 1：去除 sink 分量前后的原始余弦（5 个模型 $\times$ 19 种语言，FLORES-200，$N=256$）。“跨度”为 19 种语言峰值的最大差距；“$\ge$0.95”为峰值不低于 0.95 的语言数；“峰值层”为 19 种语言峰值层的众数（括号内为语言数）。}
+\begin{tabular}{llccc}
+\toprule
+模型（首 token 范数比，出现层） & 条件 & 跨度 & $\ge$0.95 & 峰值层 \\
+\midrule
+\multirow{3}{*}{\texttt{Qwen3-4B}（222.8$\times$，B6）} & 原始 & 0.052 & 18/19 & B6 (19) \\
+ & (a) 去首 token & 0.199 & 0/19 & B19 (14) \\
+ & (c) 减 sink 投影 & 0.244 & 0/19 & B19 (18) \\
+\midrule
+\multirow{3}{*}{\texttt{Qwen3-8B}（232.5$\times$，B6）} & 原始 & 0.032 & 19/19 & B6 (18) \\
+ & (a) & 0.151 & 1/19 & B19 (10) \\
+ & (c) & 0.235 & 0/19 & B19 (16) \\
+\midrule
+\multirow{3}{*}{\texttt{Qwen2.5-1.5B}（285.5$\times$，B2）} & 原始 & 0.042 & 19/19 & B2 (19) \\
+ & (a) & 0.180 & 0/19 & B26 (11) \\
+ & (c) & 0.200 & 0/19 & B26 (10) \\
+\midrule
+\multirow{3}{*}{\texttt{Mistral-7B}（645.7$\times$，B1）} & 原始 & 0.008 & 19/19 & B1 (19) \\
+ & (a) & 0.232 & 0/19 & B0 (19) \\
+ & (c) & 0.232 & 0/19 & B0 (19) \\
+\midrule
+\multirow{3}{*}{\texttt{Llama-3.1-8B}（337.1$\times$，B1）} & 原始 & 0.031 & 19/19 & B1 (19) \\
+ & (a) & 0.291 & 0/19 & B13 (15) \\
+ & (c) & 0.291 & 0/19 & B13 (15) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_sink_ablation_rawcos.pdf}
+\caption{图 1：5 个模型上原始余弦的逐层曲线（上）与各语言峰值（下）。红线为原始结果，即对已有工作的复现；其余三条为去除 sink 分量后的结果。}
+\end{figure}
+
+结果支持上述机制。第一，去掉句首 token 或减去 sink 投影后，5 个模型上的平台全部消失：峰值不低于 0.95 的组合从 94/95 降为 0/95（方式 c），各语言峰值之间的跨度扩大约 5–29 倍，\texttt{Qwen3} 与 \texttt{Llama} 的峰值也从浅层移到中层（B19、B13）。第二，只置零 3 个坐标（方式 b）在 \texttt{Qwen3} 上有效，但在 \texttt{Qwen2.5}、\texttt{Mistral} 与 \texttt{Llama} 上分别仍有 14、7、5 种语言的峰值不低于 0.95，而减去一个方向（方式 c）在 5 个模型上都有效。这说明 sink 在几何上是一个方向，可能分布在多于 3 个坐标上，按方向而不是按坐标处理更为可靠。第三，即使去除了 sink，原始余弦在 \texttt{Mistral} 上的峰值仍停留在 B0。可见去除 sink 是必要的，但原始余弦本身仍不足以完成逐层定位。
+
+\textbf{句长机制。} 上面的分析预言：在 sink 出现之后，原始余弦的剩余差异主要由句长决定。我们在 \texttt{Qwen3-4B} 上从两个层面检验这一预言（图 2）。在语言之间，19 种语言的原始余弦峰值与分词膨胀率（目标语言与英语 token 数之比）的相关为 $r=-0.90$（$\rho=-0.92$）：分词越细、句子越长，sink 被稀释得越多，余弦越低。在语言内部，在 sink 峰值层 B6 上，句子的原始余弦与其 token 数在 19/19 种语言上均为负相关（平均 $-0.75$）；减去 sink 投影后，19/19 种语言均变为正相关（平均 $+0.47$），即较长、内容较多的句子反而对齐得更好。两个层面都表明，原始余弦在很大程度上测的是句长，而不是语义对齐。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/e2_ab.png}
+\caption{图 2：\texttt{Qwen3-4B} 上的句长检验。(a) 19 种语言的原始余弦峰值与分词膨胀率；(b) 各语言内部句子余弦与 token 数的相关，去除 sink 前后对比。}
+\end{figure}
+
+% ---------------------------------------------------------------
+\subsection*{3.3 加权方式与子空间重合度}
+
+上述分析表明，余弦与 CKA 的失效有一个共同原因：它们都按能量给各个方向加权，而 sink 方向的能量远超其他方向。这提示我们从加权方式的角度考察几何度量。
+
+\textbf{子空间重合度。} 对第 $\ell$ 层，把两种语言的句子表示分别去均值得到 $\tilde H^{\text{en}}_\ell$、$\tilde H^{\text{tgt}}_\ell$，各取前 $k$ 个右奇异向量（即表示空间 $\mathbb R^d$ 中的前 $k$ 个主方向）组成正交基 $V^{\text{en}}_\ell,V^{\text{tgt}}_\ell\in\mathbb R^{d\times k}$，定义
+\[
+O_k(\ell)=\frac1k\big\lVert (V^{\text{en}}_\ell)^\top V^{\text{tgt}}_\ell\big\rVert_F^2=\frac1k\sum_{j=1}^{k}\cos^2\theta_j\;\in[0,1],
+\]
+其中 $\theta_1,\dots,\theta_k$ 为两个 $k$ 维子空间之间的主夹角。随机子空间的期望值为 $k/d$（\texttt{Qwen3-4B} 上 $k=32$ 时约为 0.0125）。用去均值后的 SVD 刻画每种语言的表示子空间，沿用了 Chang et al.（2022）的思路；比较子空间的主夹角也是 SVCCA（Raghu et al., 2017）等方法的基础。与这些工作相比，$O_k$ 有两点不同：Chang et al. 与 Shah et al.（2024）比较的是协方差矩阵之间的距离，按方差加权并对可逆线性变换不变；SVCCA 与 PWCCA 允许对两组表示分别做线性变换后再求相关。$O_k$ 则直接比较两种语言在同一坐标系中的主方向，并对前 $k$ 个方向等权。我们不把 $O_k$ 作为新的度量提出，而是用它说明：在 decoder 大语言模型中，加权方式决定了几何度量的成败。\TBD{在同一设置下补充 SVCCA、PWCCA 与协方差距离的结果}
+
+\textbf{加权方式决定稳健性。} $O_k$ 对前 $k$ 个方向等权：无论某个方向的能量多大，它对 $O_k$ 的贡献至多为 $1/k$；sink 方向对所有语言近似相同，只会给各语言加上大致相同的常数，而不改变语言之间的排序。原始余弦、CKA 与 $O_k$ 因此可以放在同一条谱上理解：只要大奇异值方向仍占主导权重，度量就会被 sink 控制。表 2 在 \texttt{Qwen3-4B} 上比较了不同加权方式的度量与语言能力的相关。只看第一个方向的 $O_1$ 与线性 CKA 的相关相同（均为 0.365），与“CKA 近似只比较第一主方向”的分析一致。把权重从 $\sigma^4$ 降到 $\sigma^2$ 并没有改善（$\sqrt{\text{CKA}}$ 为 0.255），因为在 sink 存在时，$\sigma^2$ 加权下第一个方向仍占绝大部分权重；只有当加权减弱到对数或等权时，相关才跃升到 0.93 以上。等权的 $O_k$ 在 $k\in[16,64]$ 范围内对 $k$ 不敏感（0.949–0.958），按有效秩自适应选取 $k$ 也得到相近结果（0.953）。本文其余部分取 $k=32$。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{表 2：不同加权方式的度量与语言能力的相关（\texttt{Qwen3-4B}，19 种语言，四基准平均 Pearson $r$）。}
+\begin{tabular}{lcc}
+\toprule
+度量 & 对第 $i$ 个主方向的权重 & 与能力的相关 \\
+\midrule
+$O_1$（只看第一个方向） & 仅第一个方向 & 0.365 \\
+线性 CKA & $\approx\sigma_i^4$ & 0.365 \\
+$\sqrt{\text{CKA}}$ & $\approx\sigma_i^2$ & 0.255 \\
+对数加权重合度 & 随 $\sigma_i$ 对数增长 & 0.938 \\
+$O_{16}$ / $O_{32}$ / $O_{64}$ & 前 $k$ 个方向等权 & 0.950 / \textbf{0.958} / 0.949 \\
+$O_k$（$k$ 取有效秩） & 前 $k$ 个方向等权 & 0.953 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\TBD{在另外两个模型家族上重算表 2}
+
+% ---------------------------------------------------------------
+\subsection*{3.4 各度量与语言能力的关系}
+
+表 3 在 \texttt{Qwen3-4B} 上比较各度量与语言能力的相关。原始余弦、去均值余弦、CKA 与 $O_{32}$ 对每种语言取各层的最大值；MEXA 与 NeuronXA 按各自原论文的做法汇总各层。为检验结论是否依赖“取最大值”，我们另报告 $O_{32}$ 在固定区间 B12–23 上的平均。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{表 3：19 种语言上各度量与语言能力的 Pearson 相关（\texttt{Qwen3-4B}）。括号内为语言数。最后两列为四基准平均的 Pearson $r$ / Spearman $\rho$ 与控制分词膨胀率后的偏相关。}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc|cc}
+\toprule
+度量（层汇总方式） & Belebele (19) & G-MMLU (8) & SIB-200 (7) & XNLI (14) & 平均 $r$ / $\rho$ & 偏相关 \\
+\midrule
+原始余弦（最大） & 0.411 & 0.394 & 0.302 & 0.550 & 0.414 / 0.700 & 0.559 \\
+线性 CKA（最大） & 0.723 & 0.822 & 0.597 & 0.736 & 0.720 / 0.723 & 0.708 \\
+去均值余弦（最大） & 0.783 & 0.825 & 0.851 & 0.844 & 0.826 / 0.771 & 0.850 \\
+MEXA（各层平均） & 0.736 & 0.934 & 0.712 & 0.798 & 0.795 / 0.866 & 0.878 \\
+MEXA（各层最大） & 0.814 & 0.940 & 0.752 & 0.876 & 0.846 / 0.886 & 0.937 \\
+NeuronXA-NASCA（各层平均） & 0.858 & 0.968 & 0.856 & 0.899 & 0.895 / 0.886 & 0.960 \\
+NeuronXA-NAVCA（各层平均） & 0.767 & 0.945 & 0.760 & 0.822 & 0.824 / 0.887 & 0.903 \\
+\midrule
+$O_{32}$（最大） & \textbf{0.976} & \textbf{0.989} & \textbf{0.914} & \textbf{0.953} & \textbf{0.958} / \textbf{0.917} & \textbf{0.974} \\
+$O_{32}$（B12–23 平均） & \TBD{} & \TBD{} & \TBD{} & \TBD{} & 0.953 / \TBD{} & \TBD{} \\
+\bottomrule
+\end{tabular}}
+\par\vspace{0.3em}{\footnotesize\raggedright 简单基线：分词膨胀率的四基准平均相关为 $-0.256$（$\rho=-0.627$），底座在目标语言文本上的每字符对数似然为 0.755。\revnote{MEXA“各层最大”目前排除了首尾各 2 层，需按原论文在全部层上重算；$O_{32}$ B12–23 平均的分基准结果待补}\par}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/corr4.png}
+\caption{图 3：各度量与语言能力的关系（\texttt{Qwen3-4B}）。横轴为度量，纵轴为各语言在可用基准上的平均准确率；不同语言可用的基准不同，因此各点的平均范围并不一致，相关系数以表 3 的逐基准结果为准。}
+\end{figure}
+
+\textbf{结果。} $O_{32}$ 在四个基准上与能力的相关都最高（0.914–0.989），四基准平均为 0.958。与基线的差异用 Steiger 检验评估：在语言数最多的 Belebele 上，$O_{32}$ 显著高于去均值余弦（$p=9\times10^{-6}$）、CKA（$p=10^{-6}$）、原版 MEXA（各层平均 $p=10^{-6}$）与 NeuronXA（NASCA $p=4\times10^{-5}$，NAVCA $p=2\times10^{-6}$）；在 Global-MMLU 与 XNLI 上，$O_{32}$ 显著高于余弦与 CKA，与 NeuronXA 的差异不显著；在只有 7 种语言的 SIB-200 上，与去均值余弦的差异不显著（$p=0.31$）。换用固定区间 B12–23 的平均后，$O_{32}$ 的四基准平均相关仍为 0.953，而去均值余弦与 CKA 分别降至 0.594 与 0.379，说明 $O_{32}$ 的结果不依赖于为每种语言挑选最佳层。
+
+\textbf{是否只是分词粒度。} 由于原始余弦主要反映句长（\S3.2），一个自然的疑问是 $O_{32}$ 是否同样只是分词粒度的代理。$O_{32}$ 与分词膨胀率的 Pearson 相关为 $-0.34$（不显著），但 Spearman 相关为 $-0.68$（显著），两者并非无关；不过控制分词膨胀率之后，$O_{32}$ 与能力的偏相关仍为 0.974，而分词膨胀率本身与能力的相关只有 $-0.256$。因此 $O_{32}$ 所反映的信息远超出分词粒度。
+
+\textbf{小结。} 原始余弦与 CKA 被 sink 主导，其数值主要反映句长；检索式度量部分抵消了这一问题，但同样受其影响。去均值、等权的子空间重合度对 sink 稳健，在统一协议下稳定地反映语言能力，且可以在任意层乃至任意模块的输入上计算，这使它可以用来分析微调中的干扰（\S4）。\TBD{在 \texttt{Llama-3.1-8B-Instruct} 与第三个模型家族上按同一协议重算表 3}
+
+% =====================================================================
+
+\section*{4. 微调的收益与代价：位置、成因与矛盾}
+\addcontentsline{toc}{section}{4. 微调的收益与代价}
+
+\S3 表明，两种语言表示的重合程度能够反映模型在目标语言上的能力。本节转向微调本身，回答四个问题：目标语言的提升（收益）与已有能力的损失（代价）分别来自哪些层（\S4.1）？为什么高重合的层更容易产生代价（\S4.2）？微调带来的收益是否伴随重合度的变化（\S4.3）？以及这些结果对方法设计意味着什么（\S4.4）？本节以 \texttt{Qwen3-4B}、斯瓦希里语（SW）为主要设置；对 \texttt{Qwen3-4B}，$O_{32}$ 的高重合区间为 B12–23（\S4.4），我们称其为\textbf{核心层}，其余层（B0–11 与 B24–35）称为\textbf{外层}。
+
+% ---------------------------------------------------------------
+\subsection*{4.1 收益在外层，代价在核心}
+
+\textbf{设计。} 对一个已经微调好的模型，把一部分层的参数恢复为底座的参数（回滚），其余层保持微调后的状态，再评测目标语言与英语能力。若回滚某段后目标语言的提升仍然保留，说明收益主要不在该段；若英语能力恢复，说明代价主要来自该段。我们比较两种互补的回滚：回滚核心层（B12–23），或回滚外层（B0–11 与 B24–35）。实验覆盖三种训练方式：全参微调（FFT）、稀疏全参微调 MoFO，以及全层 LoRA。回滚在这里只是分析工具，不作为方法或基线。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{表 4：回滚核心层与回滚外层后的目标语言与英语能力（\texttt{Qwen3-4B}，SW 8k，V2 协议）。括号内为相对微调后模型的变化。}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+训练方式 & 状态 & Belebele-SW & G-MMLU-SW & SIB-SW & EN3 \\
+\midrule
+底座 & — & 44.67 & 32.19 & 66.18 & 79.80 \\
+\midrule
+\multirow{3}{*}{全层 LoRA（$r$=64）} & 微调后 & 58.78 & 37.15 & 74.51 & 71.14 \\
+ & 回滚核心 B12–23 & 56.11 ($-$2.67) & 36.40 ($-$0.75) & 74.02 ($-$0.49) & \textbf{79.73} (+8.59) \\
+ & 回滚外层 & 45.44 ($-$13.34) & 33.41 ($-$3.74) & 60.29 ($-$14.22) & 71.86 (+0.72) \\
+\midrule
+\multirow{3}{*}{FFT\legacy} & 微调后 & 62.56 & 39.38 & 78.43 & 71.33 \\
+ & 回滚核心 B12–23 & 62.67 (+0.11) & 37.72 ($-$1.66) & 77.94 ($-$0.49) & \textbf{80.27} (+8.94) \\
+ & 回滚外层 & 47.33 ($-$15.23) & 34.18 ($-$5.20) & 61.27 ($-$17.16) & 72.37 (+1.04) \\
+\midrule
+\multirow{3}{*}{MoFO\legacy} & 微调后 & 63.89 & 38.78 & 75.49 & 70.54 \\
+ & 回滚核心 B12–23 & 60.11 ($-$3.78) & 37.35 ($-$1.43) & 75.98 (+0.49) & \textbf{80.04} (+9.50) \\
+ & 回滚外层 & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+\bottomrule
+\end{tabular}}
+\par\vspace{0.3em}{\footnotesize\raggedright \revnote{FFT 与 MoFO 行将用修正训练设置后的模型重做；第 1 档总表中的 \texttt{*\_mid\_rollback} 与本表回滚结果的 Belebele 存在约 0.5–1 pp 的差异，需核对两者是否为同一批 checkpoint}\par}
+\end{table}
+
+\textbf{结果。} 回滚核心层在三种训练方式上给出一致的结果，回滚外层的结果在 LoRA 与 FFT 上与之构成双分离（表 4）。回滚核心层后，英语能力完全恢复到底座水平（EN3 79.73–80.27，底座 79.80），而目标语言的提升基本保留：以 LoRA 为例，Belebele 保留了 14.11 pp 提升中的 11.44 pp，SIB 几乎不变。回滚外层的结果则相反：目标语言的提升几乎全部消失（LoRA 的 Belebele 回到 45.44，SIB 甚至低于底座），英语能力却没有恢复（EN3 71.86）。也就是说，\textbf{目标语言的收益主要存储在外层，而英语能力的损失主要来自核心层被改动}。这与 Ahuja \& Blevins（2026）和 Bandarkar \& Peng（2025）观察到的“回滚中层可以保住源语言能力”一致；本文进一步表明，收益并不依赖核心层，两者在层的位置上是可以分开的。
+
+\textbf{答案位漂移。} 另一组分析从表示的角度给出佐证：在 10 个用不同方法微调的 SW 模型上，核心层答案预测位的隐状态漂移与 EN3 的相关为 $r=-0.927$（$\rho=-0.850$），而句子平均表示的漂移与 EN3 的排序不一致\legacy。
+
+% ---------------------------------------------------------------
+\subsection*{4.2 代价的成因：一阶干扰分析}
+与 \S3 在残差流的句子表示上计算重合度不同，分析干扰时我们关心的是各线性模块的输入。取任意线性模块 $y=Wx$（如 \texttt{q\_proj}、\texttt{up\_proj}），$x$ 为该模块的输入。目标语言训练数据进入该模块的输入为 $x_1,\dots,x_n$，对应的输出端误差为 $\delta_i=\partial\mathcal L_T/\partial y_i$；英语 token 的输入记为 $x_e$，其二阶矩为 $\Sigma_E=\mathbb E[x_ex_e^\top]$，目标语言的二阶矩为 $\Sigma_T=\frac1n\sum_i x_ix_i^\top$。
+
+\begin{proposition}[一阶干扰]
+线性模块的梯度为 $\nabla_W\mathcal L_T=\sum_i\delta_i x_i^\top$。以步长 $\eta$ 做一步梯度下降后，英语输入 $x_e$ 的输出变化为
+\[
+\Delta y_e=-\eta\sum_{i=1}^n\delta_i\,(x_i^\top x_e),
+\]
+并且对所有英语 token 平均，
+\[
+\mathbb E_e\lVert\Delta y_e\rVert^2\;\le\;\eta^2\,\lVert D\rVert_{op}^2\;n\;\mathrm{tr}(\Sigma_E\Sigma_T),\qquad
+\mathrm{tr}(\Sigma_E\Sigma_T)=\sum_{i,j}\lambda_i\mu_j\,(u_i^\top v_j)^2 ,
+\]
+其中 $D=[\delta_1,\dots,\delta_n]$，$\Sigma_E=\sum_i\lambda_iu_iu_i^\top$，$\Sigma_T=\sum_j\mu_jv_jv_j^\top$。
+\end{proposition}
+
+证明见附录 B。命题说明：若英语输入与目标语言输入相互正交，则无论目标语言的梯度多大，这一步都不会改变英语在该模块的输出；干扰的大小可以分解为目标语言自身的误差尺度与两种语言输入分布的重合程度两部分。后者按能量 $\lambda_i\mu_j$ 加权；对前 $k$ 个方向等权即得到 $O_k$；只看目标语言能量中落在英语前 $k$ 维的比例，则得到非对称版本 $E_k=\mathrm{tr}(P_E^k\Sigma_T)/\mathrm{tr}(\Sigma_T)$。这为 \S4.1 的结果提供了直观解释：核心层是两种语言输入重合最多的地方，目标语言的梯度在这里最容易改变英语的输出。
+
+\textbf{适用范围。} 命题只描述单步、单模块、SGD 下的一阶效应，不包含多步累积、上游变化引起的下游输入变化以及 Adam 的逐元素预条件。我们在 \texttt{Qwen3-4B} + SW 上检验它在实际训练中的预测力：对每个线性模块，测量短程训练后英语输出的相对漂移 $\mathbb E_e\lVert\Delta W x_e\rVert^2/\mathbb E_e\lVert W x_e\rVert^2$，并与两类预测比较（表 5）。用命题公式在训练开始时预测各模块的漂移，与 SGD 训练 50 步后的实测漂移的 Spearman 相关为 0.81。只用训练前的模块输入重合度预测时，在 SGD 与 LoRA 的前 50 步上相关为 0.62–0.64，高于原始余弦、CKA 等基线（均不超过 0.34）；但随着训练变长并使用 AdamW，预测力下降：LoRA 200 步时所有模块均低于 0.5。因此，我们只把命题作为“为什么高重合的层更容易产生干扰”的解释，而不把它作为定量预测漂移的工具。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{表 5：一阶分析与实测模块漂移的 Spearman 相关（\texttt{Qwen3-4B}，SW）。}
+\begin{tabular}{lcc}
+\toprule
+预测量 & 训练设置 & Spearman $\rho$ \\
+\midrule
+命题公式（训练开始时的梯度） & SGD，50 步 & 0.81 \\
+训练前的模块输入重合度 & SGD / LoRA，50 步 & 0.62–0.64 \\
+原始余弦、CKA 等基线 & SGD / LoRA，50 步 & $\le$0.34 \\
+训练前的模块输入重合度 & LoRA，200 步 & $<$0.5 \\
+训练前的模块输入重合度 & FFT（AdamW），200 步 & \TBD{} \\
+\bottomrule
+\end{tabular}
+\par\vspace{0.3em}{\footnotesize\raggedright \revnote{FFT-AdamW 200 步的结果（注意力 0.72、MLP 0.29、7 模块平均 0.53）来自待重跑的训练设置，修正后重测}\par}
+\end{table}
+
+% ---------------------------------------------------------------
+\subsection*{4.3 收益是否伴随重合度的变化}
+\S3 中重合度与能力的关系是在不同语言之间、在底座模型上观察到的。若这一关系也描述了微调，那么目标语言能力提升时，它与英语的重合度应当随之上升，且上升应集中在外层与核心入口，而不是核心内部。\TBD{E3：在 17 个微调模型上，按 V2 协议计算微调前后各层 $O_{32}$ 的变化与目标语言提升的关系，并控制权重变化的幅度。若相关显著且集中在核心入口，说明“提升对齐”是收益的来源之一；若不显著，本节降为观察}
+
+% ---------------------------------------------------------------
+\subsection*{4.4 矛盾与启示}
+综合 \S3 与 \S4.1–4.3，学习新语言面临一个结构性的矛盾。一方面，模型在一种语言上的能力与该语言和英语的重合度高度相关（\S3.4），说明把目标语言更好地映射到英语已有的表示上，是提升能力的方向。另一方面，重合最多的核心层恰恰是代价的来源（\S4.1），一阶分析也说明重合越多，目标语言的更新越容易干扰英语（\S4.2）。若直接在所有层上微调，模型会同时在外层学习目标语言、在核心层改写英语所依赖的表示。
+
+回滚实验给出了一个更具体的启示：收益与代价分处不同的层。这提示一种不同于“冻结中层”的思路：让目标语言在核心之前被对齐到英语的表示上，从而进入核心时可以直接复用已有的能力，而核心本身保持不变；即\textbf{改变进入核心的表示，而不改变核心}。\S5 据此设计方法。
+
+\textbf{核心区间的确定。} 用统一的相对阈值（$O_{32}(\ell)\ge 0.85\max_j O_{32}(j)$ 的最长连续区间）定义各语言的高重合区间，可以看到它的宽度随语言变化：在 \texttt{Qwen3-4B} 上，高资源或低膨胀语言（如 ZH、ES、FR）的区间宽 18–23 层，中等资源跨文字语言（如 AR、TH、HI）宽 11–16 层，低资源或高膨胀语言（如 SW、BN、TE、YO）宽 9–11 层（图 4）\legacy。区间宽度依赖阈值的选择，因此我们把它作为观察；本文主实验对 SW 使用 B12–23。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_diagnosis_and_elastic_core.pdf}
+\caption{图 4：不同模型与语言上 $O_{32}$ 的逐层曲线与高重合区间。\legacy}
+\end{figure}
+
+% =====================================================================
+
+\section*{5. 方法：对齐入口、保护核心}
+\addcontentsline{toc}{section}{5. 方法}
+
+\revnote{本章为设计草案。方向依据 \S4 的结果确定，具体组件将根据小规模实验与修正训练设置后的全参结果调整}
+
+\S4 表明，目标语言的收益主要存储在外层，英语能力的损失主要来自核心层被改动，而目标语言与英语的重合程度又与能力高度相关。据此，我们把模型按 $O_{32}$ 曲线分为三段，分别处理（图 \TBD{}）：
+\begin{itemize}
+\item \textbf{前段（核心之前，B0–11）：自由更新，并负责对齐。} 前段需要学习目标语言的输入表示，并把它映射到英语在核心入口处的表示子空间中。
+\item \textbf{核心（高重合区间，B12–23）：保护。} 核心承载英语与目标语言共享的能力，更新它会带来主要的代价。
+\item \textbf{后段（核心之后，B24–35）：自由更新。} 后段负责目标语言的生成。
+\end{itemize}
+
+\textbf{对齐损失。} 在核心入口（第 12 层的输入）处，用一小批英语文本离线计算英语表示的去均值主子空间 $V_E\in\mathbb R^{d\times k}$（$k=32$，训练中固定），令 $P_E=V_EV_E^\top$。对一个训练 batch 中目标语言 token 的入口表示，去均值后计算其能量落在英语子空间内的比例
+\[
+E_k=\frac{\mathrm{tr}(P_E\,\tilde\Sigma_T)}{\mathrm{tr}(\tilde\Sigma_T)},\qquad \mathcal L_{\text{align}}=1-E_k ,
+\]
+总损失为 $\mathcal L=\mathcal L_{\text{SFT}}+\lambda\,\mathcal L_{\text{align}}$。对齐损失只作用于入口表示，因此其梯度只流向前段。选择去均值、等权的形式，是因为 \S3 表明按能量加权的目标会被 sink 方向主导。该损失不需要平行数据，也不需要英语前向。
+
+\textbf{核心保护。} 最简单的形式是冻结核心层。\TBD{比较冻结、以英语输入子空间为保护对象的零空间投影，以及正则化等不同的保护形式；零空间投影需覆盖代码等英语能力的输入方向}
+
+\textbf{设计假设与检验顺序。} 方法的两个组件分别对应 \S4 的两个结论，需要分别检验：
+\begin{enumerate}
+\item \textbf{只对齐（MA）。} 预期目标语言提升更多；但对齐提高了重合度，若不保护核心，英语能力可能下降更多（\S4.2）。这一步决定对齐损失是否值得保留。
+\item \textbf{只保护（M1）、保护 + 对齐（M2）、保护 + 余弦对齐（M3）。} M2 相对 M1 若在不增加代价的情况下提高收益，说明“对齐入口”有独立贡献；M3 用于检验对 sink 稳健的对齐形式是否必要。
+\end{enumerate}
+\TBD{小规模实验（LoRA 200 步，$\lambda\in\{0,0.1,1\}$）与全参版本的结果}
+
+\textbf{与已有方法的关系。} 冻结中层（Ahuja \& Blevins, 2026）与只训练首尾层（Owodunni \& Kumar, 2025）对应只保护、不对齐的特例；在中间层做平行句对比对齐的方法（Liu \& Niehues, 2025）需要平行数据，且对齐发生在核心内部；子空间类持续学习方法（GPM、Adam-NSCL、LoRA-Null、CorDA）在所有层上统一保护旧任务的输入子空间，不区分收益与代价所在的层。
+
+% =====================================================================
+\section*{6. 实验（Experiments）}
+\addcontentsline{toc}{section}{6. 实验}
+
+\subsection*{6.1 设置}
+\textbf{模型与数据。} 主实验使用 \texttt{Qwen3-4B}，目标语言为 SW，训练数据为 Bactrian-X 中的 8,000 条斯瓦希里语指令，训练 500 步，随机种子 42。\textbf{主设置为全参微调}，使用 bf16 计算与 fp32 主权重的混合精度训练；LoRA 作为补充设置。\TBD{BN 与另一模型家族的结果}
+
+\textbf{基线。} 只与微调方法比较，分为两类。\textbf{经典持续学习方法}：L2-SP、EWC（对角 Fisher）、LwF（英语输出蒸馏）、在线自回放（用底座自己生成的英语回答，占 10\%），以及稀疏微调 MoFO。\textbf{子空间类持续学习方法}：GPM 与 Adam-NSCL（把更新投影到英语输入子空间的正交补）、AlphaEdit 式的均匀零空间投影，以及只适用于 LoRA 的 LoRA-Null 与 CorDA。O-LoRA 与 InfLoRA 需要先前任务的适配器，在“从底座学习一门新语言”的设定中不适用。\TBD{SDFT（用模型自己改写训练回答）作为数据侧的参照}
+
+\textbf{评测。} 选择题（Belebele、Global-MMLU、SIB-200、XNLI）采用零样本显式指令提示，比较各选项字母的对数似然，使用全部题目且不截断；XNLI 对选项做 3 次循环换位并取平均（附录 A）。生成题（GSM8K、IFEval、HumanEval+、TyDiQA）使用聊天模板、关闭思考、贪心解码。EN3 为 GSM8K、IFEval、HumanEval+ 的均值。方法之间的比较报告逐题配对 bootstrap 的 95\% 置信区间（10,000 次）。
+
+\subsection*{6.2 主结果}
+\begin{table}[htbp]
+\centering
+\caption{表 6：\texttt{Qwen3-4B} SW 8k 主结果（种子 42，V2 协议）。“英语前向”指训练中是否需要处理英语数据。}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc|cccc}
+\toprule
+方法 & 英语前向 & Belebele & G-MMLU & SIB & XNLI$^{\circ}$ & TyDiQA F1 & GSM8K & IFEval & HE+ & EN3 \\
+\midrule
+\texttt{Qwen3-4B Base} & — & 44.67 & 32.19 & 66.18 & 36.84 & 20.87 & 84.08 & 79.11 & 76.22 & 79.80 \\
+\midrule
+\multicolumn{11}{l}{\textit{全参微调（主设置）}} \\
+FFT & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+MoFO & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+L2-SP & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+EWC & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+LwF（英语蒸馏） & 是 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+在线自回放（10\%） & 是 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+GPM / Adam-NSCL & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+均匀零空间（AlphaEdit 式） & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+本文 & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+\midrule
+\multicolumn{11}{l}{\textit{LoRA（补充设置）}} \\
+全层 LoRA（$r$=64） & 否 & 58.78 & 37.15 & 74.51 & 52.75 & 36.05 & 78.62 & 70.79 & 64.02 & 71.14 \\
+L2-SP & 否 & 56.44 & 36.85 & 74.02 & 51.38 & 35.98 & 78.09 & 73.75 & 68.90 & 73.58 \\
+EWC & 否 & 56.33 & 36.39 & 75.98 & 45.28 & 36.17 & 83.17 & 80.78 & 70.12 & 78.02 \\
+LwF（英语蒸馏） & 是 & 55.67 & 36.23 & 74.02 & 43.88 & 32.00 & 83.78 & 78.93 & 79.27 & 80.66 \\
+在线自回放（10\%） & 是 & 56.89 & 36.08 & 75.98 & 44.99 & 34.54 & 84.99 & 77.08 & 72.56 & 78.21 \\
+均匀零空间（AlphaEdit 式） & 否 & 57.00 & 36.55 & 75.00 & 46.37 & 34.54 & 81.05 & 76.16 & 68.90 & 75.37 \\
+GPM / Adam-NSCL & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+LoRA-Null & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+CorDA & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+本文 & 否 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} \\
+\bottomrule
+\end{tabular}}
+\par\vspace{0.3em}{\footnotesize\raggedright $^{\circ}$XNLI 上底座接近随机水平（3 选 1），区分度有限，正式版本将移到附录。GSM8K 为 flexible-extract。\par}
+\end{table}
+
+\textbf{LoRA 组的初步观察。} 在已完成的 LoRA 组中，英语保持最好的是需要英语数据的 LwF（EN3 80.66），其次是在线自回放与 EWC（78.21、78.02）；但这三种方法在 XNLI 上都明显低于普通 LoRA（43.88–45.28 vs 52.75），保持英语的同时也抑制了部分目标语言能力。不需要英语数据的 L2-SP 与均匀零空间只部分缓解了遗忘（EN3 73.58、75.37）。\TBD{全参组结果与本文方法的比较}
+
+\subsection*{6.3 消融}
+\TBD{(1) 只对齐 / 只保护 / 二者结合；(2) 对齐损失的形式：等权子空间（本文）、能量加权、余弦；(3) 对齐位置：核心入口与核心内部；(4) 核心区间：按 $O_{32}$ 确定、固定区间与随机区间}
+
+\subsection*{6.4 遗忘是否为多语言微调所特有}
+Bactrian-X 的指令由机器翻译得到，回答由 gpt-3.5-turbo 生成。为区分“学习新语言带来的遗忘”与“学习外部模型生成的回答带来的遗忘”，我们用 Bactrian-X 的英语部分做同样的训练。LoRA 训练后 EN3 降到 68.20，比用斯瓦希里语数据训练（71.14）降得更多；全参微调上也观察到同样的趋势\legacy。同时，英语数据训练后 Belebele-EN 略有上升。这说明，已有能力的下降主要来自在外部生成的回答上微调本身，并非多语言微调所特有；本文因此把问题表述为“学习新语言时保住已有能力”。\revnote{Bactrian-X 英语部分的回答来源以数据集说明为准，需核实}
+
+\subsection*{6.5 目标语言生成质量}
+\TBD{FLORES-200 EN$\leftrightarrow$SW 翻译的 chrF++；开放式指令生成中回答为斯瓦希里语的比例}
+
+\subsection*{6.6 跨语言与跨模型}
+\TBD{BN（高分词膨胀率）与另一模型家族上的主结果}
+
+% =====================================================================
+\section*{7. 讨论与局限（Discussion and Limitations）}
+\addcontentsline{toc}{section}{7. 讨论与局限}
+\begin{enumerate}
+\item \textbf{一阶分析的范围。} 命题只描述单步、单模块的一阶效应；在较长的 AdamW 训练中，它对逐模块漂移的预测力下降（\S4.2），因此只作为解释使用。
+\item \textbf{度量。} 去均值的子空间方法与主夹角都是已有工具（Chang et al., 2022；Raghu et al., 2017）；本文的贡献在于说明 decoder 大语言模型中加权方式的作用，以及它与微调代价的联系。度量与能力的相关目前主要在 \texttt{Qwen3-4B} 上按统一协议验证。
+\item \textbf{训练数据。} 训练数据的回答由外部模型生成，本身就会改变已有能力（\S6.4）；本文的方法与数据侧的改进互补。
+\item \textbf{评测。} XNLI 上底座接近随机水平，区分度有限；目标语言评测以选择题为主，生成质量的评测尚不完整（\S6.5）。
+\item \textbf{规模。} 实验最大到 8B 参数、8,000 条训练数据。
+\end{enumerate}
+
+\section*{8. 结论（Conclusion）}
+\addcontentsline{toc}{section}{8. 结论}
+我们说明，常用的逐层跨语言相似度在 decoder 大语言模型中会被 attention sink 主导，其数值主要反映句长；对各主方向等权、去均值的子空间重合度不受这一影响，能稳定地反映模型在各语言上的能力。在此基础上，回滚实验表明，多语言微调的收益主要存储在外层，而已有能力的损失主要来自高重合的核心层。\TBD{根据方法结果补全结论}
+
+% =====================================================================
+
+\clearpage
+\section*{附录 A：评测细节与协议敏感性（Evaluation Details）}
+\addcontentsline{toc}{section}{附录 A：评测细节}
+\textbf{最终设置。} 选择题使用纯文本显式指令，比较选项字母的单 token 对数似然；使用全部题目，长度上限 8,192 token（所有基准与语言均无截断），batch size 为 1，bf16。Belebele、Global-MMLU、SIB-200 报告原始选项顺序下的准确率，XNLI 报告 3 次循环换位的平均准确率，并记录每个模型的预测选项分布。生成题使用聊天模板、关闭思考模式、贪心解码。
+
+\textbf{为什么不用其他常见设置。} 多语言选择题评测对提示格式与长度上限十分敏感。同一个 \texttt{Qwen3-4B} 底座在 SW Belebele 上，使用聊天模板时为 27.33，使用显式指令并截断到 512 token（前 300 题）时为 45.67，截断放宽到 1,536 token 时为 47.33。原因有三：
+
+\textbf{(1) 聊天模板导致选项坍缩。} 加聊天模板后，底座在 Belebele 上有 91.7\% 的题选 A（825/900），在 XNLI 上有 98.5\% 的题选 A（4,933/5,010）。微调后的模型不再有这种坍缩，因此微调带来的提升被放大（表 A1）。
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{表 A1：同一组模型在不同协议下的 SW Belebele 准确率（900 题，除注明外）}
+\begin{tabular}{lcccc}
+\toprule
+模型 & \makecell{lm-eval\\（聊天模板）} & \makecell{lm-eval\\（无模板）} & \makecell{显式指令\\300 题，截断 1536} & \makecell{显式指令\\900 题，截断 1536} \\
+\midrule
+\texttt{Qwen3-4B Base} & \makecell{27.33\\（选 A 91.7\%）} & \makecell{36.22\\（选 A 70.3\%）} & 47.33 & \makecell{44.89\\（选 A 38.6\%）} \\
+FFT & 57.00 & 57.00 & 63.67 & 63.11 \\
+全层 LoRA & 51.44 & 50.89 & 60.33 & 58.78 \\
+PD-GeoBA-LoRA & 49.89 & 47.67 & 56.67 & 56.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+使用聊天模板时，FFT 相对底座的提升为 29.67 pp；在显式指令、全部题目的协议下为 18.22 pp。模型之间的排序没有变化。
+
+\textbf{(2) 截断压低高词元膨胀语言。} 截断到 512 token 时，泰卢固语、孟加拉语、希腊语、印地语分别有 98.3\%、89.3\%、88.3\%、77.0\% 的题目被截掉末尾的问题与选项，底座得分分别从 62.00、67.00、80.33、75.33 降到 21.67、33.00、31.67、37.67。最终设置把长度上限提高到 8,192 token，所有基准与语言的截断题数均为 0。
+
+截断还会影响指标与能力的相关：在截断到 512 token 的设置下，原始余弦与三基准平均能力的相关为 0.683，在不截断时降为 0.386。截断压低的恰好是高词元膨胀的语言，而原始余弦也随句长变化，二者方向一致，产生了虚假的相关\legacy。
+
+\textbf{(3) 批大小带来的抖动。} 左填充与 bf16 使同一批题目在 batch size 为 1、4、8 时的得分相差最多 1 pp，因此我们固定 batch size 为 1。
+
+\textbf{XNLI 的字母偏好。} 即使使用显式指令，底座在 XNLI 上仍偏向字母 A；把选项循环换位 3 次后，选 A 的比例仍为 95.0\%、91.4\%、92.4\%，说明偏好跟随字母位置而不是标签。因此 XNLI 报告 3 次换位的平均准确率。
+
+% =====================================================================
+\section*{附录 B：命题 1 的证明}
+\addcontentsline{toc}{section}{附录 B：命题 1 的证明}
+对单个 token，$y_k=\sum_jW_{kj}x_j$，故 $\partial\mathcal L/\partial W_{kj}=\delta_kx_j$，即 $\partial\mathcal L/\partial W=\delta x^\top$。同一 $W$ 作用于所有 token，总损失为各 token 损失之和，故 $\nabla_W\mathcal L_T=\sum_i\delta_ix_i^\top=DX_T^\top$。一步更新 $\Delta W=-\eta DX_T^\top$ 作用于 $x_e$，由结合律得 $\Delta y_e=-\eta\sum_i\delta_i(x_i^\top x_e)$。
+
+对英语 token 取期望：
+\[
+\mathbb E_e\lVert\Delta y_e\rVert^2=\eta^2\,\mathrm{tr}(DX_T^\top\Sigma_EX_TD^\top)=\eta^2\,\mathrm{tr}(X_T^\top\Sigma_EX_T\,D^\top D).
+\]
+由于 $X_T^\top\Sigma_EX_T$ 与 $D^\top D$ 均半正定，有 $\mathrm{tr}(AB)\le\lambda_{\max}(B)\,\mathrm{tr}(A)$，故
+\[
+\mathbb E_e\lVert\Delta y_e\rVert^2\le\eta^2\lVert D\rVert_{op}^2\,\mathrm{tr}(\Sigma_EX_TX_T^\top)=\eta^2\lVert D\rVert_{op}^2\,n\,\mathrm{tr}(\Sigma_E\Sigma_T),
+\]
+其中用到 $\Sigma_T=\frac1nX_TX_T^\top$。代入特征分解即得谱形式。$\square$
+
+% =====================================================================
+\section*{附录 C：19 种语言的逐项结果}
+\addcontentsline{toc}{section}{附录 C：19 种语言的逐项结果}
+\TBD{V2 协议下 \texttt{Qwen3-4B Base} 在 19 种语言、4 个基准上的逐项得分，以及各指标在每种语言上的数值与峰值层。旧版附录 C 的表格使用了 512 截断，已作废。}
+
+% =====================================================================
+\section*{附录 D：冻结核心的分析（PD-GeoBA）}
+\addcontentsline{toc}{section}{附录 D：冻结核心的分析}
+PD-GeoBA 用 $O_{32}$ 定位高重合区间并冻结，只训练其前后的层，并用原对偶方法把核心入口与网络出口处英语答案位的隐状态漂移约束在预算 $\epsilon=0.015$ 以内。它对应 \S5 中“只保护、不对齐”的特例，另加了边界漂移约束。\revnote{附录 D–F 为早期方法的探索；其中全参训练的结果待修正训练设置后复核，是否保留待定}
+
+\textbf{冻结后的扰动传播。} 冻结核心是一个固定映射，进入核心的偏移至多被其局部 Lipschitz 常数放大。在 17 个微调模型上，冻结核心的模型核内放大比为 0.99–1.18，未冻结的为 1.64–2.95；这一分离在很大程度上是冻结本身的直接结果。在使用聊天模板的英语题目上，输入前缀进入核心的漂移比答案位小 20–80 倍（图 D1）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_theorem1_verification.pdf}
+\caption{图 D1：冻核与非冻核模型的核心内部扰动传播。}
+\end{figure}
+
+\textbf{受控消融（开放层数对齐，LoRA）。} 下表列出英语保持（EN3）。\TBD{目标语言分数}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{表 D1：受控消融的英语保持（EN3）}
+\begin{tabular}{llc}
+\toprule
+语言 & 设置 & EN3 \\
+\midrule
+SW & 几何冻结 B14–23，无约束 & 74.55 \\
+SW & 固定中心冻结 B13–22，无约束 & 76.00 \\
+SW & 固定中心冻结 B13–22，PD 约束 & 80.06 \\
+SW & 前移冻结 B6–15，PD 约束 & 78.09 \\
+SW & 后移冻结 B20–29，PD 约束 & 78.85 \\
+SW & 几何冻结 B14–23，固定 $\lambda$=0.5 / 1.0 & 79.13 / 79.29 \\
+SW & 几何冻结 B14–23 + 回放 128 条（旧实现） & 74.67 \\
+SW & 几何冻结 B14–23 + PD（PD-GeoBA，3 seeds） & 80.00 \\
+AR & 几何冻结 B11–25，无约束 / 固定中心 B13–22，无约束 & 72.95 / 73.02 \\
+AR & 固定中心 B13–22 + PD / 几何 B11–25 + PD & 79.17 / 80.14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+主要观察：在同一冻结区间上，加上边界约束使 EN3 提高 5–7 pp，说明边界约束的作用大于冻结本身；冻结区间偏离几何定位后，EN3 下降 1.2–2.0 pp，主要来自 HumanEval+；在 SW 上，固定中心的冻结与几何定位效果相当（80.06 vs 80.00），几何定位的优势主要出现在核心宽度与固定设置差别较大的 AR 上。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_step6_controlled_and_prefix.pdf}
+\caption{图 D2：受控消融与前缀审计（目标语言部分为旧协议\legacy）。}
+\end{figure}
+
+% =====================================================================
+\section*{附录 E：等预算稀疏微调}
+\addcontentsline{toc}{section}{附录 E：等预算稀疏微调}
+\legacy{} 在完全相同的数据、步数与单步更新预算（36 层投影参数的 16.67\%）下，只更新首尾层的 Edge-6L 的 EN3 为 79.46，均匀分布的 Spread-6L 为 76.42，随机整矩阵的 HFT 为 74.44，按英语激活校准的 SSU 为 78.77，动态选择的 MoFO 为 70.54。更新是否触及中层，比更新比例本身更能解释英语保持的差异。\TBD{目标语言分数按 V2 重测}
+
+\section*{附录 F：顺序多语言学习（初步）}
+\addcontentsline{toc}{section}{附录 F：顺序多语言学习}
+\legacy{} 在 SW$\rightarrow$AR$\rightarrow$BN 三阶段（共 24,000 条指令）的顺序训练中，PD-GeoBA 的 EN3 为 78.82，顺序 FFT 为 64.96，顺序全层 LoRA 为 68.98；逆序 BN$\rightarrow$AR$\rightarrow$SW 的 EN3 为 79.84。\TBD{目标语言指标按 V2 重测；是否保留本附录由作者决定}
+
+\end{document}
