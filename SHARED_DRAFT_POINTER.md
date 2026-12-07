@@ -1,39 +1,18 @@
-# ICML 2027 Shared Manuscript Workspace Pointer（多对话共享真源指南）
+# 真源指引（2026-12-07 重写）
 
-> **目的**：防止多个 Antigravity 对话或本地编辑器之间认错草稿、覆盖彼此修改。所有对话均以本仓库 `/data0/users/lixiaoyang/multilingual-cl-icml27/` 为**唯一真源（Single Source of Truth）**，切勿以各自对话隔离的 `.gemini/antigravity/brain/<conversation-id>/` Artifact 作为主稿真源。
+**唯一真源 = GitHub `main` 分支。** 本机任何 checkout、worktree、Claude / Gemini 对话中的文档都只是副本或草稿；没进 `main` 的东西不算数。
 
----
+- 当前有效文档、论文稿、结果表：见 [`docs/00_START_HERE.md`](docs/00_START_HERE.md)
+- 不在 git 里的资产（原始逐题评测输出、checkpoint、日志）放在哪：见 [`docs/ASSET_MANIFEST.md`](docs/ASSET_MANIFEST.md)
+- 评测协议：[`EVAL_RULES.md`](EVAL_RULES.md)（V2，唯一协议）
+- 决策记录：[`docs/DECISION_LOG.md`](docs/DECISION_LOG.md)
 
-## 唯一维护中的主文件（Active Files Only）
+## 协作约定（所有对话 / agent 通用）
 
-1. **中文完整论文主草稿（唯一活跃中文稿）**：
-   - `docs/icml27_full_manuscript_draft.md`
-   - 配套浏览器阅读版：`docs/icml27_full_manuscript_draft.html`
-2. **英文 ICML 2027 投稿 LaTeX 主稿**：
-   - `paper/main.tex`（附录：`paper/appendix.tex`，参考文献：`paper/references.bib`）
-3. **零硬编码自动建表与全部主图**：
-   - 建表脚本：`paper/tables/build_unified_icml_tables.py`
-   - 自动表格：`paper/tables/tab1_sw_classic_cl.tex`、`tab2_crosslang_triad.tex`、`tab5_step6_controlled.tex`、`tab6_prefix_vs_slot.tex`、`tab_theorem1_audit.tex`
-   - 高清主图：`paper/figures/` 与 `docs/figures/`（同步保留 PDF + PNG）
-4. **锁定原始实验数据真源**：
-   - `results/all_locked_eval_scores.json`
-   - `results/step6_prefix_and_margin_audit.json`
-   - `results/step6b_multibench_correlation.json`
-   - `results/theorem1_empirical_verification.json`
-5. **最新阶段可视化交付报告与持续维护问题追踪清单**：
-   - `docs/step6_controlled_ablations_final_report.md`
-   - `docs/REVISION_TRACKER.md`（多对话共享的 P0/P1/P2 问题追踪与闭环清单）
+1. 每个任务单独开分支（如 `rev1206/xxx`），推送分支后开 PR 合入 `main`；不在 `main` 上直接提交。
+2. 开工前 `git fetch` 并从最新 `origin/main` 建分支；不要在长期不更新的旧 checkout 上跑实验（旧脚本可能缺 bug 修复）。
+3. 只 `git add` 自己改动的文件，不 `git add -A`。
+4. 进 git 的结果只放汇总（`*_summary.json`、报告 `.md`、图、表）；逐题输出、checkpoint、日志留在本机，并在 `docs/ASSET_MANIFEST.md` 登记路径。
+5. 报告和论文里的每个数字都要能追到 `main` 上的某个汇总 JSON。
 
-> **历史归档目录**：`docs/archive/` 仅存放过时的 Step 1–5 阶段报告与旧版提纲（含 `icml27_complete_paper_draft.md`），仅供查阅历史，**请勿再编辑**。
-
----
-
-## 多对话防冲突协作约定
-
-1. **改前先读盘**：每次编辑 `docs/icml27_full_manuscript_draft.md` 或 `paper/main.tex` 前，先直接读取磁盘最新版本，确认 `git status`。
-2. **只暂存自己改动的文件**：使用 `git add <具体文件>`，切勿盲目 `git add -A`，避免把另一对话正在进行中的半成品脚本误提交。
-3. **免弹窗统一推送命令**：
-   ```bash
-   git -C /data0/users/lixiaoyang/multilingual-cl-icml27 push origin main
-   ```
-   （该前缀已加入 Antigravity 终端命令白名单，可直接静默推送。）
+> 旧版指引（12/01）把 `docs/icml27_full_manuscript_draft.md`、`paper/main.tex`、`results/all_locked_eval_scores.json` 列为真源，这些均已过时或已删除，见 git 历史。
