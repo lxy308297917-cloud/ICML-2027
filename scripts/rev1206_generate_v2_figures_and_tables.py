@@ -390,6 +390,79 @@ def write_latex_tables(q3, l31, mis):
     t2 += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     (TAB_DIR / "tab2_v2_main_fullparam.tex").write_text("\n".join(t2) + "\n", encoding="utf-8")
 
+    # Table 3: Zero-Training V2 Revival (8B LoRA + BN + 3-Stage Sequential CL)
+    q8 = {r["arm_id"]: r for r in json.loads((WORKTREE / "results/rev1206_w2_lora_v2/summary_q3_8b.json").read_text())["rows"]}
+    l8 = {r["arm_id"]: r for r in json.loads((WORKTREE / "results/rev1206_w2_lora_v2/summary_llama31_8b.json").read_text())["rows"]}
+    ab = {r["arm_id"]: r for r in json.loads((WORKTREE / "results/rev1206_w2_lora_v2/summary_ar_bn_seq3.json").read_text())["rows"]}
+    t3 = [
+        r"\begin{table*}[t]",
+        r"\centering",
+        r"\caption{Cross-model (8B) and cross-script/sequential-CL LoRA generality under V2 zero-clipping protocol ($\text{clip}{=}0$). Geometry-guided core protection (\textsc{GeoFreeze} / \textsc{PD-GeoBA}) transfers cleanly across Qwen3-8B, Llama-3.1-8B-Instruct, Bengali (BN), and 3-stage sequential CL ($\text{SW}{\to}\text{AR}{\to}\text{BN}$).}",
+        r"\label{tab:lora_generality_v2}",
+        r"\small",
+        r"\begin{tabular}{llccccccc}",
+        r"\toprule",
+        r"\textbf{Setting} & \textbf{Method} & Bel & G-MMLU & XNLI & \textbf{Tgt Mean} & SIB & \textbf{EN3} & $\Delta$EN3 \\",
+        r"\midrule",
+    ]
+    def _add_sw(setting, name, r, base_en3, hi=False):
+        m, e = r["mc_sw"], r["en3"]
+        d = e["en3"] - base_en3
+        pre = r"\rowcolor{blue!7} " if hi else ""
+        t3.append(f"{pre}{setting} & {name} & {m['belebele']:.2f} & {m['gmmlu']:.2f} & {m['xnli']:.2f} & {m['large_mean']:.2f} & {m['sib']:.2f} & \\textbf{{{e['en3']:.2f}}} & {d:+.2f} \\\\")
+    b_q8 = q8["q3_8b_base"]["en3"]["en3"]
+    _add_sw("Qwen3-8B", "Base", q8["q3_8b_base"], b_q8)
+    _add_sw("", "LoRA-All36 ($r{=}64$)", q8["q3_8b_lora_all36"], b_q8)
+    _add_sw("", "LwF-KL LoRA", q8["q3_8b_lwf_kl_lora"], b_q8)
+    _add_sw("", "GeoFreeze (B13--23)", q8["q3_8b_geo_b13_23_noanchor"], b_q8)
+    _add_sw("", r"\textbf{PD-GeoBA-LoRA}", q8["q3_8b_pd_geoba_lora"], b_q8, hi=True)
+    t3.append(r"\midrule")
+    b_l8 = l8["llama31_8b_base"]["en3"]["en3"]
+    _add_sw("Llama-3.1-8B", "Base", l8["llama31_8b_base"], b_l8)
+    _add_sw("", "LoRA-All32 ($r{=}64$)", l8["llama31_8b_lora_all32"], b_l8)
+    _add_sw("", "LwF-KL LoRA", l8["llama31_8b_lwf_kl_lora"], b_l8)
+    _add_sw("", "GeoFreeze (B9--17)", l8["llama31_8b_geo_noanchor"], b_l8)
+    _add_sw("", r"\textbf{PD-GeoBA-LoRA}", l8["llama31_8b_pd_geoba_lora"], b_l8, hi=True)
+    t3.append(r"\midrule")
+    for aid, nm, hi in [("bn_lora_all36", "LoRA-All36", False), ("bn_pd_geoba_lora", r"\textbf{PD-GeoBA-LoRA}", True)]:
+        r = ab[aid]; m = r["mc"]["bn"]; e = r["en3"]; pre = r"\rowcolor{blue!7} " if hi else ""
+        set_lbl = "Qwen3-4B (BN)" if not hi else ""
+        t3.append(f"{pre}{set_lbl} & {nm} & {m['belebele']:.2f} & {m['gmmlu']:.2f} & --- & {m['large_mean']:.2f} & {m['sib']:.2f} & \\textbf{{{e['en3']:.2f}}} & {e['en3']-79.80:+.2f} \\\\")
+    t3.append(r"\midrule")
+    for aid, nm, hi in [("seq3_lora_all36_sw_ar_bn", "Seq3 LoRA-All36", False), ("seq3_pd_geoba_sw_ar_bn_lora", r"\textbf{Seq3 PD-GeoBA}", True), ("rev3_pd_geoba_bn_ar_sw_lora", r"\textbf{Rev3 PD-GeoBA}", True)]:
+        r = ab[aid]; msw, mar, mbn = r["mc"]["sw"], r["mc"]["ar"], r["mc"]["bn"]; e = r["en3"]; pre = r"\rowcolor{blue!7} " if hi else ""
+        set_lbl = r"Seq3 ($\text{SW}{\to}\text{AR}{\to}\text{BN}$)" if aid == "seq3_lora_all36_sw_ar_bn" else ""
+        bel3 = (msw["belebele"] + mar["belebele"] + mbn["belebele"]) / 3.0
+        t3.append(f"{pre}{set_lbl} & {nm} & {msw['belebele']:.1f}/{mar['belebele']:.1f}/{mbn['belebele']:.1f} & --- & --- & {bel3:.2f} & {msw['sib']:.1f} & \\textbf{{{e['en3']:.2f}}} & {e['en3']-79.80:+.2f} \\\\")
+    t3 += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+    (TAB_DIR / "tab3_v2_lora_generality.tex").write_text("\n".join(t3) + "\n", encoding="utf-8")
+
+    # Table 4: E4 Causal Double Dissociation (FFT + MoFO, lr=1e-5, FP32-Master)
+    t4 = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\caption{E4 Causal Double Dissociation via post-hoc block rollback on locked $\text{lr}{=}1\text{e-}5$ FP32-master models (V2 zero-clipping). Rolling back the $O_{32}$-diagnosed semantic core (B12--23) restores full English EN3 ($+7.50/+7.60$ pp) with minor Swahili cost, whereas rolling back outer layers (B0--11, B24--35) leaves EN3 forgotten while collapsing Swahili.}",
+        r"\label{tab:causal_e4_v2}",
+        r"\small",
+        r"\begin{tabular}{lccccc}",
+        r"\toprule",
+        r"\textbf{Model / Intervention} & Bel-SW & G-MMLU & SIB-SW & \textbf{EN3} & $\Delta$EN3 \\",
+        r"\midrule",
+        r"Base (Qwen3-4B) & 44.67 & 32.19 & 66.18 & 79.80 & 0.00 \\",
+        r"\midrule",
+        r"FFT ($\text{lr}{=}1\text{e-}5$, s500) & 63.56 & 39.01 & 77.45 & 72.66 & $-$7.14 \\",
+        r"\rowcolor{blue!7} \quad + Core Rollback (B12--23) & 59.56 & 37.90 & 78.43 & \textbf{80.16} & \textbf{+7.50} \\",
+        r"\quad + Outer Rollback (B0--11, 24--35) & 46.89 & 33.78 & 63.73 & 73.17 & +0.51 \\",
+        r"\midrule",
+        r"MoFO ($\text{lr}{=}1\text{e-}5$, s500) & 59.78 & 37.77 & 76.47 & 72.57 & $-$7.23 \\",
+        r"\rowcolor{blue!7} \quad + Core Rollback (B12--23) & 57.22 & 37.07 & 78.43 & \textbf{80.17} & \textbf{+7.60} \\",
+        r"\quad + Outer Rollback (B0--11, 24--35) & 45.33 & 33.69 & 61.27 & 72.98 & +0.41 \\",
+        r"\bottomrule",
+        r"\end{tabular}",
+        r"\end{table}",
+    ]
+    (TAB_DIR / "tab4_v2_causal_e4_e3.tex").write_text("\n".join(t4) + "\n", encoding="utf-8")
+
 
 def main():
     FIG_DIR.mkdir(parents=True, exist_ok=True)

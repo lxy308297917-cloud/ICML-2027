@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{E4 Causal Double Dissociation via post-hoc block rollback on locked $\text{lr}{=}1\text{e-}5$ FP32-master models (V2 zero-clipping). Rolling back the $O_{32}$-diagnosed semantic core (B12--23) restores full English EN3 ($+7.50/+7.60$ pp) with minor Swahili cost, whereas rolling back outer layers (B0--11, B24--35) leaves EN3 forgotten while collapsing Swahili.}
+\label{tab:causal_e4_v2}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model / Intervention} & Bel-SW & G-MMLU & SIB-SW & \textbf{EN3} & $\Delta$EN3 \\
+\midrule
+Base (Qwen3-4B) & 44.67 & 32.19 & 66.18 & 79.80 & 0.00 \\
+\midrule
+FFT ($\text{lr}{=}1\text{e-}5$, s500) & 63.56 & 39.01 & 77.45 & 72.66 & $-$7.14 \\
+\rowcolor{blue!7} \quad + Core Rollback (B12--23) & 59.56 & 37.90 & 78.43 & \textbf{80.16} & \textbf{+7.50} \\
+\quad + Outer Rollback (B0--11, 24--35) & 46.89 & 33.78 & 63.73 & 73.17 & +0.51 \\
+\midrule
+MoFO ($\text{lr}{=}1\text{e-}5$, s500) & 59.78 & 37.77 & 76.47 & 72.57 & $-$7.23 \\
+\rowcolor{blue!7} \quad + Core Rollback (B12--23) & 57.22 & 37.07 & 78.43 & \textbf{80.17} & \textbf{+7.60} \\
+\quad + Outer Rollback (B0--11, 24--35) & 45.33 & 33.69 & 61.27 & 72.98 & +0.41 \\
+\bottomrule
+\end{tabular}
+\end{table}
