@@ -309,13 +309,14 @@ def eval_bn_arm(arm_id: str, ckpt_path: str, kind: str, gpu_uuid: str) -> dict:
     for stage in ("core", "humaneval"):
         print(f"[W2-BN] >>> EN3 {stage} {arm_id} ...", flush=True)
         s2e.run_stage(
-            arm_name=arm_id, mode="full", model_path=ckpt_path, stage=stage,
-            gpu_uuid=gpu_uuid, out_dir=gen_dir,
+            arm_name=arm_id, ckpt_path=ckpt_path, kind="full", lora_r=0, task=stage,
+            gpu_uuid=gpu_uuid, eval_root=gen_dir, max_user_gpus=4,
         )
     print(f"[W2-BN] >>> TyDiQA-BN {arm_id} ...", flush=True)
     s3bn.run_stage(arm_name=arm_id, ckpt_path=ckpt_path, task="tydiqa", gpu_uuid=gpu_uuid, eval_root=gen_dir)
 
-    ps = json.loads((gen_dir / "parsed_scores.json").read_text(encoding="utf-8"))
+    ps = s2e.parse_scores(gen_dir)
+    (gen_dir / "parsed_scores.json").write_text(json.dumps(ps, indent=2), encoding="utf-8")
     gsm = round(float(ps["core:sft_v1_gsm8k"]["exact_match,flexible-extract"]) * 100.0, 2)
     ife = round(float(ps["core:sft_v1_ifeval"]["prompt_level_strict_acc,none"]) * 100.0, 2)
     he = round(float(ps["humaneval"]["plus_pass_at_1"]), 2)

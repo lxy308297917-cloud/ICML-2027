@@ -191,13 +191,16 @@ def main():
         print(f"[W2-T02] >>> EN3 stage={stage} ...", flush=True)
         s2e.run_stage(
             arm_name="en_fft_8k_lr1e5_fp32m",
-            mode="full",
-            model_path=str(CKPT_DIR),
-            stage=stage,
+            ckpt_path=str(CKPT_DIR),
+            kind="full",
+            lora_r=0,
+            task=stage,
             gpu_uuid=args.gpu_uuid,
-            out_dir=gen_dir,
+            eval_root=gen_dir,
+            max_user_gpus=4,
         )
-    ps = json.loads((gen_dir / "parsed_scores.json").read_text(encoding="utf-8"))
+    ps = s2e.parse_scores(gen_dir)
+    (gen_dir / "parsed_scores.json").write_text(json.dumps(ps, indent=2), encoding="utf-8")
     gsm = round(float(ps["core:sft_v1_gsm8k"]["exact_match,flexible-extract"]) * 100.0, 2)
     ife = round(float(ps["core:sft_v1_ifeval"]["prompt_level_strict_acc,none"]) * 100.0, 2)
     he = round(float(ps["humaneval"]["plus_pass_at_1"]), 2)

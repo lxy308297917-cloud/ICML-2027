@@ -1,0 +1,125 @@
+{
+  "group": "llama31_8b",
+  "updated_at": "2026-12-07 00:27:59 CST",
+  "rows": [
+    {
+      "arm_id": "llama31_8b_base",
+      "mc_sw": {
+        "belebele": 70.0,
+        "gmmlu": 41.45,
+        "xnli": 42.94,
+        "sib": 78.43,
+        "large_mean": 51.46
+      },
+      "en3": {
+        "gsm8k": 83.62,
+        "ifeval": 73.2,
+        "humaneval_plus": 63.41,
+        "en3": 73.41,
+        "source": "/data0/users/lixiaoyang/multilingual-cl-icml27/eval_runs_llama31_8b/llama31_8b_base/parsed_scores.json"
+      }
+    },
+    {
+      "arm_id": "llama31_8b_linguamap_late4",
+      "mc_sw": {
+        "belebele": 70.22,
+        "gmmlu": 40.56,
+        "xnli": 43.02,
+        "sib": 79.41,
+        "large_mean": 51.27
+      },
+      "en3": {
+        "gsm8k": 84.0,
+        "ifeval": 70.43,
+        "humaneval_plus": 63.41,
+        "en3": 72.61,
+        "source": "/data0/users/lixiaoyang/multilingual-cl-icml27/eval_runs_llama31_8b/llama31_8b_linguamap_late4/parsed_scores.json"
+      }
+    },
+    {
+      "arm_id": "llama31_8b_lora_all32",
+      "mc_sw": {
+        "belebele": 68.22,
+        "gmmlu": 41.6,
+        "xnli": 43.49,
+        "sib": 81.86,
+        "large_mean": 51.1
+      },
+      "en3": {
+        "gsm8k": 78.01,
+        "ifeval": 67.1,
+        "humaneval_plus": 64.02,
+        "en3": 69.71,
+        "source": "/data0/users/lixiaoyang/multilingual-cl-icml27/eval_runs_llama31_8b/llama31_8b_lora_all32/parsed_scores.json"
+      }
+    },
+    {
+      "arm_id": "llama31_8b_lora_matched_all32",
+      "mc_sw": {
+        "belebele": 68.56,
+        "gmmlu": 41.6,
+        "xnli": 43.4,
+        "sib": 78.43,
+        "large_mean": 51.19
+      },
+      "en3": {
+        "gsm8k": 77.18,
+        "ifeval": 68.21,
+        "humaneval_plus": 63.41,
+        "en3": 69.6,
+        "source": "/data0/users/lixiaoyang/multilingual-cl-icml27/eval_runs_llama31_8b/llama31_8b_lora_matched_all32/parsed_scores.json"
+      }
+    },
+    {
+      "arm_id": "llama31_8b_lwf_kl_lora",
+      "mc_sw": {
+        "belebele": 67.89,
+        "gmmlu": 41.1,
+        "xnli": 44.72,
+        "sib": 79.41,
+        "large_mean": 51.24
+      },
+      "en3": {
+        "gsm8k": 76.12,
+        "ifeval": 59.15,
+        "humaneval_plus": 58.54,
+        "en3": 64.6,
+        "source": "/data0/users/lixiaoyang/multilingual-cl-icml27/eval_runs_llama31_8b/llama31_8b_lwf_kl_lora/parsed_scores.json"
+      }
+    },
+    {
+      "arm_id": "llama31_8b_geo_noanchor",
+      "mc_sw": {
+        "belebele": 69.22,
+        "gmmlu": 41.8,
+        "xnli": 42.58,
+        "sib": 82.84,
+        "large_mean": 51.2
+      },
+      "en3": {
+        "gsm8k": 79.68,
+        "ifeval": 72.83,
+        "humaneval_plus": 64.63,
+        "en3": 72.38,
+        "source": "/data0/users/lixiaoyang/multilingual-cl-icml27/eval_runs_llama31_8b/llama31_8b_geo_noanchor/parsed_scores.json"
+      }
+    },
+    {
+      "arm_id": "llama31_8b_pd_geoba_lora",
+      "mc_sw": {
+        "belebele": 69.78,
+        "gmmlu": 41.13,
+        "xnli": 41.9,
+        "sib": 80.88,
+        "large_mean": 50.94
+      },
+      "en3": {
+        "gsm8k": 83.24,
+        "ifeval": 75.97,
+        "humaneval_plus": 65.85,
+        "en3": 75.02,
+        "source": "/data0/users/lixiaoyang/multilingual-cl-icml27/eval_runs_llama31_8b/llama31_8b_pd_geoba_lora/parsed_scores.json"
+      }
+    }
+  ]
+}
