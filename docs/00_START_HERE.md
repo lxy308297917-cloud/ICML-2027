@@ -11,21 +11,21 @@
 | `docs/REVIEW_20261207.md` | 12/07 全局审查：必须先处理的 6 条问题、可靠结论、待作者决定事项 |
 | `docs/DECISION_LOG.md` | 历次决定。最新：12/05 主线定为“测量 + 机制为主”；全参主设置 lr=1e-5、500 步、fp32 主权重；方法为 O_32 定位核心 + 核心内英语输入子空间零空间投影 |
 
-## 2. 论文稿（注意：目前有两条线，尚未统一）
+## 2. 论文稿（已统一唯一活跃稿：2026-12-07 拍板）
 
 | 文件 | 状态 |
 |---|---|
-| `paper_zh/main.tex`（预览 `paper_zh/main_preview.pdf`，改动说明 `paper_zh/修改说明.md`） | 中文稿 v2.3（12/04），最新的成文稿；**数字早于 12/05 之后的全参重跑**，第 4–5 章需按下方结果更新 |
-| `docs/PAPER_V2_REWRITE_BLUEPRINT.md` | 12/07 的英文稿改写蓝图（第 2 周 agent 写），列出 `paper/main.tex` 要替换的段落；其框架以方法（Geometry-Guided Core Protection）为中心，**与 12/05“测量 + 机制为主”的决定需对齐** |
-| `paper/tables_v2/`、`paper/figures_v2/` | V2 图表（由 `scripts/rev1206_generate_v2_figures_and_tables.py` 生成） |
-| `paper/main.tex`、`paper/main_zh.tex`、`docs/icml27_full_manuscript_draft.{md,html}` | **12/01 旧稿，数字全部作废**，只作改写底稿 |
+| **`paper_zh/main.tex`**（预览 `paper_zh/main_preview.pdf`，改动说明 `paper_zh/修改说明.md`） | **唯一活跃论文稿**（中文 v2.3，按 12/05+12/07“测量 + 机制为主”主线更新第 4–6 章 V2 数字；定稿后再一次性转英文 `paper/main.tex`） |
+| `paper/tables_v2/`、`paper/figures_v2/` | V2 图表资产（待随 `Bel+GML+SIB` 主指标与最终 W2/W3 结果统一刷新） |
+| `docs/archive/20261207_old_drafts/` | 已归档的旧草稿与分叉蓝图（含 `PAPER_V2_REWRITE_BLUEPRINT.md`、`PAPER_BLUEPRINT_20261207.md`、`PAPER_DRAFT_V3_20261207.md`） |
+| `paper/main.tex`、`paper/main_zh.tex`、`docs/icml27_full_manuscript_draft.{md,html}` | **12/01 旧稿，数字全部作废**，冻结不再修改 |
 
 ## 3. 当前结果（按论文章节）
 
 | 章节 | 报告 | 汇总 JSON / 表 |
 |---|---|---|
 | 第 3 章 测量（sink、O_32、多模型族） | `docs/GATE1_REPORT.md`（sink 因果）、`docs/E1_MEXA_NEURONXA_REPORT.md`、`docs/E2_LENGTH_AND_WEIGHTING_REPORT.md`、`docs/O32_POOLING_AND_TOKEN_LEVEL_STUDY.md`、`docs/P1_CH3_FINALIZE_REPORT.md`、`docs/LLAMA31_8B_CH3_V2_REPORT.md`、`docs/REV1206_W2_CH3_MISTRAL7B_V01_REPORT.md` | `results/paper_numbers_v2/ch3_metric_correlations.csv`、`results/rev1206_w2_ch3/` |
-| 第 4 章 机制（收益在外层、代价在核心） | `docs/E4_ROLLBACK_V2_REPORT.md`（LoRA）、`docs/E4_SELECTED_FFT_ROLLBACK_REPORT.md`、`docs/REV1206_W1_3_CLOSURES_REPORT.md`（FFT/MoFO lr=1e-5 回滚、E3 Post-SFT O_32） | `results/rev1203_e4_rollback/`、`results/rev1204_e4_selected_fft/`、`results/rev1206_w1_3/` |
+| 第 4 章 机制（收益在外层、代价在核心） | `docs/E4_ROLLBACK_V2_REPORT.md`（LoRA）、`docs/E4_SELECTED_FFT_ROLLBACK_REPORT.md`、`docs/REV1206_W1_3_CLOSURES_REPORT.md`（FFT/MoFO lr=1e-5 回滚、E3 Post-SFT O_32）、**`docs/REV1207_LAYERWISE_UPDATE_CONFLICT_REPORT.md`**（全 36 层更新冲突 vs $O_{32}$，`r=+0.866`） | `results/rev1203_e4_rollback/`、`results/rev1204_e4_selected_fft/`、`results/rev1206_w1_3/`、`results/rev1207_conflict/` |
 | 第 4/5 章 全参主表（lr=1e-5, fp32 主权重） | `docs/REV1206_WEEK1_FULL_PARAM_REPORT.md`、`docs/REV1206_WEEK1_SIGNIFICANCE_REPORT.md` | `results/rev1206_week1/week1_full_param_summary.json`、`results/rev1206_stats/` |
 | 方法 LoRA 最小实验 | `results/rev1205_core_ns/CORE_NS_PILOT_REPORT.md` | `results/rev1205_core_ns/core_ns_pilot_summary.json` |
 | 泛化（8B、AR/BN、顺序 CL，LoRA V2） | `docs/REV1206_W2_LORA_V2_REPORT.md` | `results/rev1206_w2_lora_v2/` |

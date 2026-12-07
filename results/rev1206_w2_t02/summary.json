@@ -20,9 +20,9 @@
   "en3": 70.59,
   "delta_en3_vs_base": -9.21,
   "reference_sw_fft_lr1e5_s500": {
-    "gsm8k": 77.79,
-    "ifeval": 70.61,
-    "humaneval_plus": 69.51,
+    "gsm8k": 79.15,
+    "ifeval": 71.16,
+    "humaneval_plus": 67.68,
     "en3": 72.66,
     "delta_en3_vs_base": -7.14
   }

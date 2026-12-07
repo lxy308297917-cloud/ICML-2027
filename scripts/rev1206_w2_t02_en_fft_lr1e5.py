@@ -216,7 +216,7 @@ def main():
         "humaneval_plus": he,
         "en3": en3,
         "delta_en3_vs_base": round(en3 - 79.80, 2),
-        "reference_sw_fft_lr1e5_s500": {"gsm8k": 77.79, "ifeval": 70.61, "humaneval_plus": 69.51, "en3": 72.66, "delta_en3_vs_base": -7.14},
+        "reference_sw_fft_lr1e5_s500": {"gsm8k": 79.15, "ifeval": 71.16, "humaneval_plus": 67.68, "en3": 72.66, "delta_en3_vs_base": -7.14},
     }
     (OUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
@@ -229,7 +229,7 @@ def main():
         "| 模型 / 实验组 | GSM8K | IFEval | HumanEval+ | **EN3 均值** | **ΔEN3 vs Base** | Belebele-EN (v2, `n=900, clip=0`) |",
         "|---|---:|---:|---:|---:|---:|---:|",
         "| **Qwen3-4B Base**（参考） | 84.08 | 79.11 | 76.22 | **79.80** | 0.00 pp | **89.67%** |",
-        "| **SW-FFT 8k (`lr=1e-5`, FP32-master)**（参考） | 77.79 | 70.61 | 69.51 | **72.66** | **-7.14 pp** | — |",
+        "| **SW-FFT 8k (`lr=1e-5`, FP32-master)**（参考） | 79.15 | 71.16 | 67.68 | **72.66** | **-7.14 pp** | — |",
         f"| **EN-FFT 8k (`lr=1e-5`, FP32-master)**（本复测） | **{gsm:.2f}** | **{ife:.2f}** | **{he:.2f}** | **{en3:.2f}** | **{en3-79.80:+.2f} pp** | **{bel_en:.2f}%** |",
         "| *旧纯 BF16 `EN-FFT 8k (lr=5e-5)`（对照）* | 77.79 | 61.92 | 62.20 | 67.30 | -12.50 pp | 90.67% |",
         "",
