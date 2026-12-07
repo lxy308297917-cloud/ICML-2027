@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07 11:12:58 CST",
+  "arm_name": "en_fft_8k_lr1e5_fp32m",
+  "train": {
+    "arm_name": "en_fft_8k_lr1e5_fp32m",
+    "fp32_master": true,
+    "lr": 1e-05,
+    "steps": 500,
+    "seed": 42,
+    "input_tokens": 1413657,
+    "supervised_tokens": 1029699,
+    "bitwise_unchanged_pct": 26.358,
+    "wall_seconds": 13058.5,
+    "finished_at": "2026-12-06 22:54:02 CST"
+  },
+  "belebele_en": 90.56,
+  "gsm8k": 79.15,
+  "ifeval": 64.33,
+  "humaneval_plus": 68.29,
+  "en3": 70.59,
+  "delta_en3_vs_base": -9.21,
+  "reference_sw_fft_lr1e5_s500": {
+    "gsm8k": 77.79,
+    "ifeval": 70.61,
+    "humaneval_plus": 69.51,
+    "en3": 72.66,
+    "delta_en3_vs_base": -7.14
+  }
+}

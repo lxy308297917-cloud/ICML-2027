@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Cross-lingual representation alignment vs.\ V2 zero-clipping downstream accuracy across 3 independent model families (19 languages; 3-Bench Macro: Belebele $N{=}19$, G-MMLU $N{=}8$ full 14k, SIB-200 $N{=}7$; partial $r$ controls for tokenizer fertility).}
+\label{tab:ch3_multifamily_v2}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{Qwen3-4B (36L)}} & \multicolumn{2}{c}{\textbf{Llama-3.1-8B (32L)}} & \multicolumn{2}{c}{\textbf{Mistral-7B-v0.1 (32L)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Metric} & 3-Bench $r$ & Partial $r$ & 3-Bench $r$ & Partial $r$ & 3-Bench $r$ & Partial $r$ \\
+\midrule
+\rowcolor{blue!7} \textbf{$O_{32}$ (Ours, Max)} & \textbf{+0.960} & \textbf{+0.983} & \textbf{+0.882} & \textbf{+0.894} & \textbf{+0.926} & \textbf{+0.964} \\
+MEXA (centered, Mean) & +0.970 & +0.980 & +0.892 & +0.907 & +0.911 & +0.937 \\
+MEXA (orig, Mean) & +0.794 & +0.901 & +0.902 & +0.934 & +0.791 & +0.885 \\
+PWCCA (99\%, Max) & +0.593 & +0.657 & +0.877 & +0.901 & +0.915 & +0.957 \\
+SVCCA (99\%, Max) & +0.202 & +0.607 & +0.675 & +0.838 & +0.847 & +0.907 \\
+Centered Cosine (Max) & +0.820 & +0.862 & +0.763 & +0.788 & +0.791 & +0.774 \\
+CovDist ($-$Bures, Max) & +0.325 & +0.354 & +0.461 & +0.370 & +0.510 & +0.316 \\
+Linear CKA (Max) & +0.715 & +0.719 & +0.462 & +0.154 & +0.396 & +0.113 \\
+Raw Cosine (Max) & +0.369 & +0.530 & +0.373 & -0.097 & +0.453 & -0.030 \\
+Control: $-$Fertility & +0.209 & --- & +0.412 & --- & +0.483 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
