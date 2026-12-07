@@ -4,7 +4,7 @@
 
 1. **唯一必读入口（不要自己翻历史文件）**：
    - `docs/00_START_HERE.md`（当前有效报告、JSON 真源、唯一活跃稿）
-   - `docs/DECISION_LOG.md`（作者历次拍板，**不得提出与已定决策冲突的建议**）
+   - `docs/DECISION_LOG.md`（作者历次拍板；**可以提出异议或新方案，但必须标明与哪一条既有决定冲突，最终由作者决定**）
    - `EVAL_RULES.md` + `configs/eval_protocol_v2.yaml`（V2 零截断评测硬规程）
 2. **历史文件与原始数据保护**：
    - `results/legacy/`、`docs/archive/`、旧纯 BF16 / `lr=5e-5` 全参数字、套件 A / 截断 MC 分数**仅可追溯历史，不得作为正文数字或当前决策依据**；
